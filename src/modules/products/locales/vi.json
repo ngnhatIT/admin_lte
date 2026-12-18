@@ -1,0 +1,27 @@
+{
+  "title": "Sản phẩm",
+  "columns": {
+    "sku": "SKU",
+    "name": "Tên sản phẩm",
+    "category": "Nhóm",
+    "price": "Đơn giá",
+    "stock": "Tồn kho",
+    "status": "Trạng thái",
+    "createdAt": "Ngày tạo"
+  },
+  "category": {
+    "hardware": "Phần cứng",
+    "software": "Phần mềm",
+    "service": "Dịch vụ",
+    "supplies": "Vật tư"
+  },
+  "status": {
+    "active": "Đang bán",
+    "discontinued": "Ngừng bán"
+  },
+  "grid": {
+    "caption": "Danh sách sản phẩm",
+    "filterCategory": "Nhóm",
+    "filterStatus": "Trạng thái"
+  }
+}

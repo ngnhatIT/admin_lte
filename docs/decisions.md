@@ -1,0 +1,95 @@
+# Nhật ký quyết định kỹ thuật
+
+- Đã chọn: Vite + React + TypeScript strict vì đúng định hướng đã thống nhất và build nhanh (đổi được sau).
+- Đã chọn: pnpm vì cài nhanh, lockfile ổn định cho nhiều worktree (đổi được sau).
+- Đã chọn: TypeScript ~6.0 (không dùng 7.x) vì typescript-eslint 8.76 chỉ hỗ trợ <6.1 (nâng được khi typescript-eslint hỗ trợ).
+- Đã chọn: dependency-cruiser cho `check:boundaries` (AR-01…AR-03, MAINT-01) vì kiểm được vòng phụ thuộc và hướng import bằng một cấu hình (đổi được sau).
+- Đã chọn: ESLint rule `no-restricted-syntax` chặn HEX trong `src/modules/**` vì DS-01 cần chặn tự động, không thêm plugin (đổi được sau).
+- Đã chọn: Playwright chỉ chạy Chromium ở Bước 01 vì ma trận trình duyệt thuộc Bước 18 (đổi được sau).
+- Đã chọn: chuyển spec vào `docs/EAF-Specification-v1.3.md` vì CLAUDE.md §1 tham chiếu đường dẫn này (đổi được sau).
+- Đã chọn: dựng `docs/design-system/tokens.json` từ spec §3.1 vì chưa có tokens.json của design system gốc; thay file khi có (đổi được sau).
+- Đã chọn: Tailwind v4 (`@theme inline`, xóa palette mặc định) vì token ngữ nghĩa là bộ màu duy nhất, đúng DS-01 (đổi được sau).
+- Đã chọn: theme áp bằng `data-theme` trên `<html>`, preferences lưu localStorage key `eaf.prefs` có version, scope device vì PC-19 và chỉ chứa giá trị không nhạy cảm (đổi được sau).
+- Đã chọn: nút đổi theme đặt ở header từ Bước 05 (wireframe §2.1 có Theme); Bước 12 thêm lựa chọn tương ứng trong Settings (đổi được sau).
+- Đã chọn: Storybook 11 (`@storybook/react-vite`) + một spec Playwright duyệt mọi story (axe serious/critical = 0 và snapshot ≤0,1%, light + dark) vì một cổng chung thay vì viết test cho từng story (đổi được sau).
+- Đã chọn: chia 3 sub-agent theo thư mục rời nhau trong cùng thư mục làm việc, không dùng git worktree vì dự án chưa là git repo (đổi được sau).
+- Đã chọn: kiểu readonly của control chọn theo thuộc tính `[readonly]` thay vì `:read-only` vì `:read-only` khớp cả `<button>` của Select (đổi được sau).
+- Đã chọn: Playwright `reducedMotion: 'reduce'` toàn cục vì snapshot phải ổn định, spinner không xoay (đổi được sau).
+- Ghi nhận: token elevation và keyframes animation chưa có trong tokens.json; Drawer/Dialog dùng `shadow-lg` và chưa có animation vào/ra. Bổ sung khi design system gốc có.
+- Đã chọn: API client là `fetch` thuần trong `foundation/platform/api`, mutation không bao giờ retry, GET retry tối đa 2 lần (200ms, 400ms) vì PC-25 (đổi được sau).
+- Đã chọn: mutation gặp timeout/mất mạng hoặc 502/504 → `outcome: 'unknown'`; mọi phản hồi HTTP khác → `failed` vì server đã trả lời rõ (UX-05, PC-26). Giả định, chờ hợp đồng D-03 (đổi được sau).
+- Đã chọn: công tắc mô phỏng qua query `?mock.latency=&mock.error=&mock.unknown=1&mock.timeoutMs=` (lưu sessionStorage, `mock.reset=1` để xóa), không làm dev panel vì UX-17 (đổi được sau).
+- Đã chọn: chặn import `src/mocks` từ foundation/modules/shared/adapters bằng dependency-cruiser vì CLAUDE.md §4.1; chỉ `app` được nạp mock, bằng dynamic import (đổi được sau).
+- Đã chọn: hợp đồng Users (type, query `sort=field:dir`, `If-Match`/412, 422 + `fieldErrors`) tự định nghĩa ở `src/modules/users/api` vì chưa có openapi.yaml; Bước 09 và 11 có thể cần chỉnh.
+- Đã chọn: MockBadge đặt trong header tối thiểu của App, Bước 05 chuyển vào AppShell; import trực tiếp file thay vì barrel `ui` vì barrel làm entry JS tăng 39 KiB gzip (đổi được sau).
+- Ghi nhận: MSW (chunk động) ~161 KiB gzip chỉ tải ở chế độ mock; entry vẫn 69 KiB. Tổng hai chunk (230 KiB) còn dưới ngưỡng 300.
+- Đã chọn: registry là hàm thuần `buildRegistry(manifests, ctx)` sinh menu + `RouteObject`; module bị tắt kéo theo module phụ thuộc; manifest sai → màn lỗi an toàn, không dựng route (PC-15, PC-17). Thêm module = một dòng trong `src/app/modules.ts` (đổi được sau).
+- Đã chọn: tablet luôn thu gọn sidebar, chỉ desktop có nút thu gọn/mở rộng và lưu `sidebarCollapsed` vì 248px quá chật ở 768px (đổi được sau).
+- Đã chọn: dưới 640px ẩn breadcrumb vì không đủ chỗ cho một dòng khi cạnh MockBadge + chọn ngôn ngữ (UX-07); tiêu đề trang sẽ nằm ở page header (đổi được sau).
+- Đã chọn: mục menu tô trạng thái active bằng `aria-[current=page]` thay vì `className` dạng hàm vì Radix Slot (Tooltip `asChild`) làm hỏng className dạng hàm (lỗi chỉ lộ ở trình duyệt thật, jsdom không thấy; có E2E hồi quy).
+- Đã chọn: `en-GB` cho ngày/giờ locale en ("18 Dec 2026"), `Asia/Ho_Chi_Minh` làm timezone mặc định theo đề xuất D-11 (đổi được sau).
+- Đã chọn: formatter giữ nguyên Intl khi lệch bảng §2.2.3: VND ở `ja` ra `₫1,234,567` (bảng ghi `1,234,567 ₫`), JPY ở `ja` ra `￥` fullwidth (bảng ghi `¥`). Cần UX/UI Lead xác nhận bảng hay Intl (D-07).
+- Ghi nhận: ngân sách JS (§8.4). Entry + chunk bắt buộc ở chế độ thật ≈ 164 KiB gzip (entry 142,5 + jsx-runtime 21,4 + route 0,3). Chế độ mock cộng thêm chunk MSW 160,7 → ≈ 325 KiB; tôi tính ngân sách không gồm chunk MSW vì nó không có trong bản chạy thật. Cần xác nhận cách tính này.
+- Ghi nhận: chưa có font Inter/Noto Sans JP (dùng font hệ thống); chiến lược tải font §3.1 chưa làm.
+- Đã chọn (B06): auth adapter cookie-session (`src/adapters/cookie-auth.ts`) gọi `/auth/session|login|logout`; session "phía server" của mock lưu `localStorage['eaf.mock.session']` (chỉ id tài khoản mock, không token) để nhiều cửa sổ dùng chung ở Bước 15. D-02 vẫn mở (đổi được sau).
+- Đã chọn (B06): `GET /auth/session` trả `200 {session: null}` khi chưa đăng nhập thay vì 401 vì 401 làm Console có lỗi mạng mỗi lần mở trang (cổng Console 0 lỗi); adapter vẫn coi 401 là "chưa có session". Giả định hợp đồng D-03.
+- Đã chọn (B06): chưa đăng nhập thì hiển thị LoginPage tại đúng URL hiện tại (không chuyển sang /login) để deep link được giữ nguyên sau khi đăng nhập; không có tham số redirect nên không cần allowlist (đổi được sau).
+- Đã chọn (B06): hồ sơ người dùng + nút đăng xuất đặt ở cuối sidebar theo wireframe §2.1, không đặt ở header vì header mobile hết chỗ.
+- Đã chọn (B06): router và registry dựng theo quyền của session và bị bỏ khi đăng xuất; `onPurge/purgeAll` để các nơi giữ state đăng ký dọn (WS-13). Đăng xuất dọn state client kể cả khi backend lỗi.
+- Đã chọn (B06): mock backend enforce mọi request (`guard`: 401 nếu chưa đăng nhập, 403 nếu thiếu quyền, PC-11); quyền theo `resource.action` do backend mock trả về, client không suy từ role.
+- Đã chọn (B06): thêm công tắc `mock.errorOn=read|write` để thử lỗi ghi mà không chặn bước khởi động.
+- Đã chọn (B06): LoginPage hiện MockBadge ở môi trường mock (UX-15) dù không có header.
+- Đã chọn (B07): route của module khả dụng nhưng thiếu quyền được đăng ký với trang Forbidden (vào thẳng URL → Forbidden, PC-10); module tắt/thiếu feature thì không có route (404); `concealForbidden` đổi Forbidden thành 404 khi chính sách yêu cầu che giấu tồn tại (đổi được sau).
+- Đã chọn (B07): `Authorized`/`actionState`/`accessMode` ở `platform/auth` (không ở `ui`, vì UI primitive không đọc permission — DS-05); lý do disable luôn có trong DOM (sr-only) gắn `aria-describedby`.
+- Đã chọn (B07): E2E "Viewer vào URL sửa → Forbidden" và "Viewer không thấy nút tạo/sửa/xóa" thực hiện ở Bước 09/11 khi module Users có route/nút thật; hiện chứng minh bằng test registry + Authorized + test 403 phía backend mock.
+- Đã chọn (B08): làm Bước 08 bằng agent chính, không chia 2 sub-agent vì hook `useGridData` (query/selection) và `DataGrid` (hiển thị) dùng chung state chặt, chia ra chỉ thêm chi phí ghép (đổi được sau).
+- Đã chọn (B08): selection gắn với `epoch` tăng mỗi khi search/filter/sort đổi, nên quay lại đúng query cũ cũng không khôi phục selection (DG-12: không âm thầm mở rộng phạm vi bulk). Đổi page size giữ selection và về trang 1.
+- Đã chọn (B08): debounce 300ms chỉ chạy khi không composition; kết thúc `compositionend` mới tính lại (DG-04, AC-15). Playwright không có IME thật nên E2E mô phỏng bằng sự kiện composition; cần thử tay với IME tiếng Nhật ở Bước 17.
+- Đã chọn (B08): menu "Cột hiển thị" là disclosure tự viết (Escape/click ngoài để đóng) vì chưa có Popover/Dropdown trong bộ component P0 và không thêm dependency; chuyển sang Radix Popover nếu Bước 17 thấy thiếu focus management (đổi được sau).
+- Đã chọn (B08): preference grid lưu `eaf.grid.<gridId>` (`{v, hidden[], density}`), tách khỏi `eaf.prefs` vì theo từng grid; bỏ ID cột không còn và cột required (DG-07, DG-08).
+- Đã chọn (B08): một cột sort (chu kỳ tăng → giảm → bỏ); multi-sort là P1. `app/locales.ts` import thẳng `grid/locales` thay vì barrel để DataGrid không vào entry bundle.
+- Ghi nhận (B08): chưa có canvas "EAF Users screens" nên chưa đối chiếu thiết kế; bố cục toolbar (search, filter, mật độ, cột) và footer phân trang là phương án tạm, đối chiếu ở Bước 09. Cột enum hiện in giá trị thô, màn Users sẽ truyền `cell` với StatusBadge.
+- Đã chọn (B09): thêm endpoint mock `POST /users/bulk {action, ids}` trả kết quả từng bản ghi (`ok` / `NOT_FOUND` / `ALREADY_LOCKED`) vì DG-14 yêu cầu báo thành công/thất bại theo từng bản ghi và backend kiểm tra lại; hợp đồng giả định, chờ D-03 (đổi được sau).
+- Đã chọn (B09): kết quả bulk hiển thị bằng Alert persistent (không Toast) vì cần liệt kê bản ghi lỗi; mất phản hồi → Alert info "Chưa xác định được kết quả" + nút tải lại, không tự gửi lại (UX-05, PC-25).
+- Đã chọn (B09): xóa hàng loạt bắt gõ "XÓA" (UX-03); khóa chỉ cần xác nhận. Eligibility (vd. đã khóa) do backend quyết và báo lại, vì selection qua trang chỉ giữ ID nên client không biết trạng thái các hàng ở trang khác (DG-12).
+- Đã chọn (B09): cột Ngày sinh và Ngày tạo ẩn mặc định (R-08); mã, họ tên là cột required.
+- Ghi nhận (B09): nút "Thêm người dùng" (`/users/new`) và link họ tên (`/users/:id`) trỏ tới route sẽ có ở Bước 11, hiện đi vào trang 404. Chưa có canvas "EAF Users screens" nên đối chiếu thiết kế chưa thực hiện được; chỉ đạt kiểm layout/axe/console. Chờ canvas rồi đối chiếu và sửa.
+- Đã chọn (B10): thêm `react-hook-form`, `zod`, `@hookform/resolvers` (đúng danh sách §7.4 và CLAUDE.md §3); phiên bản khóa trong lockfile, license chờ D-04 (đổi được sau).
+- Đã chọn (B10): form core là hook `useEntityForm` + `ErrorSummary` + `FormOutcome` ở `foundation/enterprise/form`, không dựng component field riêng vì `Input/Select/...` của Bước 03 đã đủ; màn dùng `register` trực tiếp (đổi được sau).
+- Đã chọn (B10): khóa gửi trùng bằng `useRef` (chặn cả click kép trong cùng tick, không đợi re-render); sau unknown outcome nút Lưu bị khóa và chỉ có "Kiểm tra lại" (đọc), nếu kiểm tra thấy chưa lưu thì mở lại cho gửi (UX-05d, FM-18).
+- Đã chọn (B10): `verify(submitted)` do màn truyền vào (vd. tìm theo mã nghiệp vụ) vì form core không biết cách tra bản ghi; không truyền thì không có nút kiểm tra và form vẫn không cho gửi lại.
+- Đã chọn (B10): lỗi server có field path nằm trong `defaultValues` thì gắn vào field và focus field đầu tiên, path lạ thì hiện ở mức form (FM-11); 412 → phase `conflict` (giữ draft), màn Conflict hiển thị original/draft/latest làm ở Bước 11.
+- Đã chọn (B10): AC-07/08/09 kiểm bằng test tích hợp `src/app/forms.integration.test.tsx` (API client thật + MSW + công tắc mô phỏng) vì chưa có màn form thật; Bước 11 thêm E2E trên trình duyệt với form Users.
+- Ghi nhận (B10): chưa làm Field kiểu number/money/date riêng (FM-05) và async validation (FM-10); thêm khi form Users cần (mã duy nhất do server kiểm tra ở 422).
+- Đã chọn (B11): làm bằng agent chính, không chia 2 sub-agent vì detail/edit/create/duplicate dùng chung một `UserForm` và một view model; chia ra sẽ trùng file (đổi được sau).
+- Đã chọn (B11): thêm `QueryClientProvider` ở `src/app/App.tsx` (`retry: false` vì API client đã tự retry GET), cache bị xóa khi `purgeAll` (WS-13). Màn một bản ghi luôn lấy mới (`gcTime: 0`) để baseline form không đến từ cache cũ.
+- Đã chọn (B11): Duplicate (FM-03) chỉ sao chép tên, vai trò, phòng ban, hạn mức; để trống mã, email (định danh duy nhất) và ngày sinh (dữ liệu cá nhân); trạng thái về `active`. Danh sách field được phép là giả định, cần xác nhận với nghiệp vụ.
+- Đã chọn (B11): conflict 412 hiển thị bảng gốc / của bạn / mới nhất và hai lựa chọn tường minh: "Lấy bản mới nhất" (bỏ draft) hoặc "Lưu đè bằng bản của tôi" — lựa chọn sau dùng version mới nhất nhưng giữ baseline gốc nên chỉ gửi field tôi đã đổi, không đè thay đổi của người kia ở field khác (DG-21 không mặc định last-write-wins).
+- Đã chọn (B11): FM-13 áp cho trường Phòng ban (reference): danh sách lấy từ `GET /departments` (mock); giá trị đã lưu không còn trong danh sách vẫn là một option kèm helper cảnh báo; chỉ áp ở mode edit, không tự thay thế.
+- Đã chọn (B11): xóa ở trang chi tiết bắt nhập mã bản ghi (UX-03); mất phản hồi → banner unknown + "Kiểm tra lại" (GET; 404 nghĩa là đã xóa), không tự xóa lại (UX-05, PC-25).
+- Đã chọn (B11): file view model đặt tên `userFormModel.ts` vì `userForm.ts` va chạm `UserForm.tsx` trên hệ tệp không phân biệt hoa/thường (Windows).
+- Ghi nhận (B11): dirty guard khi rời form (FM-19) làm ở Bước 14; chưa có canvas "Người dùng — sửa" nên đối chiếu thiết kế chưa thực hiện (bố cục hai cột, footer sticky là phương án tạm); breadcrumb chỉ hiện mục cuối ("Sửa", "Chi tiết") vì route phẳng, sẽ xem lại cùng workspace tab ở Bước 13.
+- Đã chọn (B12): làm bằng agent chính, không chia sub-agent vì ba module nhỏ và cùng chạm `src/app/modules.ts`, registry, preferences (file chung) (đổi được sau).
+- Đã chọn (B12): Products chỉ đọc (list + lọc nhóm/trạng thái + sort + tìm kiếm server-side), dùng lại DataGrid không sửa shell; đây là bằng chứng SCALE-01/AC-17. Contract `GET /products` là giả định theo spec §4.2 (D-03).
+- Đã chọn (B12): Overview lấy số liệu từ `GET /overview`; backend chỉ trả phần tài khoản được xem, client không tự lọc theo quyền (PC-11). Tile là link tới danh sách, không thêm biểu đồ (R-07).
+- Đã chọn (B12): hành động nhanh khai báo trong manifest (`quickActions`), registry lọc theo quyền/feature và `QuickActionsProvider` ở composition root đưa xuống; Overview không import module khác.
+- Đã chọn (B12): Settings có theme, ngôn ngữ, mật độ hàng mặc định; áp ngay, không nút Lưu, lưu ở `eaf.prefs` (PC-19). Mật độ riêng của từng grid (`density: null` = theo Settings) vẫn ưu tiên hơn mặc định toàn cục.
+- Ghi nhận (B12): Settings quyền `settings.read` (admin có, Viewer không) là giả định; chưa có spec phân quyền cho trang này. Chưa có canvas nên chưa đối chiếu thiết kế.
+- Đã chọn (B13): làm bằng agent chính, không chia sub-agent vì thay đổi cắt ngang registry, shell, grid và manifest (file chung) (đổi được sau).
+- Đã chọn (B13): tab khai báo trong manifest (`tab: {kind, idParam?, duplicateFrom?, fixed?}`); identity = `<module.id>:<kind>[:<id>]`, nhân bản là `users:duplicate:<from>` (spec §2.3). Registry gắn vào `handle` của route và xuất `fixedTabs` (Overview), nên shell không biết module nào.
+- Đã chọn (B13): không có router thứ hai (WS-01). Workspace chỉ quan sát URL, giữ identity, thứ tự và URL gần nhất của mỗi tab; tab là `<a href>` tới URL đó, nút đóng là `<button>`. Dùng `<nav>` + danh sách link thay vì `role=tablist` vì mỗi tab là điều hướng thật, không phải panel đổi tại chỗ.
+- Đã chọn (B13): deep link vào identity có sẵn → activate, URL đến thắng (WS-03). Link không kèm query (menu) → khôi phục URL đang có của tab thay vì xóa filter; grid ghi URL kèm `state.inTab` để việc xóa filter không bị coi là deep link.
+- Đã chọn (B13): grid có `urlSync` (opt-in, Users và Products): `q`, `f.<id>`, `sort`, `page`, `size`; chỉ filter và cột sortable đã khai báo mới được đọc/ghi (allowlist, WS-11); giá trị mặc định không ghi ra URL; ghi bằng replace. Từ khóa tìm kiếm `q` nằm trong URL — nếu nghiệp vụ coi là nhạy cảm cần bỏ khỏi allowlist (cần xác nhận).
+- Đã chọn (B13): đầy 12 tab → hộp thoại chọn tab để đóng, không tự đóng tab nào (WS-04); Hủy quay về tab gần nhất. Tab hiện trên màn hình dù đầy vì URL vẫn là nguồn sự thật.
+- Đã chọn (B13): tắt thanh tab bằng `workspace.enabled=false` ở AppShell (WS-07); không có tab nào thì không render thanh.
+- Ghi nhận (B13): tab chưa được giữ qua refresh (AC-11, Bước 14); đóng tab chưa qua dirty guard (AC-10, Bước 14); tab sạch hiện unmount khi chuyển đi và dựng lại từ URL, chính sách mount N=6 (WS-10) sẽ làm cùng dirty ở Bước 14; chưa có canvas nên chưa đối chiếu thiết kế thanh tab.
+- Đã chọn (B14): làm bằng agent chính, không chia sub-agent vì shell, form, grid và Users chạm lẫn nhau (đổi được sau).
+- Đã chọn (B14): WS-10 giữ tab mounted bằng `KeepAlive` thay cho `<Outlet />`: mỗi tab đã mở giữ nguyên instance trang (ẩn bằng `hidden`, bọc `UNSAFE_LocationContext` với location của chính tab để `useParams/useSearchParams` đúng). Tab sạch bị unmount khi vượt N=6 (LRU); tab dirty/pending không bao giờ. Dùng API `UNSAFE_*` của react-router nên cần kiểm lại khi nâng phiên bản router.
+- Đã chọn (B14): dirty/pending đăng ký qua `useDirtyGuard` vào scope của tab chứa form (store ngoài React, `useSyncExternalStore`). Guard 3 lựa chọn Tiếp tục / Bỏ thay đổi / Lưu và đóng (FM-19); "Lưu và đóng" chỉ tiếp tục khi form báo server đã xác nhận, thất bại thì đưa về tab để xem lỗi. Tab pending (đang gửi hoặc unknown outcome) không đóng được, chỉ có nút "Đã hiểu" (WS-09).
+- Đã chọn (B14): Back/Forward (POP) rời tab dirty bị chặn bằng `useBlocker`; chuyển tab (push) không chặn vì draft được giữ. `beforeunload` bật khi còn dirty/pending (WS-12, best-effort).
+- Đã chọn (B14): khôi phục sau refresh (AC-11) lưu `identity + url` ở `sessionStorage` (`eaf.workspace`), scope theo user id, xóa khi `purgeAll`; chỉ giữ tham số `q|sort|page|size|from|f.*` (WS-11); URL được resolve lại qua registry nên tab mất quyền (route Forbidden, không có tab) bị bỏ. Không lưu draft.
+- Đã chọn (B14): điều hướng `replace` sang identity khác (tạo/sửa xong → chi tiết) thay thế tab cũ thay vì để tab form cũ nằm lại, trừ khi tab đó dirty.
+- Đã chọn (B14): tab ẩn vẫn mounted nên dữ liệu có thể cũ: grid tải lại khi tab được kích hoạt lại, và lưu thành công thì `invalidateQueries(['users'])`.
+- Đã chọn (B14): Users có drawer xem nhanh (400px) / sửa nhanh (560px) mở từ nút mắt cạnh tên trong danh sách; Escape, click ngoài và nút Hủy đều qua guard; focus trả về nút mở (`Drawer.returnFocusTo`). Nút này là thêm UI so với Bước 09, theo yêu cầu "drawer quick view/edit" của Roadmap; chưa có canvas để xác nhận vị trí.
+- Ghi nhận (B14): chính sách suspend kèm snapshot draft (WS-10, spike D-06) chưa làm vì spec cấm trước khi kiểm chứng. Chưa có canvas nên chưa đối chiếu thiết kế guard và drawer.
+- Đã chọn (B14, sửa B13): menu mở lại tab bằng đúng URL (kèm filter) đang có của tab, thay cho redirect sau khi điều hướng; redirect đó tranh chấp với `GridUrlSync` (ghi đè nhau khi tải nặng, 20/60 lần hỏng). Link khác trỏ tới `/users` không kèm query vẫn mở danh sách sạch.

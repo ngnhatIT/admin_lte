@@ -1,0 +1,27 @@
+{
+  "title": "製品",
+  "columns": {
+    "sku": "SKU",
+    "name": "製品名",
+    "category": "カテゴリ",
+    "price": "単価",
+    "stock": "在庫",
+    "status": "ステータス",
+    "createdAt": "作成日"
+  },
+  "category": {
+    "hardware": "ハードウェア",
+    "software": "ソフトウェア",
+    "service": "サービス",
+    "supplies": "消耗品"
+  },
+  "status": {
+    "active": "販売中",
+    "discontinued": "販売終了"
+  },
+  "grid": {
+    "caption": "製品一覧",
+    "filterCategory": "カテゴリ",
+    "filterStatus": "ステータス"
+  }
+}

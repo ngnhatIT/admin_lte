@@ -1,0 +1,18 @@
+{
+  "title": "Cài đặt",
+  "theme": {
+    "label": "Giao diện",
+    "light": "Sáng",
+    "dark": "Tối",
+    "system": "Theo hệ thống"
+  },
+  "language": {
+    "label": "Ngôn ngữ"
+  },
+  "density": {
+    "label": "Mật độ hàng mặc định của bảng",
+    "compact": "Gọn",
+    "standard": "Chuẩn",
+    "comfortable": "Thoáng"
+  }
+}

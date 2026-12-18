@@ -1,0 +1,134 @@
+{
+  "title": "ユーザー",
+  "create": "ユーザーを追加",
+  "columns": {
+    "code": "コード",
+    "name": "氏名",
+    "email": "メールアドレス",
+    "role": "ロール",
+    "status": "ステータス",
+    "department": "部署",
+    "creditLimit": "与信限度額",
+    "birthDate": "生年月日",
+    "createdAt": "作成日",
+    "updatedAt": "最終更新"
+  },
+  "role": {
+    "administrator": "管理者",
+    "manager": "マネージャー",
+    "operator": "オペレーター",
+    "viewer": "閲覧者"
+  },
+  "status": {
+    "active": "有効",
+    "locked": "ロック中"
+  },
+  "grid": {
+    "caption": "ユーザー一覧",
+    "filterRole": "ロール",
+    "filterStatus": "ステータス"
+  },
+  "bulk": {
+    "lock": "ロック",
+    "delete": "削除",
+    "lockTitle": "{{count}} 人のユーザーをロックしますか？",
+    "lockDescription": "ロックされたユーザーはログインできません。後で解除できます。システムが各レコードを再確認します。",
+    "lockConfirm": "{{count}} 人をロック",
+    "deleteTitle": "{{count}} 人のユーザーを削除しますか？",
+    "deleteDescription": "この操作は元に戻せません。システムが権限と条件を各レコードで再確認します。",
+    "deleteConfirm": "{{count}} 人を削除",
+    "deleteWord": "削除",
+    "deleteWordLabel": "確認のため「削除」と入力してください",
+    "cancel": "キャンセル",
+    "allOk": "{{count}} 人のユーザーを{{action}}しました。",
+    "partialTitle": "成功 {{ok}} 件、失敗 {{failed}} 件",
+    "failedItem": "{{id}}: {{reason}}",
+    "reason": {
+      "NOT_FOUND": "既に存在しません",
+      "ALREADY_LOCKED": "既にロックされています"
+    },
+    "done": {
+      "lock": "ロック",
+      "delete": "削除"
+    },
+    "failedTitle": "操作を完了できませんでした",
+    "failedBody": "変更されたレコードはありません。再度お試しください。",
+    "unknownTitle": "結果を確認できません",
+    "unknownBody": "操作の一部または全部が実行された可能性があります。再実行する前に一覧を再読み込みして確認してください。",
+    "reload": "一覧を再読み込み",
+    "reference": "参照コード",
+    "close": "閉じる"
+  },
+  "crumb": {
+    "detail": "詳細",
+    "new": "新規",
+    "edit": "編集"
+  },
+  "load": {
+    "loading": "データを読み込み中",
+    "notFound": "ユーザーが見つかりません。",
+    "notFoundHint": "レコードは削除された可能性があります。一覧に戻ってください。",
+    "forbidden": "このユーザーを表示する権限がありません。",
+    "error": "データを取得できませんでした。",
+    "errorHint": "再度お試しください。解決しない場合は参照コードを管理者に連絡してください。",
+    "retry": "再試行",
+    "reference": "参照コード"
+  },
+  "v": {
+    "required": "この項目を入力してください。",
+    "code": "コードは4〜12桁の数字です。",
+    "email": "メールアドレスの形式が正しくありません。",
+    "decimal": "小数点以下3桁までの数値を入力してください（例: 128.450）。",
+    "date": "年-月-日の形式で入力してください。"
+  },
+  "form": {
+    "title": {
+      "create": "ユーザーを追加",
+      "edit": "ユーザーを編集",
+      "duplicate": "ユーザーを複製"
+    },
+    "requiredNote": "* の付いた項目は必須です。",
+    "save": "保存",
+    "saving": "保存中",
+    "cancel": "キャンセル",
+    "departmentNone": "未選択",
+    "departmentMissing": "「{{value}}」は部署一覧に存在しません。保存済みの値は保持されます。必要に応じて別の部署を選択してください。",
+    "creditLimitHelp": "小数点以下3桁まで。",
+    "duplicateNote": "ユーザー {{code}} から複製しました。コード、メールアドレス、生年月日を新しく入力してください。"
+  },
+  "detail": {
+    "edit": "編集",
+    "duplicate": "複製",
+    "delete": "削除",
+    "notice": {
+      "created": "ユーザーを作成しました。",
+      "updated": "変更を保存しました。"
+    },
+    "deleteTitle": "ユーザー {{name}} を削除しますか？",
+    "deleteDescription": "この操作は元に戻せません。",
+    "deleteConfirm": "ユーザーを削除",
+    "deleteTypeCode": "確認のためコード {{code}} を入力してください",
+    "deleteFailedTitle": "ユーザーを削除できませんでした",
+    "deleteFailedBody": "レコードは削除されていません。再度お試しください。",
+    "unknownTitle": "結果を確認できません",
+    "unknownBody": "システムから応答がなく、削除されたかどうか不明です。再削除せず、結果を再確認してください。",
+    "check": "再確認"
+  },
+  "conflict": {
+    "title": "レコードが他のユーザーにより更新されました",
+    "field": "項目",
+    "mine": "あなたの内容",
+    "latest": "最新の内容",
+    "useLatest": "最新の内容を使う",
+    "overwrite": "自分の内容で上書き保存",
+    "original": "元の内容"
+  },
+  "quick": {
+    "title": "クイックビュー",
+    "editTitle": "クイック編集",
+    "edit": "クイック編集",
+    "full": "詳細ページを開く",
+    "close": "閉じる",
+    "open": "{{name}} をクイックビュー"
+  }
+}

@@ -1,0 +1,14 @@
+@import 'tailwindcss';
+@import '../foundation/design-system/tokens.generated.css';
+
+@layer base {
+  body {
+    background-color: var(--canvas);
+    color: var(--text);
+  }
+  /* DS-12: focus ring 2px + offset 2px cho mọi control */
+  :focus-visible {
+    outline: 2px solid var(--focus);
+    outline-offset: 2px;
+  }
+}

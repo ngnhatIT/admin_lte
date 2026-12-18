@@ -1,0 +1,210 @@
+import { useEffect, useMemo, useRef, useState } from 'react';
+import { useBlocker, useLocation, useMatches, useNavigate, useNavigationType } from 'react-router';
+import { onPurge } from '../../platform/auth';
+import type { FixedTab } from '../../platform/registry';
+import { DirtyStore, type GuardApi } from './dirty';
+import {
+  close,
+  currentTab,
+  DEFAULT_MAX_TABS,
+  initialState,
+  persistable,
+  reconcile,
+  type Tab,
+  type WorkspaceState,
+} from './model';
+
+export interface WorkspaceOptions {
+  fixedTabs?: readonly FixedTab[];
+  /** Số tab tối đa không tính tab cố định (WS-04). */
+  maxTabs?: number;
+  /** Số tab sạch tối đa được giữ mounted (WS-10). */
+  maxMounted?: number;
+  /** Phạm vi (user/tenant) của metadata lưu lại để khôi phục sau refresh (WS-11). Không có thì không lưu. */
+  scope?: string;
+  /** Biến URL đã lưu thành tab nếu URL đó còn route và còn quyền; không thì null (WS-13). */
+  resolve?: (url: string) => Tab | null;
+}
+
+/** Dấu hiệu "điều hướng do chính trang tab này thực hiện" (vd. grid ghi filter vào URL). */
+export const IN_TAB = { inTab: true } as const;
+
+const KEY = 'eaf.workspace';
+const SCHEMA = 1;
+onPurge(() => sessionStorage.removeItem(KEY));
+
+function restore(scope: string | undefined, resolve: WorkspaceOptions['resolve']): Tab[] {
+  if (!scope || !resolve) return [];
+  try {
+    const raw = JSON.parse(sessionStorage.getItem(KEY) ?? 'null') as {
+      v?: number;
+      scope?: string;
+      tabs?: { url?: unknown }[];
+    } | null;
+    if (raw?.v !== SCHEMA || raw.scope !== scope || !Array.isArray(raw.tabs)) return [];
+    return raw.tabs.flatMap((t) => {
+      const tab = typeof t.url === 'string' ? resolve(t.url) : null;
+      return tab ? [{ ...tab, url: t.url as string }] : [];
+    });
+  } catch {
+    return []; // dữ liệu hỏng: bắt đầu workspace sạch
+  }
+}
+
+export interface GuardView {
+  mode: 'dirty' | 'pending';
+  scopeId: string;
+}
+interface GuardRequest extends GuardView {
+  /** `saved`: đã lưu xong (bất đồng bộ), trạng thái workspace có thể đã đổi (vd. form tự chuyển trang). */
+  proceed: (saved?: boolean) => void;
+  cancel?: () => void;
+}
+
+/** WS-01: không có router thứ hai; chỉ quan sát URL và điều hướng bằng router hiện có. */
+export function useWorkspace({
+  fixedTabs = [],
+  maxTabs = DEFAULT_MAX_TABS,
+  maxMounted = 6,
+  scope,
+  resolve,
+}: WorkspaceOptions) {
+  const loc = useLocation();
+  const matches = useMatches();
+  const navigate = useNavigate();
+  const navType = useNavigationType();
+  const store = useMemo(() => new DirtyStore(), []);
+  const [state, setState] = useState<WorkspaceState>(() =>
+    initialState(fixedTabs, restore(scope, resolve)),
+  );
+  const [seen, setSeen] = useState<string | null>(null);
+  const [prevActive, setPrevActive] = useState<string | null>(null);
+  const [guard, setGuard] = useState<GuardRequest | null>(null);
+
+  const href = loc.pathname + loc.search;
+  const found = currentTab(matches, loc.search);
+  const cur: Tab | null = found && { ...found, url: href };
+  const activeIdentity = cur?.identity ?? null;
+  if (seen !== href) {
+    setSeen(href);
+    setPrevActive(activeIdentity);
+    const fromTab = (loc.state as { inTab?: boolean } | null)?.inTab === true;
+    // Điều hướng replace sang identity khác (tạo xong → chi tiết) thay thế tab cũ, trừ khi nó còn dirty.
+    const retire =
+      navType === 'REPLACE' && !fromTab && prevActive && !store.get(prevActive)
+        ? prevActive
+        : undefined;
+    setState((s) => reconcile(s, cur, maxTabs, retire));
+  }
+
+  // WS-11/AC-11: lưu metadata tối thiểu (identity + URL đã lọc tham số), không lưu draft.
+  useEffect(() => {
+    if (!scope) return;
+    const tabs = state.tabs
+      .filter((t) => !t.fixed)
+      .map((t) => ({ identity: t.identity, url: persistable(t.url) }));
+    sessionStorage.setItem(KEY, JSON.stringify({ v: SCHEMA, scope, tabs }));
+  }, [scope, state.tabs]);
+
+  // WS-12: cảnh báo best-effort khi refresh/đóng trình duyệt lúc còn draft hoặc mutation đang chạy.
+  useEffect(() => {
+    const warn = (e: BeforeUnloadEvent) => {
+      if (store.ids().length) e.preventDefault();
+    };
+    addEventListener('beforeunload', warn);
+    return () => removeEventListener('beforeunload', warn);
+  }, [store]);
+
+  // WS-06: Back/Forward rời form dirty đi qua guard. Chuyển tab (điều hướng push) giữ nguyên draft nên không chặn.
+  const blocker = useBlocker(
+    ({ historyAction }) =>
+      historyAction === 'POP' && activeIdentity !== null && !!store.get(activeIdentity),
+  );
+  if (blocker.state === 'blocked' && !guard && activeIdentity) {
+    const entry = store.get(activeIdentity);
+    setGuard({
+      mode: entry?.pending ? 'pending' : 'dirty',
+      scopeId: activeIdentity,
+      proceed: () => blocker.proceed(),
+      cancel: () => blocker.reset(),
+    });
+  }
+
+  const askLeave = (scopeId: string, proceed: (saved?: boolean) => void) => {
+    const entry = store.get(scopeId);
+    if (!entry) return proceed();
+    setGuard({ mode: entry.pending ? 'pending' : 'dirty', scopeId, proceed });
+  };
+
+  // `proceed` có thể chạy sau khi lưu xong (bất đồng bộ): phải đọc state/active MỚI, không dùng closure cũ.
+  const latest = useRef({ state, activeIdentity });
+  useEffect(() => {
+    latest.current = { state, activeIdentity };
+  });
+  const doClose = (identity: string) => {
+    const r = close(latest.current.state, identity, latest.current.activeIdentity);
+    setState(r.state);
+    if (r.goto) void navigate(r.goto);
+  };
+
+  return {
+    store,
+    tabs: state.tabs,
+    activeIdentity,
+    overflow: state.overflow,
+    maxTabs,
+    maxMounted,
+    guardApi: { askLeave } as GuardApi,
+    guard: guard && {
+      mode: guard.mode,
+      scopeId: guard.scopeId,
+      title: state.tabs.find((t) => t.identity === guard.scopeId)?.title ?? null,
+      resourceId: state.tabs.find((t) => t.identity === guard.scopeId)?.resourceId,
+    },
+    /** Ở lại và tiếp tục chỉnh sửa. */
+    guardContinue() {
+      guard?.cancel?.();
+      setGuard(null);
+    },
+    /** Bỏ thay đổi rồi thực hiện điều đã định. */
+    guardDiscard() {
+      if (!guard) return;
+      store.get(guard.scopeId)?.discard?.();
+      const go = guard.proceed;
+      setGuard(null);
+      go();
+    },
+    /** FM-19: chỉ tiếp tục sau khi lưu được xác nhận; thất bại thì đưa người dùng tới tab để xem lỗi. */
+    async guardSave() {
+      if (!guard) return;
+      const { scopeId, proceed, cancel } = guard;
+      setGuard(null);
+      const ok = (await store.get(scopeId)?.save?.()) ?? false;
+      if (ok) return proceed(true);
+      cancel?.();
+      const tab = state.tabs.find((t) => t.identity === scopeId);
+      if (tab) void navigate(tab.url);
+    },
+    /** WS-05: mọi thao tác đóng đi qua dirty guard. */
+    closeTab(identity: string) {
+      askLeave(identity, (saved) =>
+        // Sau khi lưu, form thường tự chuyển sang trang khác và thay thế tab: chỉ bỏ tab, không đoán trang đích.
+        saved ? setState((s) => close(s, identity, null).state) : doClose(identity),
+      );
+    },
+    /** Workspace đầy: đóng một tab để nhường chỗ (đích đang mở), hoặc huỷ và quay về tab gần nhất. */
+    resolveOverflow(closeIdentity: string | null) {
+      if (!state.overflow) return;
+      if (closeIdentity) {
+        askLeave(closeIdentity, () =>
+          setState((s) =>
+            reconcile(close(s, closeIdentity, null).state, s.overflow ?? state.overflow!, maxTabs),
+          ),
+        );
+      } else {
+        setState({ ...state, overflow: null });
+        void navigate(state.tabs.at(-1)?.url ?? '/');
+      }
+    },
+  };
+}

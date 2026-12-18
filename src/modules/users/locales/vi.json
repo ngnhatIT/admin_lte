@@ -1,0 +1,134 @@
+{
+  "title": "Người dùng",
+  "create": "Thêm người dùng",
+  "columns": {
+    "code": "Mã",
+    "name": "Họ tên",
+    "email": "Email",
+    "role": "Vai trò",
+    "status": "Trạng thái",
+    "department": "Phòng ban",
+    "creditLimit": "Hạn mức",
+    "birthDate": "Ngày sinh",
+    "createdAt": "Ngày tạo",
+    "updatedAt": "Cập nhật lần cuối"
+  },
+  "role": {
+    "administrator": "Quản trị viên",
+    "manager": "Quản lý",
+    "operator": "Vận hành",
+    "viewer": "Chỉ xem"
+  },
+  "status": {
+    "active": "Hoạt động",
+    "locked": "Đã khóa"
+  },
+  "grid": {
+    "caption": "Danh sách người dùng",
+    "filterRole": "Vai trò",
+    "filterStatus": "Trạng thái"
+  },
+  "bulk": {
+    "lock": "Khóa",
+    "delete": "Xóa",
+    "lockTitle": "Khóa {{count}} người dùng?",
+    "lockDescription": "Người dùng bị khóa không đăng nhập được. Bạn có thể mở khóa sau. Hệ thống sẽ kiểm tra lại từng bản ghi.",
+    "lockConfirm": "Khóa {{count}} người dùng",
+    "deleteTitle": "Xóa {{count}} người dùng?",
+    "deleteDescription": "Thao tác này không thể hoàn tác. Hệ thống sẽ kiểm tra lại quyền và điều kiện của từng bản ghi.",
+    "deleteConfirm": "Xóa {{count}} người dùng",
+    "deleteWord": "XÓA",
+    "deleteWordLabel": "Nhập \"XÓA\" để xác nhận",
+    "cancel": "Hủy",
+    "allOk": "Đã {{action}} {{count}} người dùng.",
+    "partialTitle": "{{ok}} thành công, {{failed}} không thực hiện được",
+    "failedItem": "{{id}}: {{reason}}",
+    "reason": {
+      "NOT_FOUND": "Không còn tồn tại",
+      "ALREADY_LOCKED": "Đã bị khóa trước đó"
+    },
+    "done": {
+      "lock": "khóa",
+      "delete": "xóa"
+    },
+    "failedTitle": "Không thực hiện được thao tác",
+    "failedBody": "Chưa có bản ghi nào bị thay đổi. Hãy thử lại.",
+    "unknownTitle": "Chưa xác định được kết quả",
+    "unknownBody": "Thao tác có thể đã được thực hiện một phần hoặc toàn bộ. Hãy tải lại danh sách để kiểm tra trước khi làm lại.",
+    "reload": "Tải lại danh sách",
+    "reference": "Mã tham chiếu",
+    "close": "Đóng"
+  },
+  "crumb": {
+    "detail": "Chi tiết",
+    "new": "Thêm mới",
+    "edit": "Sửa"
+  },
+  "load": {
+    "loading": "Đang tải dữ liệu",
+    "notFound": "Không tìm thấy người dùng.",
+    "notFoundHint": "Bản ghi có thể đã bị xóa. Hãy quay lại danh sách.",
+    "forbidden": "Bạn không có quyền xem người dùng này.",
+    "error": "Không tải được dữ liệu.",
+    "errorHint": "Hãy thử lại. Nếu lỗi vẫn còn, gửi mã tham chiếu cho quản trị viên.",
+    "retry": "Thử lại",
+    "reference": "Mã tham chiếu"
+  },
+  "v": {
+    "required": "Vui lòng nhập thông tin này.",
+    "code": "Mã gồm 4–12 chữ số.",
+    "email": "Email không đúng định dạng.",
+    "decimal": "Nhập số, tối đa 3 chữ số thập phân (ví dụ 128.450).",
+    "date": "Nhập ngày theo định dạng năm-tháng-ngày."
+  },
+  "form": {
+    "title": {
+      "create": "Thêm người dùng",
+      "edit": "Sửa người dùng",
+      "duplicate": "Nhân bản người dùng"
+    },
+    "requiredNote": "Trường có dấu * là bắt buộc.",
+    "save": "Lưu",
+    "saving": "Đang lưu",
+    "cancel": "Hủy",
+    "departmentNone": "Chưa chọn",
+    "departmentMissing": "\"{{value}}\" không còn trong danh sách phòng ban. Giá trị đã lưu được giữ nguyên; chọn phòng ban khác nếu cần.",
+    "creditLimitHelp": "Tối đa 3 chữ số thập phân.",
+    "duplicateNote": "Sao chép từ người dùng {{code}}. Mã, email và ngày sinh cần nhập mới."
+  },
+  "detail": {
+    "edit": "Sửa",
+    "duplicate": "Nhân bản",
+    "delete": "Xóa",
+    "notice": {
+      "created": "Đã tạo người dùng.",
+      "updated": "Đã lưu thay đổi."
+    },
+    "deleteTitle": "Xóa người dùng {{name}}?",
+    "deleteDescription": "Thao tác này không thể hoàn tác.",
+    "deleteConfirm": "Xóa người dùng",
+    "deleteTypeCode": "Nhập mã {{code}} để xác nhận",
+    "deleteFailedTitle": "Không xóa được người dùng",
+    "deleteFailedBody": "Bản ghi chưa bị xóa. Hãy thử lại.",
+    "unknownTitle": "Chưa xác định được kết quả",
+    "unknownBody": "Hệ thống chưa phản hồi nên chưa rõ người dùng đã bị xóa hay chưa. Đừng xóa lại; hãy kiểm tra lại kết quả.",
+    "check": "Kiểm tra lại"
+  },
+  "conflict": {
+    "title": "Bản ghi đã được người khác thay đổi",
+    "field": "Trường",
+    "mine": "Bản của bạn",
+    "latest": "Bản mới nhất",
+    "useLatest": "Lấy bản mới nhất",
+    "overwrite": "Lưu đè bằng bản của tôi",
+    "original": "Bản gốc"
+  },
+  "quick": {
+    "title": "Xem nhanh",
+    "editTitle": "Sửa nhanh",
+    "edit": "Sửa nhanh",
+    "full": "Mở trang đầy đủ",
+    "close": "Đóng",
+    "open": "Xem nhanh {{name}}"
+  }
+}

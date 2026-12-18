@@ -1,0 +1,166 @@
+import { afterAll, afterEach, beforeAll, beforeEach, expect, test } from 'vitest';
+import { delay, http, HttpResponse } from 'msw';
+import { apiConfig, ApiError, setDefaultTimeoutMs } from '@/foundation/platform/api';
+import { usersService, type UserInput } from '@/modules/users';
+import { mockSession } from './handlers/common';
+import { resetUsers } from './handlers/users';
+import { server } from './server';
+import { resetSimulation, setSimulation } from './simulation';
+
+const valid: UserInput = {
+  code: '0000777777',
+  name: 'Lê Văn Test',
+  email: 'test@eaf-demo.vn',
+  role: 'viewer',
+  status: 'active',
+  department: null,
+  creditLimit: '1.500',
+  birthDate: null,
+};
+
+beforeAll(() => {
+  apiConfig.baseUrl = 'http://localhost/api';
+  server.listen({ onUnhandledFrame: 'error' });
+});
+beforeEach(() => {
+  resetUsers();
+  resetSimulation();
+  mockSession.set('a1');
+  setDefaultTimeoutMs(10_000);
+});
+afterEach(() => server.resetHandlers());
+afterAll(() => server.close());
+
+const catchErr = async (p: Promise<unknown>) =>
+  p.then(
+    () => null,
+    (e: unknown) => e as ApiError,
+  );
+
+test('fixture: mã số 0 đầu, decimal chuỗi, null, tên dài VI/JA giữ nguyên', async () => {
+  const { rows } = await usersService.list({});
+  expect(rows[0]).toMatchObject({ code: '0000021813', creditLimit: '128.450', department: null });
+  expect(rows[1]!.name.length).toBeGreaterThan(80);
+  expect(rows[2]!.name).toContain('山田');
+});
+
+test('phân trang, sort, search chạy trên toàn query', async () => {
+  const p1 = await usersService.list({ pageSize: 25 });
+  expect(p1.pageInfo).toEqual({ page: 1, pageSize: 25, totalCount: 1204 });
+  const last = await usersService.list({ page: 49 });
+  expect(last.rows).toHaveLength(4);
+  const desc = await usersService.list({ sort: 'code:desc' });
+  expect(desc.rows[0]!.code).toBe('0000021813'); // ca khó lớn nhất theo chuỗi
+  expect(desc.rows[1]!.code).toBe('0000001204');
+  const found = await usersService.list({ search: '0000021813' });
+  expect(found.pageInfo.totalCount).toBe(1);
+});
+
+test('gửi X-Correlation-Id và lỗi mang lại đúng mã', async () => {
+  let sent = '';
+  server.use(
+    http.get('*/api/users/:id', ({ request }) => {
+      sent = request.headers.get('X-Correlation-Id') ?? '';
+      return HttpResponse.json({ code: 'NOT_FOUND' }, { status: 404 });
+    }),
+  );
+  const e = await catchErr(usersService.get('nope'));
+  expect(e).toBeInstanceOf(ApiError);
+  expect(e).toMatchObject({ category: 'not-found', status: 404, outcome: 'failed' });
+  expect(sent).toBeTruthy();
+  expect(e!.correlationId).toBe(sent);
+});
+
+test('422 ánh xạ lỗi theo field path, outcome failed', async () => {
+  const e = await catchErr(usersService.create({ ...valid, email: 'sai', code: '12' }));
+  expect(e).toMatchObject({ category: 'validation', status: 422, outcome: 'failed' });
+  expect(Object.keys(e!.fieldErrors!)).toEqual(['email', 'code']);
+});
+
+test('GET retry có giới hạn; mutation không retry (PC-25)', async () => {
+  let gets = 0;
+  server.use(
+    http.get('*/api/users', () => {
+      gets++;
+      return gets < 3
+        ? new HttpResponse(null, { status: 503 })
+        : HttpResponse.json({ rows: [], pageInfo: {} });
+    }),
+  );
+  await usersService.list({});
+  expect(gets).toBe(3);
+
+  let posts = 0;
+  server.use(http.post('*/api/users', () => (posts++, new HttpResponse(null, { status: 503 }))));
+  const e = await catchErr(usersService.create(valid));
+  expect(posts).toBe(1);
+  expect(e).toMatchObject({ category: 'server', outcome: 'failed' });
+});
+
+test('công tắc lỗi HTTP: 409/429/500 qua simulation', async () => {
+  for (const [status, category] of [
+    [409, 'conflict'],
+    [429, 'rate-limit'],
+    [500, 'server'],
+  ] as const) {
+    setSimulation({ error: status });
+    const e = await catchErr(usersService.remove('u1'));
+    expect(e).toMatchObject({ category, status, outcome: 'failed' });
+  }
+});
+
+test('timeout sau commit → unknown outcome; bản ghi đã được tạo; không retry', async () => {
+  setSimulation({ unknown: true });
+  setDefaultTimeoutMs(150);
+  const err = await catchErr(
+    usersService.create({ ...valid, code: '0000888888', email: 'b@eaf-demo.vn' }),
+  );
+  expect(err).toMatchObject({ category: 'timeout', outcome: 'unknown' });
+  setSimulation({ unknown: false });
+  const found = await usersService.list({ search: '0000888888' });
+  expect(found.pageInfo.totalCount).toBe(1); // đã commit dù client không biết
+}, 30_000);
+
+test('hủy request → aborted', async () => {
+  const c = new AbortController();
+  server.use(http.get('*/api/users', async () => (await delay('infinite'), HttpResponse.json({}))));
+  const p = catchErr(usersService.list({}, c.signal));
+  c.abort();
+  expect(await p).toMatchObject({ category: 'aborted' });
+});
+
+test('PATCH sai version → 412 conflict; đúng version thì tăng version', async () => {
+  const bad = await catchErr(usersService.update('u5', { name: 'X' }, '99'));
+  expect(bad).toMatchObject({ category: 'conflict', status: 412 });
+  const ok = await usersService.update('u5', { name: 'Tên mới' }, '1');
+  expect(ok).toMatchObject({ name: 'Tên mới', version: '2' });
+});
+
+test('backend enforce: chưa đăng nhập → 401; viewer tạo/xóa → 403; thông tin đăng nhập sai → 401', async () => {
+  mockSession.clear();
+  expect(await catchErr(usersService.list({}))).toMatchObject({ category: 'auth', status: 401 });
+  mockSession.set('a4'); // viewer
+  expect((await usersService.list({})).pageInfo.totalCount).toBe(1204);
+  expect(await catchErr(usersService.create(valid))).toMatchObject({
+    category: 'forbidden',
+    status: 403,
+  });
+  expect(await catchErr(usersService.remove('u5'))).toMatchObject({
+    category: 'forbidden',
+    status: 403,
+  });
+  mockSession.clear();
+  const res = await fetch('http://localhost/api/auth/login', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ email: 'admin@eaf-demo.vn', password: 'sai' }),
+  });
+  expect(res.status).toBe(401);
+  expect(mockSession.get()).toBeNull();
+});
+
+test('tạo user với body rỗng → 422 báo đủ field bắt buộc', async () => {
+  const e = await catchErr(usersService.create({} as UserInput));
+  expect(e).toMatchObject({ category: 'validation', status: 422 });
+  expect(Object.keys(e!.fieldErrors!).sort()).toEqual(['code', 'email', 'name', 'role']);
+});

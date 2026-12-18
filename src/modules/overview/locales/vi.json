@@ -1,0 +1,17 @@
+{
+  "title": "Tổng quan",
+  "empty": "Chưa có dữ liệu để hiển thị.",
+  "loading": "Đang tải dữ liệu",
+  "users": {
+    "label": "Người dùng",
+    "locked": "{{count}} đã khóa"
+  },
+  "products": {
+    "label": "Sản phẩm",
+    "active": "{{count}} đang bán"
+  },
+  "error": "Không tải được số liệu.",
+  "errorHint": "Hãy thử lại. Nếu lỗi vẫn còn, gửi mã tham chiếu cho quản trị viên.",
+  "retry": "Thử lại",
+  "reference": "Mã tham chiếu"
+}

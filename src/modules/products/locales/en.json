@@ -1,0 +1,27 @@
+{
+  "title": "Products",
+  "columns": {
+    "sku": "SKU",
+    "name": "Product name",
+    "category": "Category",
+    "price": "Unit price",
+    "stock": "Stock",
+    "status": "Status",
+    "createdAt": "Created"
+  },
+  "category": {
+    "hardware": "Hardware",
+    "software": "Software",
+    "service": "Service",
+    "supplies": "Supplies"
+  },
+  "status": {
+    "active": "On sale",
+    "discontinued": "Discontinued"
+  },
+  "grid": {
+    "caption": "Product list",
+    "filterCategory": "Category",
+    "filterStatus": "Status"
+  }
+}

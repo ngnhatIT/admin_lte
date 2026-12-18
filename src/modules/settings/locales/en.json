@@ -1,0 +1,18 @@
+{
+  "title": "Settings",
+  "theme": {
+    "label": "Appearance",
+    "light": "Light",
+    "dark": "Dark",
+    "system": "Match system"
+  },
+  "language": {
+    "label": "Language"
+  },
+  "density": {
+    "label": "Default table row density",
+    "compact": "Compact",
+    "standard": "Standard",
+    "comfortable": "Comfortable"
+  }
+}

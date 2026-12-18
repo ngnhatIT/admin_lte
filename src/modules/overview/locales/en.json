@@ -1,0 +1,17 @@
+{
+  "title": "Overview",
+  "empty": "There is no data to show yet.",
+  "loading": "Loading data",
+  "users": {
+    "label": "Users",
+    "locked": "{{count}} locked"
+  },
+  "products": {
+    "label": "Products",
+    "active": "{{count}} on sale"
+  },
+  "error": "Could not load the figures.",
+  "errorHint": "Try again. If it keeps failing, send the reference code to an administrator.",
+  "retry": "Retry",
+  "reference": "Reference code"
+}

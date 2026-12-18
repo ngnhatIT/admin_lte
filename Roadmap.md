@@ -1,0 +1,206 @@
+# Roadmap — EAF (giai đoạn UI + luồng trên mock)
+
+Kế hoạch 20 bước, ánh xạ vào 6 giai đoạn của spec §10. Phạm vi: mọi chức năng P0 của spec §1.3, chạy trên dữ liệu mock; chưa nối API thật, chưa có backend. Cách làm và cổng tự kiểm theo `CLAUDE.md`.
+
+Trạng thái: `Chưa làm` · `Đang làm` · `Xong` (chỉ khi có bằng chứng theo CLAUDE.md §6) · `Bị chặn`.
+
+## Tổng quan
+
+| Bước | Tên | Giai đoạn spec | AC chính | Trạng thái |
+|---|---|---|---|---|
+| 01 | Khởi tạo repo và cổng kiểm tra | 1 Walking skeleton | — | Xong |
+| 02 | Token, theme light/dark | 1 | AC-14 (một phần) | Xong |
+| 03 | Component P0 nền tảng | 1 | AC-16 (một phần), AC-30 | Xong |
+| 04 | Lớp mock: MSW, fixture, adapter | 1 | AC-32 | Xong |
+| 05 | Shell, registry, i18n | 1 | AC-17, AC-29 | Xong |
+| 06 | Đăng nhập và session (mock) | 2 Standard administration | AC-12 (một phần) | Xong |
+| 07 | Phân quyền và Forbidden | 2 | AC-02 (mock) | Xong |
+| 08 | Grid core profile Standard | 2 | AC-03, AC-04, AC-05, AC-35 | Xong |
+| 09 | Users — danh sách | 2 | AC-03, AC-05, AC-06 | Xong (chờ canvas để đối chiếu) |
+| 10 | Form core và vòng đời | 2 | AC-07, AC-08, AC-09 | Xong |
+| 11 | Users — chi tiết, tạo, sửa, nhân bản, xóa | 2 | AC-06 … AC-09 | Xong (chờ canvas để đối chiếu) |
+| 12 | Product list, Settings, Overview | 2 | AC-17 (module thứ hai) | Xong (chờ canvas để đối chiếu) |
+| 13 | Workspace tabs và deep link | 3 Hybrid workspace | AC-01, AC-26 | Xong (chờ canvas để đối chiếu) |
+| 14 | Dirty guard, drawer, khôi phục an toàn | 3 | AC-10, AC-11 | Xong (chờ canvas để đối chiếu) |
+| 15 | Đồng bộ đa cửa sổ, đổi quyền, hết hạn session | 3 | AC-12, AC-25, AC-28 | Chưa làm |
+| 16 | Race, cô lập lỗi, dọn tài nguyên | 3 | AC-04, AC-13, AC-18 | Chưa làm |
+| 17 | Accessibility, bàn phím, IME | 4 MVP hardening | AC-15, AC-16, AC-30, AC-33 | Chưa làm |
+| 18 | Responsive và browser matrix | 4 | AC-29, COMP-01 | Chưa làm |
+| 19 | Hiệu năng và rà soát chống dư thừa | 4 | AC-27, AC-31, AC-34, PERF-01 | Chưa làm |
+| 20 | Bàn giao MVP trên mock | 4 | Mọi AC P0 áp dụng được trên mock | Chưa làm |
+
+Sau bước 20: giai đoạn 5 (P1) và 6 (P2) chỉ bắt đầu khi được yêu cầu và khi D-02, D-03 đã chốt.
+
+## Prompt chung
+
+Mỗi bước dùng prompt dạng:
+
+```text
+Thực hiện Bước NN trong Roadmap.md, tuân thủ CLAUDE.md. Đọc các mục spec được nêu trong bước trước khi làm.
+Kết thúc bằng checklist và khối TIẾN ĐỘ theo CLAUDE.md §9.
+```
+
+Prompt riêng của từng bước ở dưới chỉ bổ sung phần đặc thù.
+
+---
+
+## Giai đoạn 1 — Walking skeleton
+
+### Bước 01 — Khởi tạo repo và cổng kiểm tra
+- **Spec:** §7.1, §7.2, §7.4, MAINT-01.
+- **Đầu ra:** cấu trúc thư mục theo §7.1; TypeScript strict; ESLint + Prettier; kiểm tra ranh giới module (`check:boundaries`); Vitest; Playwright + axe; script `typecheck`, `lint`, `test`, `build`, `e2e`, `preview`; `docs/decisions.md`; CI cục bộ bằng một lệnh `pnpm verify`.
+- **Xong khi:** `pnpm verify` chạy được và pass trên repo rỗng; một E2E mẫu mở trang trắng, Console 0 lỗi.
+- **Sub-agent:** không (agent chính làm, vì toàn file dùng chung).
+- **Prompt:** `Thực hiện Bước 01 trong Roadmap.md theo CLAUDE.md: khởi tạo repo, công cụ và lệnh pnpm verify.`
+
+### Bước 02 — Token, theme light/dark
+- **Spec:** §3.1, DS-01, DS-12, DS-14; design system `tokens.json`.
+- **Đầu ra:** script sinh CSS variables từ `tokens.json`; Tailwind theme đọc variables; chuyển theme light/dark/system lưu ở preferences; focus ring toàn cục; script kiểm contrast chạy trong `pnpm verify`.
+- **Xong khi:** đổi theme không reload; script contrast pass; không có HEX trong `src/modules/**` (lint rule).
+- **Sub-agent:** không.
+- **Prompt:** `Thực hiện Bước 02: sinh theme từ tokens.json, thêm kiểm contrast vào pnpm verify.`
+
+### Bước 03 — Component P0 nền tảng
+- **Spec:** §3.2, DS-04 … DS-13, UX-01 … UX-09, UX-16.
+- **Đầu ra:** Button, IconButton, Input, Textarea, Select, Checkbox, Radio, Switch, Field (label/helper/error), StatusBadge, Alert, OutcomeBanner, Dialog, AlertDialog, Drawer, Toast, Skeleton, Spinner, EmptyState, ErrorState, MockBadge; story cho từng trạng thái.
+- **Xong khi:** mỗi component có story đủ trạng thái, test bàn phím, axe 0 lỗi serious; visual snapshot ≤0,1%.
+- **Sub-agent:** 3 agent song song — (a) action + input, (b) feedback + display, (c) overlay. File được sửa: `src/foundation/ui/<nhóm>/**`.
+- **Prompt:** `Thực hiện Bước 03: dựng component P0 theo design system, chia 3 sub-agent theo nhóm như Roadmap.`
+
+### Bước 04 — Lớp mock: MSW, fixture, adapter
+- **Spec:** §6.4, PC-22, PC-23, UX-15; CLAUDE.md §4.1.
+- **Đầu ra:** API client (timeout, cancellation, correlation ID, chuẩn hóa lỗi); MSW handler; fixture có ca khó; công tắc mô phỏng trễ, lỗi 4xx/5xx, timeout sau commit; MockBadge trong header; tiền tố `[MOCK]` ở tiêu đề trang.
+- **Xong khi:** có thể bật từng loại lỗi qua query/dev panel; Network chỉ có lỗi khi bật mô phỏng.
+- **Sub-agent:** không.
+- **Prompt:** `Thực hiện Bước 04: API client, MSW, fixture và công tắc mô phỏng lỗi.`
+
+### Bước 05 — Shell, registry, i18n
+- **Spec:** §2.1, SH-01 … SH-06, PC-14 … PC-17, PC-21, UX-07, UX-13.
+- **Đầu ra:** AppShell (sidebar từ registry, header, breadcrumb); manifest module; i18next VI/JA/EN với namespace theo module; định dạng ngày/số/tiền theo §2.2.3; trang Overview trống có empty state.
+- **Xong khi:** thêm một manifest mẫu thì menu và route xuất hiện mà không sửa shell (AC-17); đổi ngôn ngữ không vỡ layout (AC-29).
+- **Sub-agent:** 2 — (a) shell + registry, (b) i18n + formatter.
+- **Prompt:** `Thực hiện Bước 05: shell, registry module và i18n VI/JA/EN.`
+
+## Giai đoạn 2 — Standard administration
+
+### Bước 06 — Đăng nhập và session (mock)
+- **Spec:** §6.1, §6.2, PC-03 … PC-08.
+- **Đầu ra:** auth adapter mock; trang đăng nhập; trạng thái session; bootstrap theo thứ tự §6.1; đăng xuất purge state; 4 tài khoản thử.
+- **Xong khi:** đăng nhập/đăng xuất bằng 4 vai trò; không tải dữ liệu protected trước khi có session.
+- **Sub-agent:** không.
+- **Prompt:** `Thực hiện Bước 06: auth adapter mock, trang đăng nhập và bootstrap.`
+
+### Bước 07 — Phân quyền và Forbidden
+- **Spec:** PC-09 … PC-12, PC-17.
+- **Đầu ra:** authorization context; ẩn/disable kèm lý do/read-only theo PC-10; trang Forbidden; guard route.
+- **Xong khi:** Viewer không thấy nút tạo/sửa/xóa; mở thẳng URL sửa → Forbidden (AC-02 trên mock).
+- **Sub-agent:** không.
+- **Prompt:** `Thực hiện Bước 07: phân quyền theo resource.action và trang Forbidden.`
+
+### Bước 08 — Grid core profile Standard
+- **Spec:** §4.1 … §4.4, DG-01 … DG-15, SH-06.
+- **Đầu ra:** DataGrid server-side: search (debounce + IME), filter, sort, phân trang offset, selection theo ID qua trang, bulk bar, column visibility, density, sticky header; đủ trạng thái loading/empty/no results/error.
+- **Xong khi:** AC-03, AC-04, AC-05, AC-35 pass trên fixture 1.204 bản ghi.
+- **Sub-agent:** 2 — (a) query/pagination/selection, (b) hiển thị/cột/density/trạng thái.
+- **Prompt:** `Thực hiện Bước 08: DataGrid profile Standard, chia 2 sub-agent như Roadmap.`
+
+### Bước 09 — Users: danh sách
+- **Spec:** màn tham chiếu "Người dùng — danh sách"; DG-10, DG-14, UX-17.
+- **Đầu ra:** module `users` với manifest, route `/users`, màn danh sách bám thiết kế, bulk khóa/xóa có xác nhận.
+- **Xong khi:** đối chiếu thiết kế đạt ở 3 kích thước × 2 theme; AC-06 cho cột mã.
+- **Sub-agent:** không (phụ thuộc chặt bước 08).
+- **Prompt:** `Thực hiện Bước 09: màn danh sách Users bám canvas tham chiếu.`
+
+### Bước 10 — Form core và vòng đời
+- **Spec:** §5.1 … §5.6, FM-01 … FM-25, UX-05, UX-10 … UX-12.
+- **Đầu ra:** form core (RHF + Zod), field contract, map lỗi server theo path, error summary, vòng đời có Submit failed / Conflict / Unknown outcome, chặn submit trùng, mapping DTO.
+- **Xong khi:** AC-07, AC-08, AC-09 pass bằng công tắc lỗi ở bước 04.
+- **Sub-agent:** không.
+- **Prompt:** `Thực hiện Bước 10: form core và vòng đời, gồm unknown outcome.`
+
+### Bước 11 — Users: chi tiết, tạo, sửa, nhân bản, xóa
+- **Spec:** màn tham chiếu "Người dùng — sửa"; route §2.3; FM-03, FM-13, FM-19.
+- **Đầu ra:** `/users/:id`, `/users/new`, `/users/new?from=:id`, `/users/:id/edit`; dialog xóa; giá trị tham chiếu không còn trong options (FM-13).
+- **Xong khi:** đủ luồng tạo → xem → sửa → nhân bản → xóa trên mock; đối chiếu thiết kế đạt.
+- **Sub-agent:** 2 — (a) detail + edit + duplicate, (b) create + delete. File: `src/modules/users/features/<tên>/**`.
+- **Prompt:** `Thực hiện Bước 11: các màn chi tiết, tạo, sửa, nhân bản, xóa của Users.`
+
+### Bước 12 — Product list, Settings, Overview
+- **Spec:** §1.3 Reference P0, SCALE-01.
+- **Đầu ra:** module `products` (danh sách) và `settings` (theme, ngôn ngữ, density) thêm chỉ bằng manifest; Overview có số liệu mock và link nhanh.
+- **Xong khi:** hai module mới không sửa file shell (AC-17); qua checklist chống dư thừa.
+- **Sub-agent:** 3 — products, settings, overview.
+- **Prompt:** `Thực hiện Bước 12: Products, Settings, Overview bằng 3 sub-agent.`
+
+## Giai đoạn 3 — Hybrid workspace
+
+### Bước 13 — Workspace tabs và deep link
+- **Spec:** §2.3, WS-01 … WS-08.
+- **Đầu ra:** tab registry trên router; identity; giới hạn 12 tab + Overview; deep link vào tab sẵn có (WS-03).
+- **Xong khi:** AC-01, AC-26.
+- **Prompt:** `Thực hiện Bước 13: workspace tabs và deep link.`
+
+### Bước 14 — Dirty guard, drawer, khôi phục an toàn
+- **Spec:** WS-05, WS-06, WS-10 … WS-12, UX-01, UX-02, FM-19.
+- **Đầu ra:** dirty guard cho đóng tab, Back/Forward, Escape; tab dirty luôn mounted; drawer quick view/edit; khôi phục metadata an toàn sau refresh.
+- **Xong khi:** AC-10, AC-11.
+- **Prompt:** `Thực hiện Bước 14: dirty guard, drawer và khôi phục workspace.`
+
+### Bước 15 — Đồng bộ đa cửa sổ, đổi quyền, hết hạn session
+- **Spec:** WS-13, WS-15, PC-05, PC-12, FM-20.
+- **Đầu ra:** BroadcastChannel; revalidate quyền theo PC-12; reauth không rời trang trên mock.
+- **Xong khi:** AC-12, AC-25, AC-28 (trên mock).
+- **Prompt:** `Thực hiện Bước 15: đồng bộ đa cửa sổ, đổi quyền và hết hạn session.`
+
+### Bước 16 — Race, cô lập lỗi, dọn tài nguyên
+- **Spec:** REL-01, REL-02, RES-01, §8.4.
+- **Đầu ra:** test race response trễ; error boundary widget; profiling 50 chu kỳ mở/sửa/đóng tab.
+- **Xong khi:** AC-04, AC-13, AC-18 với số đo heap đính kèm.
+- **Prompt:** `Thực hiện Bước 16: race, cô lập lỗi và kiểm rò rỉ tài nguyên.`
+
+## Giai đoạn 4 — MVP hardening
+
+### Bước 17 — Accessibility, bàn phím, IME
+- **Spec:** §8.3, A11Y-01, UX-14, FM-07, DG-04.
+- **Đầu ra:** rà toàn app bằng bàn phím và screen reader; IME tiếng Nhật ở form và search; phím tắt §2.2.4.
+- **Xong khi:** AC-15, AC-16, AC-30, AC-33; axe 0 serious/critical trên mọi màn.
+- **Prompt:** `Thực hiện Bước 17: rà accessibility, bàn phím và IME toàn app.`
+
+### Bước 18 — Responsive và browser matrix
+- **Spec:** §2.1, §8.3, COMP-01, UX-07.
+- **Đầu ra:** sửa layout tablet/mobile; chạy E2E trên Chrome, Edge, Firefox, Safari (WebKit).
+- **Xong khi:** AC-29; luồng cơ bản chạy trên mobile; trình duyệt chính pass toàn bộ.
+- **Prompt:** `Thực hiện Bước 18: responsive và chạy E2E trên các trình duyệt.`
+
+### Bước 19 — Hiệu năng và rà soát chống dư thừa
+- **Spec:** §8.4, PERF-01, UX-08, UX-17, §2.2.5.
+- **Đầu ra:** baseline hiệu năng theo phương pháp §8.4 (ghi rõ là lab, chưa phải thiết bị chốt D-05); rà checklist R-01 … R-10 cho từng màn và sửa.
+- **Xong khi:** AC-27, AC-31, AC-34; báo cáo số đo kèm phương pháp.
+- **Prompt:** `Thực hiện Bước 19: đo hiệu năng baseline và rà checklist chống dư thừa từng màn.`
+
+### Bước 20 — Bàn giao MVP trên mock
+- **Spec:** §9.1, §10.
+- **Đầu ra:** chạy `pnpm verify` toàn bộ; bảng chức năng P0 ↔ màn hình ↔ luồng ↔ AC với trạng thái PASS/FAIL/BLOCKED/N/A; README cách chạy; link chạy thử + tài khoản thử; danh sách phụ thuộc D-xx còn mở trước khi nối API thật.
+- **Xong khi:** mọi AC P0 áp dụng được trên mock có evidence; phần không áp dụng ghi rõ lý do (ví dụ cần backend thật).
+- **Prompt:** `Thực hiện Bước 20: kiểm toàn bộ và bàn giao MVP trên mock.`
+
+---
+
+## Nhật ký tiến độ
+
+| Ngày | Bước | Kết quả | Link chạy thử | Ghi chú |
+|---|---|---|---|---|
+| 2026-12-18 | 01 | `pnpm verify` pass (typecheck, lint, boundaries, 1 unit test, build 68 KiB gzip, 1 E2E axe + console 0 lỗi) | chưa có (app trắng) | TS ~6.0, xem docs/decisions.md |
+| 2026-12-18 | 02 | `pnpm verify` pass (43 token x 2 theme, contrast 48 cặp 0 lỗi, 3 unit, 3 E2E, JS 68,4 KiB gzip) | chưa có (app trắng) | tokens.json dựng từ spec §3.1 |
+| 2026-12-18 | 03 | `pnpm verify` pass (21 component, 82 story x light/dark: axe 0 serious/critical + snapshot lần 2 ổn định; 70 unit test; JS 68,4 KiB gzip) | chưa có (chỉ Storybook: `pnpm storybook`) | 3 sub-agent; chưa có hover/pressed snapshot, Dialog/Drawer chưa có animation |
+| 2026-12-18 | 04 | `pnpm verify` pass (79 unit, 169 E2E; entry JS 69 KiB gzip + chunk MSW 161 KiB) | chưa có màn hình (API qua fetch trong E2E) | AC-32: badge + [MOCK] xong, watermark export chờ tính năng export (P1) |
+| 2026-12-18 | 05 | `pnpm verify` pass (135 unit, 209 E2E gồm shell 3 kích thước x 2 theme, AC-29, AC-35; axe 0 serious/critical; entry JS 142,5 KiB gzip) | `pnpm preview` (shell + Overview rỗng) | 2 sub-agent; chưa đối chiếu canvas tham chiếu (chưa có); lệch Intl vs §2.2.3 ghi ở decisions |
+| 2026-12-18 | 06 | `pnpm verify` pass (144 unit, 217 E2E; 4 vai trò đăng nhập/đăng xuất; không gọi API protected trước session; entry JS 145,7 KiB gzip) | `pnpm preview` · admin@eaf-demo.vn / demo | AC-12 reauth ở Bước 15 |
+| 2026-12-18 | 07 | `pnpm verify` pass (153 unit, 218 E2E) | `pnpm preview` | AC-02 phần UI (nút ẩn, Forbidden trên URL thật) hoàn tất ở Bước 09/11; hiện chứng minh bằng test registry/Authorized/403 mock |
+| 2026-12-18 | 08 | `pnpm verify` pass (175 unit gồm AC-03/04/05, DG-04/06/11, preferences; 232 E2E gồm grid.spec: AC-03, AC-05, AC-15 phần search, AC-35 ở 1280/1920/2560; 4 story DataGrid × light/dark axe 0 serious/critical + snapshot ổn định lần 2; entry JS 147,6 KiB gzip) | Storybook: `pnpm storybook` → Foundation/Enterprise/DataGrid (fixture 1.204 bản ghi) | Chưa có màn tham chiếu để đối chiếu (Bước 09); IME thật chưa thử tay; AC-04 chứng minh bằng unit test race, không có E2E |
+| 2026-12-18 | 09 | `pnpm verify` pass (175 unit, 245 E2E gồm users-list.spec 13 ca: AC-06, Viewer không thấy tạo/khóa/xóa, Manager khóa không xóa, bulk partial, xóa gõ XÓA, unknown outcome không gửi lại, lọc; 3 kích thước × 2 theme axe 0 serious/critical, console 0 lỗi, không tràn ngang; initial JS ≈177 KiB gzip, route Users 9,7 KiB) | `pnpm preview` → /users · admin@eaf-demo.vn / demo (viewer@eaf-demo.vn để xem chế độ chỉ đọc) | Ảnh ở `docs/evidence/step-09/`. Chưa đối chiếu canvas (chưa có). Nút Thêm/link họ tên chờ Bước 11. |
+| 2026-12-18 | 10 | `pnpm verify` pass (183 unit gồm 5 ca tích hợp AC-07/08/09 + FM-09 + lỗi mức form; 245 E2E; initial JS không đổi vì form core chưa vào route) | chưa có màn (form Users ở Bước 11) | AC-07/08/09 chứng minh ở mức tích hợp jsdom + MSW, chưa có E2E trình duyệt; chưa có field number/money/date và async validation |
+| 2026-12-18 | 11 | `pnpm verify` pass (188 unit, 273 E2E gồm users-crud.spec 28 ca: luồng tạo → xem → sửa → nhân bản → xóa, AC-06/07/08/09 trên form thật, FM-13, 2 kịch bản conflict, xóa unknown outcome, not found, AC-02 Viewer/Operator/Manager + Forbidden trên URL; 3 trang × 3 kích thước × 2 theme axe 0 serious/critical, console 0 lỗi, không tràn ngang) | `pnpm preview` → /users/u1 · admin@eaf-demo.vn / demo | Ảnh ở `docs/evidence/step-11/`. Chưa đối chiếu canvas (chưa có). Dirty guard ở Bước 14. |
+| 2026-12-18 | 12 | `pnpm verify` pass (190 unit, 296 E2E gồm modules-12.spec 23 ca: Overview theo quyền + link nhanh, Products server-side, Settings theme/ngôn ngữ/mật độ, AC-17 menu và Forbidden; 3 trang × 3 kích thước × 2 theme axe 0 serious/critical, console 0 lỗi, không tràn ngang) | `pnpm preview` → / , /products , /settings · admin@eaf-demo.vn / demo | Ảnh ở `docs/evidence/step-12/`. Initial JS 85 KiB gzip (entry). Chưa đối chiếu canvas (chưa có). |
+| 2026-12-18 | 13 | `pnpm verify` pass (201 unit, 311 E2E gồm workspace.spec 15 ca: AC-01 (deep link, không tab trùng, thiếu quyền không có tab), AC-26 (filter B thay A, xóa selection, không tab mới), WS-02/03/04/05/06, nhân bản khác tạo mới; thanh tab 3 kích thước × 2 theme axe 0 serious/critical, console 0 lỗi, không tràn ngang) | `pnpm preview` → /users rồi mở thêm chi tiết/sửa · admin@eaf-demo.vn / demo | Ảnh ở `docs/evidence/step-13/`. Initial JS 86.6 KiB gzip. Dirty guard, giữ tab qua refresh ở Bước 14. |
+| 2026-12-18 | 14 | `pnpm verify` pass (205 unit, 324 E2E); dirty-guard.spec 13 ca: AC-10 (giữ draft khi chuyển tab, đóng tab/Back bị guard, Lưu và đóng chỉ đóng khi đã lưu, lưu lỗi thì ở lại), WS-09 pending không đóng được, WS-10 tab dirty không unmount, AC-11 khôi phục tab có quyền không khôi phục draft, UX-01/02 drawer + Escape/click ngoài qua guard + focus trả về; axe 0 serious/critical | `pnpm preview` → /users, nút mắt cạnh tên; /users/u3/edit rồi gõ dở và đóng tab · admin@eaf-demo.vn / demo | Ảnh ở `docs/evidence/step-14/`. Lượt sau: xem `docs/next-prompt.md`. |

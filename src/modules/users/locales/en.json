@@ -1,0 +1,134 @@
+{
+  "title": "Users",
+  "create": "Add user",
+  "columns": {
+    "code": "Code",
+    "name": "Name",
+    "email": "Email",
+    "role": "Role",
+    "status": "Status",
+    "department": "Department",
+    "creditLimit": "Credit limit",
+    "birthDate": "Birth date",
+    "createdAt": "Created",
+    "updatedAt": "Last updated"
+  },
+  "role": {
+    "administrator": "Administrator",
+    "manager": "Manager",
+    "operator": "Operator",
+    "viewer": "Viewer"
+  },
+  "status": {
+    "active": "Active",
+    "locked": "Locked"
+  },
+  "grid": {
+    "caption": "User list",
+    "filterRole": "Role",
+    "filterStatus": "Status"
+  },
+  "bulk": {
+    "lock": "Lock",
+    "delete": "Delete",
+    "lockTitle": "Lock {{count}} users?",
+    "lockDescription": "Locked users cannot sign in. You can unlock them later. The system re-checks each record.",
+    "lockConfirm": "Lock {{count}} users",
+    "deleteTitle": "Delete {{count}} users?",
+    "deleteDescription": "This cannot be undone. The system re-checks permissions and eligibility for each record.",
+    "deleteConfirm": "Delete {{count}} users",
+    "deleteWord": "DELETE",
+    "deleteWordLabel": "Type \"DELETE\" to confirm",
+    "cancel": "Cancel",
+    "allOk": "{{count}} users {{action}}.",
+    "partialTitle": "{{ok}} succeeded, {{failed}} failed",
+    "failedItem": "{{id}}: {{reason}}",
+    "reason": {
+      "NOT_FOUND": "No longer exists",
+      "ALREADY_LOCKED": "Already locked"
+    },
+    "done": {
+      "lock": "locked",
+      "delete": "deleted"
+    },
+    "failedTitle": "The action could not be completed",
+    "failedBody": "No records were changed. Try again.",
+    "unknownTitle": "Outcome unknown",
+    "unknownBody": "The action may have been applied in part or in full. Reload the list and check before trying again.",
+    "reload": "Reload list",
+    "reference": "Reference code",
+    "close": "Close"
+  },
+  "crumb": {
+    "detail": "Details",
+    "new": "New",
+    "edit": "Edit"
+  },
+  "load": {
+    "loading": "Loading data",
+    "notFound": "User not found.",
+    "notFoundHint": "The record may have been deleted. Go back to the list.",
+    "forbidden": "You do not have permission to view this user.",
+    "error": "Could not load data.",
+    "errorHint": "Try again. If it keeps failing, send the reference code to an administrator.",
+    "retry": "Retry",
+    "reference": "Reference code"
+  },
+  "v": {
+    "required": "Please enter this information.",
+    "code": "Code must be 4–12 digits.",
+    "email": "Email format is invalid.",
+    "decimal": "Enter a number with at most 3 decimal places (e.g. 128.450).",
+    "date": "Enter a date as year-month-day."
+  },
+  "form": {
+    "title": {
+      "create": "Add user",
+      "edit": "Edit user",
+      "duplicate": "Duplicate user"
+    },
+    "requiredNote": "Fields marked * are required.",
+    "save": "Save",
+    "saving": "Saving",
+    "cancel": "Cancel",
+    "departmentNone": "Not selected",
+    "departmentMissing": "\"{{value}}\" is no longer in the department list. The saved value is kept; choose another department if needed.",
+    "creditLimitHelp": "Up to 3 decimal places.",
+    "duplicateNote": "Copied from user {{code}}. Enter a new code, email and birth date."
+  },
+  "detail": {
+    "edit": "Edit",
+    "duplicate": "Duplicate",
+    "delete": "Delete",
+    "notice": {
+      "created": "User created.",
+      "updated": "Changes saved."
+    },
+    "deleteTitle": "Delete user {{name}}?",
+    "deleteDescription": "This cannot be undone.",
+    "deleteConfirm": "Delete user",
+    "deleteTypeCode": "Type the code {{code}} to confirm",
+    "deleteFailedTitle": "Could not delete the user",
+    "deleteFailedBody": "The record was not deleted. Try again.",
+    "unknownTitle": "Outcome unknown",
+    "unknownBody": "The system did not respond, so it is unclear whether the user was deleted. Do not delete again; check the result instead.",
+    "check": "Check again"
+  },
+  "conflict": {
+    "title": "The record was changed by someone else",
+    "field": "Field",
+    "mine": "Your version",
+    "latest": "Latest version",
+    "useLatest": "Use latest version",
+    "overwrite": "Save mine over it",
+    "original": "Original"
+  },
+  "quick": {
+    "title": "Quick view",
+    "editTitle": "Quick edit",
+    "edit": "Quick edit",
+    "full": "Open full page",
+    "close": "Close",
+    "open": "Quick view {{name}}"
+  }
+}

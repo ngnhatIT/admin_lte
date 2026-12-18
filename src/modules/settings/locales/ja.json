@@ -1,0 +1,18 @@
+{
+  "title": "設定",
+  "theme": {
+    "label": "外観",
+    "light": "ライト",
+    "dark": "ダーク",
+    "system": "システムに合わせる"
+  },
+  "language": {
+    "label": "言語"
+  },
+  "density": {
+    "label": "テーブルの行密度（既定）",
+    "compact": "コンパクト",
+    "standard": "標準",
+    "comfortable": "ゆったり"
+  }
+}
