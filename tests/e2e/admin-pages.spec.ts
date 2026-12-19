@@ -179,6 +179,31 @@ test('Tổng quan: Administrator thấy "Hoạt động gần đây" có link t�
   await expect(page.getByRole('heading', { name: 'Hoạt động gần đây' })).toHaveCount(0);
 });
 
+test('Chi tiết sản phẩm: xóa phải gõ đúng SKU, xóa xong về danh sách và có trong nhật ký; Manager không thấy nút Xóa', async ({
+  page,
+}) => {
+  await go(page, '/products/p1');
+  const sku = await page.locator('h1 + p').innerText();
+  await page.getByRole('button', { name: 'Xóa', exact: true }).click();
+  const dialog = page.getByRole('alertdialog');
+  const confirm = dialog.getByRole('button', { name: 'Xóa sản phẩm' });
+  await expect(confirm).toBeDisabled();
+  await dialog.getByLabel(/Nhập SKU/).fill(sku);
+  await confirm.click();
+  await expect(page).toHaveURL(/\/products$/);
+  // Không tải lại trang: mock nằm trong bộ nhớ nên reload sẽ khôi phục dữ liệu gốc.
+  await page
+    .getByRole('navigation')
+    .first()
+    .getByRole('link', { name: 'Nhật ký hoạt động' })
+    .click();
+  await page.getByRole('searchbox').or(page.getByPlaceholder('Tìm kiếm')).first().fill(sku);
+  await expect(page.getByRole('row', { name: new RegExp(`Xóa.*Sản phẩm ${sku}`) })).toBeVisible();
+  await go(page, '/products/p2', 'manager');
+  await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Xóa', exact: true })).toHaveCount(0);
+});
+
 for (const [name, path] of [
   ['hồ sơ', '/account'],
   ['tổng quan', '/'],

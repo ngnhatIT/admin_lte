@@ -78,6 +78,17 @@ export const productsHandlers = [
     return respond(request, p);
   }),
 
+  http.delete('*/api/products/:id', async ({ request, params }) => {
+    const sim = await guard(request, 'products.delete');
+    if (sim) return sim;
+    const i = productsDb.findIndex((x) => x.id === params.id);
+    if (i < 0) return fail(request, 404, 'NOT_FOUND');
+    record('delete', 'products', productsDb[i]!.sku);
+    productsDb.splice(i, 1);
+    await maybeNoReply();
+    return respond(request, null, { status: 204 });
+  }),
+
   http.get('*/api/products/:id', async ({ request, params }) => {
     const sim = await guard(request, 'products.read');
     if (sim) return sim;

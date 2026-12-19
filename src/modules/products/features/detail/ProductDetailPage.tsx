@@ -1,7 +1,12 @@
 // Chi tiết sản phẩm (chỉ đọc, spec §1.3 P0): dải số liệu chính, mô tả, lịch sử và sản phẩm cùng nhóm.
-import { useQuery } from '@tanstack/react-query';
+import { useState } from 'react';
+import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
-import { Link, useLocation, useParams } from 'react-router';
+import { Link, useLocation, useNavigate, useParams } from 'react-router';
+import { isApiError } from '@/foundation/platform/api';
+import { Button } from '@/foundation/ui/action/Button';
+import { OutcomeBanner } from '@/foundation/ui/feedback/OutcomeBanner';
+import { AlertDialog } from '@/foundation/ui/overlay/AlertDialog';
 import { useTabLabel } from '@/foundation/shell';
 import { Authorized } from '@/foundation/platform/auth';
 import { buttonClasses } from '@/foundation/ui/action/buttonStyles';
@@ -31,6 +36,41 @@ export default function ProductDetailPage() {
     staleTime: 0,
   });
   const p = q.data;
+  const qc = useQueryClient();
+  const navigate = useNavigate();
+  const [confirmOpen, setConfirmOpen] = useState(false);
+  const [outcome, setOutcome] = useState<{ kind: 'failed' | 'unknown'; reference?: string } | null>(
+    null,
+  );
+  const [checking, setChecking] = useState(false);
+  const done = () => {
+    qc.removeQueries({ queryKey: ['products'] });
+    void navigate('/products', { replace: true });
+  };
+  // UX-05/PC-25: mất kết quả thì không tự xóa lại; chỉ cho đọc kiểm tra bản ghi còn không.
+  const remove = async () => {
+    setOutcome(null);
+    try {
+      await productsService.remove(id);
+      done();
+    } catch (e) {
+      setOutcome({
+        kind: isApiError(e) && e.outcome === 'unknown' ? 'unknown' : 'failed',
+        reference: isApiError(e) ? e.correlationId : undefined,
+      });
+    }
+  };
+  const check = async () => {
+    setChecking(true);
+    try {
+      await productsService.get(id);
+      setOutcome({ kind: 'failed' });
+    } catch (e) {
+      if (isApiError(e) && e.category === 'not-found') done();
+    } finally {
+      setChecking(false);
+    }
+  };
   useTabLabel(p?.name);
   // Danh sách liên quan chỉ là phụ: lỗi thì ẩn khối này, không chặn trang chính.
   const peers = useQuery({
@@ -54,19 +94,64 @@ export default function ProductDetailPage() {
               title={p.name}
               code={p.sku}
               actions={
-                <Authorized permission="products.update">
-                  {() => (
-                    <Link
-                      to={`/products/${encodeURIComponent(p.id)}/edit`}
-                      className={buttonClasses('secondary', 'md', false)}
-                    >
-                      {t('detail.edit')}
-                    </Link>
-                  )}
-                </Authorized>
+                <>
+                  <Authorized permission="products.update">
+                    {() => (
+                      <Link
+                        to={`/products/${encodeURIComponent(p.id)}/edit`}
+                        className={buttonClasses('secondary', 'md', false)}
+                      >
+                        {t('detail.edit')}
+                      </Link>
+                    )}
+                  </Authorized>
+                  <Authorized permission="products.delete">
+                    {() => (
+                      <Button variant="danger" onClick={() => setConfirmOpen(true)}>
+                        {t('detail.delete')}
+                      </Button>
+                    )}
+                  </Authorized>
+                </>
               }
             />
             {notice && <Alert tone="success">{t(`detail.notice.${notice}`)}</Alert>}
+            {outcome?.kind === 'failed' && (
+              <Alert tone="danger" title={t('detail.deleteFailedTitle')}>
+                {t('detail.deleteFailedBody')}
+                {outcome.reference && (
+                  <>
+                    {' '}
+                    {t('load.reference')}: <code className="font-mono">{outcome.reference}</code>
+                  </>
+                )}
+              </Alert>
+            )}
+            {outcome?.kind === 'unknown' && (
+              <OutcomeBanner
+                title={t('detail.unknownTitle')}
+                message={t('detail.unknownBody')}
+                reference={outcome.reference ?? ''}
+                referenceLabel={t('load.reference')}
+                actions={
+                  <Button size="sm" loading={checking} onClick={() => void check()}>
+                    {t('detail.check')}
+                  </Button>
+                }
+              />
+            )}
+            <AlertDialog
+              open={confirmOpen}
+              onOpenChange={setConfirmOpen}
+              tone="danger"
+              title={t('detail.deleteTitle', { name: p.name })}
+              description={t('detail.deleteDescription')}
+              confirmLabel={t('detail.deleteConfirm')}
+              cancelLabel={t('detail.cancel')}
+              confirmText={p.sku}
+              confirmTextLabel={t('detail.deleteTypeSku', { sku: p.sku })}
+              onConfirm={() => void remove()}
+            />
 
             <FactStrip
               facts={[

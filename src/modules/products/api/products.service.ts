@@ -10,4 +10,6 @@ export const productsService = {
   create: (input: ProductInput) => api.post<Product>('/products', input),
   update: (id: string, patch: Partial<ProductInput>) =>
     api.patch<Product>(`/products/${encodeURIComponent(id)}`, patch),
+  /** Mutation: không retry; mất kết quả → ApiError.outcome === 'unknown' (UX-05). */
+  remove: (id: string) => api.delete(`/products/${encodeURIComponent(id)}`),
 };

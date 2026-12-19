@@ -57,7 +57,18 @@
     "notice": {
       "created": "Product created.",
       "updated": "Changes saved."
-    }
+    },
+    "delete": "Delete",
+    "deleteTitle": "Delete product {{name}}?",
+    "deleteDescription": "This cannot be undone.",
+    "deleteConfirm": "Delete product",
+    "deleteTypeSku": "Type SKU {{sku}} to confirm",
+    "deleteFailedTitle": "Could not delete the product",
+    "deleteFailedBody": "The product was not deleted. Try again.",
+    "unknownTitle": "Outcome unknown",
+    "unknownBody": "The system did not respond, so it is unclear whether the product was deleted. Do not delete again; check the result.",
+    "check": "Check again",
+    "cancel": "Cancel"
   },
   "create": "Add product",
   "form": {

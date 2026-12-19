@@ -57,7 +57,18 @@
     "notice": {
       "created": "製品を作成しました。",
       "updated": "変更を保存しました。"
-    }
+    },
+    "delete": "削除",
+    "deleteTitle": "製品 {{name}} を削除しますか？",
+    "deleteDescription": "この操作は元に戻せません。",
+    "deleteConfirm": "製品を削除",
+    "deleteTypeSku": "確認のため SKU {{sku}} を入力してください",
+    "deleteFailedTitle": "製品を削除できませんでした",
+    "deleteFailedBody": "製品は削除されていません。もう一度お試しください。",
+    "unknownTitle": "結果を確認できません",
+    "unknownBody": "システムから応答がなく、製品が削除されたか不明です。再度削除せず、結果を確認してください。",
+    "check": "再確認",
+    "cancel": "キャンセル"
   },
   "create": "製品を追加",
   "form": {

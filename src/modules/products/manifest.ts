@@ -48,6 +48,6 @@ export const productsManifest: ModuleManifest = {
       permission: 'products.read',
     },
   ],
-  permissions: ['products.read', 'products.create', 'products.update'],
+  permissions: ['products.read', 'products.create', 'products.update', 'products.delete'],
   locales: { vi, ja, en },
 };

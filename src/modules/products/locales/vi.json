@@ -57,7 +57,18 @@
     "notice": {
       "created": "Đã tạo sản phẩm.",
       "updated": "Đã lưu thay đổi."
-    }
+    },
+    "delete": "Xóa",
+    "deleteTitle": "Xóa sản phẩm {{name}}?",
+    "deleteDescription": "Thao tác này không thể hoàn tác.",
+    "deleteConfirm": "Xóa sản phẩm",
+    "deleteTypeSku": "Nhập SKU {{sku}} để xác nhận",
+    "deleteFailedTitle": "Không xóa được sản phẩm",
+    "deleteFailedBody": "Sản phẩm chưa bị xóa. Hãy thử lại.",
+    "unknownTitle": "Chưa xác định được kết quả",
+    "unknownBody": "Hệ thống chưa phản hồi nên chưa rõ sản phẩm đã bị xóa hay chưa. Đừng xóa lại; hãy kiểm tra lại kết quả.",
+    "check": "Kiểm tra lại",
+    "cancel": "Hủy"
   },
   "create": "Thêm sản phẩm",
   "form": {
