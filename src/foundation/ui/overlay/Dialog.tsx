@@ -13,6 +13,8 @@ export interface DialogProps extends GuardedOpenProps {
   children?: ReactNode;
   footer?: ReactNode;
   closeLabel?: string;
+  /** false: không có nút đóng; dùng cùng `beforeClose={() => false}` cho hộp thoại bắt buộc (vd. reauth). */
+  dismissible?: boolean;
   className?: string;
 }
 
@@ -23,6 +25,7 @@ export function Dialog({
   children,
   footer,
   closeLabel = 'Đóng',
+  dismissible = true,
   className,
   ...guard
 }: DialogProps) {
@@ -41,9 +44,11 @@ export function Dialog({
         >
           <div className="flex items-start justify-between gap-4">
             <RD.Title className="text-lg font-semibold">{title}</RD.Title>
-            <RD.Close aria-label={closeLabel} className={closeBtnCls}>
-              <X aria-hidden className="size-5" />
-            </RD.Close>
+            {dismissible && (
+              <RD.Close aria-label={closeLabel} className={closeBtnCls}>
+                <X aria-hidden className="size-5" />
+              </RD.Close>
+            )}
           </div>
           {description && (
             <RD.Description className="text-sm text-text-secondary">{description}</RD.Description>

@@ -7,7 +7,7 @@ import { SessionProvider, useSession, type SessionInfo } from '@/foundation/plat
 import { buildRegistry, QuickActionsProvider } from '@/foundation/platform/registry';
 import { AppShell, Forbidden, notFoundRoute } from '@/foundation/shell';
 import { currentTab } from '@/foundation/shell/workspace/model';
-import { LoginPage } from '@/foundation/templates';
+import { LoginPage, ReauthDialog } from '@/foundation/templates';
 import { Button } from '@/foundation/ui/action/Button';
 import { Spinner } from '@/foundation/ui/display/Spinner';
 import { ErrorState } from '@/foundation/ui/feedback/ErrorState';
@@ -105,10 +105,32 @@ function Gate() {
       </main>
     );
   }
-  if ((s.status === 'authenticated' || s.status === 'reauthenticating') && s.session) {
-    return <Authenticated session={s.session} onSignOut={() => void s.signOut()} />;
+  // FM-20: hết phiên thì GIỮ nguyên app (draft in-memory) và hiện hộp thoại reauth phía trên.
+  if (
+    (s.status === 'authenticated' || s.status === 'reauthenticating' || s.status === 'expired') &&
+    s.session
+  ) {
+    const locked = s.status !== 'authenticated';
+    return (
+      <>
+        <Authenticated session={s.session} onSignOut={() => void s.signOut()} />
+        {locked && (
+          <ReauthDialog
+            email={s.session.user.email}
+            onSubmit={(password) => s.reauthenticate({ email: s.session!.user.email, password })}
+            onSignOut={() => void s.signOut()}
+          />
+        )}
+      </>
+    );
   }
-  return <LoginPage onSubmit={s.signIn} showMockBadge={isMockMode} />;
+  return (
+    <LoginPage
+      onSubmit={s.signIn}
+      showMockBadge={isMockMode}
+      notice={s.status === 'terminated' ? t('terminated') : undefined}
+    />
+  );
 }
 
 export function App() {

@@ -97,6 +97,16 @@ export function useWorkspace({
     setState((s) => reconcile(s, cur, maxTabs, retire));
   }
 
+  // WS-13: registry đổi (quyền đổi) → bỏ tab không còn khớp route có quyền; draft của chúng bị bỏ theo.
+  const [seenResolve, setSeenResolve] = useState({ fn: resolve });
+  if (seenResolve.fn !== resolve) {
+    setSeenResolve({ fn: resolve });
+    if (resolve) {
+      const keep = (t: Tab) => t.fixed || resolve(t.url) !== null;
+      setState((s) => ({ ...s, tabs: s.tabs.filter(keep) }));
+    }
+  }
+
   // WS-11/AC-11: lưu metadata tối thiểu (identity + URL đã lọc tham số), không lưu draft.
   useEffect(() => {
     if (!scope) return;

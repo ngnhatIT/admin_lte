@@ -11,10 +11,12 @@ export interface LoginPageProps {
   onSubmit: (c: Credentials) => Promise<void>;
   /** UX-15: môi trường mock phải được gắn nhãn kể cả ở trang đăng nhập. */
   showMockBadge?: boolean;
+  /** Thông báo trạng thái trước khi đăng nhập, vd. đã đăng xuất ở cửa sổ khác (WS-15). */
+  notice?: string;
 }
 
 /** PC-08: branding, chỉ phương thức đã cấu hình, thông báo lỗi chung chung và an toàn. */
-export function LoginPage({ onSubmit, showMockBadge }: LoginPageProps) {
+export function LoginPage({ onSubmit, showMockBadge, notice }: LoginPageProps) {
   const { t } = useTranslation('auth');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
@@ -63,6 +65,7 @@ export function LoginPage({ onSubmit, showMockBadge }: LoginPageProps) {
             {t('login.title')}
           </h1>
         </div>
+        {notice && <Alert tone="info">{notice}</Alert>}
         {failure && (
           <Alert tone="danger">
             {failure.kind === 'invalid' ? t('login.invalid') : t('login.system')}

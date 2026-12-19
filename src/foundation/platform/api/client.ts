@@ -11,6 +11,9 @@ export function setDefaultTimeoutMs(ms: number) {
   config.timeoutMs = ms;
 }
 
+/** PC-07, PC-12: lớp auth đăng ký để biết 401 (hết phiên) và 403 (có thể đổi quyền). Không gọi cho `/auth/*`. */
+export const authHooks: { onUnauthorized?: () => void; onForbidden?: () => void } = {};
+
 export type Query = Record<string, string | number | boolean | undefined | null>;
 
 export interface RequestOptions {
@@ -80,6 +83,10 @@ async function attempt(method: string, path: string, o: RequestOptions, correlat
       fieldErrors?: Record<string, string>;
     };
     const category = categoryFromStatus(res.status);
+    if (!path.startsWith('/auth/')) {
+      if (res.status === 401) authHooks.onUnauthorized?.();
+      else if (res.status === 403) authHooks.onForbidden?.();
+    }
     throw fail(category, {
       status: res.status,
       code: data.code,

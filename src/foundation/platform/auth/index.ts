@@ -1,5 +1,5 @@
 export { SessionProvider, useSession, type SessionApi } from './session';
-export { onPurge, purgeAll } from './purge';
+export { onPermissionsChanged, onPurge, purgeAll } from './purge';
 export type { AuthAdapter, Credentials, SessionInfo, SessionStatus, SessionUser } from './types';
 export {
   accessMode,

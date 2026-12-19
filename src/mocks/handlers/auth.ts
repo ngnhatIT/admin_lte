@@ -1,10 +1,11 @@
 import { http } from 'msw';
 import type { SessionInfo } from '@/foundation/platform/auth';
 import { accounts } from '../fixtures/accounts';
-import { fail, mockSession, respond, simulate } from './common';
+import { fail, mockSession, respond, simulate, withRevocations } from './common';
 
 function info(id: string): SessionInfo | null {
-  const a = accounts.find((x) => x.id === id);
+  const found = accounts.find((x) => x.id === id);
+  const a = found && withRevocations(found);
   return a
     ? {
         user: { id: a.id, name: a.name, email: a.email, role: a.role },

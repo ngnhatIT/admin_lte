@@ -1,7 +1,8 @@
 import { useEffect } from 'react';
 import { act, render, screen, waitFor } from '@testing-library/react';
 import { expect, test, vi } from 'vitest';
-import { onPurge } from './purge';
+import { authHooks } from '../api';
+import { onPermissionsChanged, onPurge } from './purge';
 import { SessionProvider, useSession } from './session';
 import type { AuthAdapter, SessionInfo } from './types';
 
@@ -94,4 +95,45 @@ test('markExpired chỉ áp dụng khi đang authenticated', async () => {
   await screen.findByText('authenticated');
   act(() => api().markExpired());
   expect(screen.getByText('expired')).toBeInTheDocument();
+});
+
+test('PC-12: revalidate thấy quyền đổi → cập nhật session và dọn cache liên quan', async () => {
+  const dirty = vi.fn();
+  const off = onPermissionsChanged(dirty);
+  const next = { ...info, permissions: [] };
+  mount(adapter({ initialize: async () => info, sessionStatus: async () => next }));
+  await screen.findByText('authenticated');
+  await act(() => authHooks.onForbidden!()); // 403 trên thao tác từng được phép
+  await waitFor(() => expect(api().can('users.read')).toBe(false));
+  expect(dirty).toHaveBeenCalledTimes(1);
+  off();
+});
+
+test('PC-07: 401 ngoài /auth → expired; reauth lỗi thì quay về expired, thành công thì authenticated', async () => {
+  const reauth = vi.fn().mockRejectedValueOnce(new Error('bad')).mockResolvedValueOnce(info);
+  mount(adapter({ initialize: async () => info, reauthenticate: reauth }));
+  await screen.findByText('authenticated');
+  act(() => authHooks.onUnauthorized!());
+  expect(screen.getByText('expired')).toBeInTheDocument();
+  await act(() =>
+    api()
+      .reauthenticate({ email: 'u@x.vn', password: 'x' })
+      .catch(() => undefined),
+  );
+  expect(screen.getByText('expired')).toBeInTheDocument();
+  await act(() => api().reauthenticate({ email: 'u@x.vn', password: 'demo' }));
+  expect(screen.getByText('authenticated')).toBeInTheDocument();
+});
+
+test('WS-15: nhận logout từ window khác → purge và terminated', async () => {
+  const purged = vi.fn();
+  const off = onPurge(purged);
+  mount(adapter({ initialize: async () => info }));
+  await screen.findByText('authenticated');
+  const other = new BroadcastChannel('eaf.auth'); // một window khác
+  other.postMessage('logout');
+  await screen.findByText('terminated');
+  expect(purged).toHaveBeenCalled();
+  other.close();
+  off();
 });

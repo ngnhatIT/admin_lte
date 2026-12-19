@@ -124,7 +124,8 @@ test('WS-04: đủ 12 tab → hỏi đóng tab nào, không tự đóng; Hủy q
   await dialog.getByRole('button', { name: 'Hủy' }).click();
   await expect(page).toHaveURL(/\/users\/u12$/);
   await expect(tabs(page).getByRole('listitem')).toHaveCount(13);
-  await deepLink(page, '/users/u13', false);
+  // Mở lại u13 bằng điều hướng thật (workspace được khôi phục từ metadata): pushState tay sau navigate() của router lệch history idx.
+  await page.goto('/users/u13');
   await page
     .getByRole('dialog')
     .getByRole('button', { name: /Chi tiết · u1 Đóng/ })

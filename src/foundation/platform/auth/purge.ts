@@ -9,3 +9,15 @@ export function onPurge(fn: () => void): () => void {
 export function purgeAll(): void {
   for (const fn of handlers) fn();
 }
+
+// WS-13, PC-12: quyền đổi (không đăng xuất) thì chỉ dọn dữ liệu và tab bị ảnh hưởng, không xóa phiên.
+const permHandlers = new Set<() => void>();
+
+export function onPermissionsChanged(fn: () => void): () => void {
+  permHandlers.add(fn);
+  return () => permHandlers.delete(fn);
+}
+
+export function purgeForPermissionChange(): void {
+  for (const fn of permHandlers) fn();
+}

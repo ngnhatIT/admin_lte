@@ -11,8 +11,17 @@ export const mockSession = {
   set: (id: string) => localStorage.setItem(KEY, id),
   clear: () => localStorage.removeItem(KEY),
 };
-export const currentAccount = (): MockAccount | undefined =>
-  accounts.find((a) => a.id === mockSession.get());
+// "Server thu hồi quyền" (AC-28): danh sách quyền bị bỏ, dùng chung giữa các cửa sổ như session.
+const REVOKED = 'eaf.mock.revoked';
+export const withRevocations = (a: MockAccount): MockAccount => {
+  const raw = typeof localStorage === 'undefined' ? null : localStorage.getItem(REVOKED);
+  const gone: string[] = raw ? (JSON.parse(raw) as string[]) : [];
+  return gone.length ? { ...a, permissions: a.permissions.filter((p) => !gone.includes(p)) } : a;
+};
+export const currentAccount = (): MockAccount | undefined => {
+  const a = accounts.find((x) => x.id === mockSession.get());
+  return a && withRevocations(a);
+};
 
 export function respond(request: Request, body: unknown, init: ResponseInit = {}) {
   const headers = new Headers(init.headers);
