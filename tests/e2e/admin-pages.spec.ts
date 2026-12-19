@@ -1,0 +1,154 @@
+// Trang quản trị và hồ sơ: Hồ sơ của tôi, Vai trò và quyền, Nhật ký hoạt động, tạo/sửa Sản phẩm.
+import AxeBuilder from '@axe-core/playwright';
+import { expect, test, type Page } from '@playwright/test';
+import { signedInAs, waitForShell } from './helpers';
+
+type Role = 'admin' | 'manager' | 'operator' | 'viewer';
+async function go(page: Page, path: string, role: Role = 'admin') {
+  await signedInAs(page, role);
+  await page.goto(path);
+  await waitForShell(page);
+}
+const h1 = (page: Page, name: string) =>
+  expect(page.getByRole('heading', { level: 1, name })).toBeVisible();
+
+test.beforeEach(async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+});
+
+test('Hồ sơ của tôi: mở từ tên ở chân sidebar, liệt kê quyền theo từng đối tượng', async ({
+  page,
+}) => {
+  await go(page, '/');
+  await page.getByRole('link', { name: 'Quản trị viên' }).click();
+  await expect(page).toHaveURL(/\/account$/);
+  await h1(page, 'Quản trị viên');
+  await expect(page.getByText('admin@eaf-demo.vn').first()).toBeVisible();
+  await expect(page.getByText('Xem, Tạo, Sửa, Xóa, Khóa')).toBeVisible(); // Người dùng
+});
+
+test('Hồ sơ của tôi: Viewer chỉ thấy quyền xem và không có nút Cài đặt giao diện', async ({
+  page,
+}) => {
+  await go(page, '/account', 'viewer');
+  await h1(page, 'Lê Chỉ Xem');
+  await expect(page.getByRole('link', { name: 'Cài đặt giao diện' })).toHaveCount(0);
+  await expect(page.getByText('Xem, Tạo')).toHaveCount(0);
+});
+
+test('Vai trò và quyền: ma trận đầy đủ, đánh dấu vai trò của mình; Manager không có trong menu và bị Forbidden', async ({
+  page,
+}) => {
+  await go(page, '/roles');
+  await h1(page, 'Vai trò và quyền');
+  await expect(page.getByRole('columnheader', { name: /Quản trị viên.*bạn/ })).toBeVisible();
+  const row = page.getByRole('row', { name: /Người dùng · Xóa/ });
+  await expect(row.getByRole('cell')).toHaveCount(4);
+  await expect(row.getByRole('cell').first()).toContainText('Có'); // chỉ Quản trị viên được xóa
+  await expect(row.getByRole('cell').nth(1)).toContainText('Không');
+});
+
+test('Nhật ký hoạt động: lọc theo kết quả "Bị từ chối" chỉ còn dòng bị từ chối', async ({
+  page,
+}) => {
+  await go(page, '/audit');
+  await h1(page, 'Nhật ký hoạt động');
+  await expect(page.getByText(/trên 240/)).toBeVisible();
+  await page.getByRole('combobox', { name: 'Kết quả' }).click();
+  await page.getByRole('option', { name: 'Bị từ chối' }).click();
+  const cells = page.getByRole('cell', { name: 'Bị từ chối' });
+  await expect(cells.first()).toBeVisible();
+  await expect(page.getByRole('cell', { name: 'Thành công' })).toHaveCount(0);
+});
+
+for (const role of ['manager', 'operator', 'viewer'] as const) {
+  test(`Quản trị: ${role} không thấy Vai trò và quyền, Nhật ký hoạt động; vào URL bị Forbidden`, async ({
+    page,
+  }) => {
+    await go(page, '/', role);
+    const nav = page.getByRole('navigation').first();
+    await expect(nav.getByRole('link', { name: 'Vai trò và quyền' })).toHaveCount(0);
+    await expect(nav.getByRole('link', { name: 'Nhật ký hoạt động' })).toHaveCount(0);
+    for (const path of ['/roles', '/audit']) {
+      await page.goto(path);
+      await expect(page.getByRole('heading', { level: 1, name: /Vai trò|Nhật ký/ })).toHaveCount(0);
+    }
+  });
+}
+
+test('Sản phẩm: tạo (SKU số 0 đầu, giá decimal chuỗi) → xem → sửa; SKU trùng báo lỗi đúng field', async ({
+  page,
+}) => {
+  await go(page, '/products');
+  await page.getByRole('link', { name: 'Thêm sản phẩm' }).click();
+  await expect(page).toHaveURL(/\/products\/new$/);
+  // SKU của p1 đã tồn tại → lỗi từ server gắn vào field SKU
+  await page.getByLabel(/^SKU/).fill('00012345');
+  await page.getByLabel(/^Tên sản phẩm/).fill('Ổ cứng SSD 1TB');
+  await page.getByLabel(/^Đơn giá/).fill('0.500');
+  await page.getByLabel(/^Đơn vị tính/).fill('cái');
+  await page.getByRole('button', { name: 'Lưu', exact: true }).click();
+  await expect(page.getByText('SKU này đã tồn tại.').first()).toBeVisible();
+  await page.getByLabel(/^SKU/).fill('00098765');
+  await page.getByRole('button', { name: 'Lưu', exact: true }).click();
+  await expect(page).toHaveURL(/\/products\/p\d+$/);
+  await expect(page.getByText('Đã tạo sản phẩm.')).toBeVisible();
+  await expect(page.locator('h1 + p')).toHaveText('00098765');
+  await expect(
+    page.locator('dl > div', { has: page.locator('dt', { hasText: /^Đơn giá$/ }) }).locator('dd'),
+  ).toHaveText('0.500');
+  await expect(
+    page.locator('dl > div', { has: page.locator('dt', { hasText: /^Tồn kho$/ }) }).locator('dd'),
+  ).toHaveText('Không theo dõi');
+
+  await page.getByRole('link', { name: 'Sửa', exact: true }).click();
+  await page.getByLabel(/^Tồn kho/).fill('12');
+  await page.getByRole('button', { name: 'Lưu', exact: true }).click();
+  await expect(page.getByText('Đã lưu thay đổi.')).toBeVisible();
+  await expect(
+    page.locator('dl > div', { has: page.locator('dt', { hasText: /^Tồn kho$/ }) }).locator('dd'),
+  ).toHaveText('12');
+});
+
+test('Sản phẩm: Viewer không thấy nút Thêm/Sửa; vào /products/new bị chặn', async ({ page }) => {
+  await go(page, '/products', 'viewer');
+  await expect(page.getByRole('link', { name: 'Thêm sản phẩm' })).toHaveCount(0);
+  await page.goto('/products/p1');
+  await expect(page.getByRole('heading', { level: 1, name: /Bàn phím/ })).toBeVisible();
+  await expect(page.getByRole('link', { name: 'Sửa', exact: true })).toHaveCount(0);
+  await page.goto('/products/new');
+  await expect(page.getByRole('heading', { level: 1, name: 'Thêm sản phẩm' })).toHaveCount(0);
+});
+
+for (const [name, path] of [
+  ['hồ sơ', '/account'],
+  ['vai trò và quyền', '/roles'],
+  ['nhật ký', '/audit'],
+  ['thêm sản phẩm', '/products/new'],
+  ['sửa sản phẩm', '/products/p1/edit'],
+] as const) {
+  for (const [vp, size] of [
+    ['desktop', { width: 1440, height: 900 }],
+    ['mobile', { width: 390, height: 844 }],
+  ] as const) {
+    for (const scheme of ['light', 'dark'] as const) {
+      test(`${name} ${vp} ${scheme}: axe, console, không tràn ngang`, async ({ page }) => {
+        const errors: string[] = [];
+        page.on('console', (m) => m.type() === 'error' && errors.push(m.text()));
+        await page.emulateMedia({ colorScheme: scheme });
+        await page.setViewportSize(size);
+        await go(page, path);
+        await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
+        await page.waitForLoadState('networkidle');
+        const r = await new AxeBuilder({ page }).analyze();
+        expect(
+          r.violations.filter((v) => ['serious', 'critical'].includes(v.impact ?? '')),
+        ).toEqual([]);
+        expect(errors).toEqual([]);
+        expect(
+          await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth),
+        ).toBe(true);
+      });
+    }
+  }
+}

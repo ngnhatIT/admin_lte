@@ -100,7 +100,7 @@ test('lọc theo vai trò và trạng thái gọi server và cho kết quả kh�
   await page.getByRole('combobox', { name: 'Trạng thái' }).click();
   await page.getByRole('option', { name: 'Đã khóa' }).click();
   await expect(page.getByText('Hiển thị 1–25 trên 134')).toBeVisible(); // 1204 hàng, n%9==0 + ca khó
-  await expect(page.getByText('Hoạt động')).toHaveCount(0);
+  await expect(page.getByText('Hoạt động', { exact: true })).toHaveCount(0);
 });
 
 for (const [name, size] of [

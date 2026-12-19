@@ -1,7 +1,10 @@
 // Chi tiết sản phẩm (chỉ đọc, spec §1.3 P0): dải số liệu chính, mô tả, lịch sử và sản phẩm cùng nhóm.
 import { useQuery } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
-import { useParams } from 'react-router';
+import { Link, useLocation, useParams } from 'react-router';
+import { Authorized } from '@/foundation/platform/auth';
+import { buttonClasses } from '@/foundation/ui/action/buttonStyles';
+import { Alert } from '@/foundation/ui/feedback/Alert';
 import { useFormat } from '@/foundation/platform/i18n';
 import {
   DetailSection,
@@ -19,6 +22,7 @@ export default function ProductDetailPage() {
   const { t } = useTranslation('products');
   const fmt = useFormat();
   const { id = '' } = useParams();
+  const notice = (useLocation().state as { notice?: 'created' | 'updated' } | null)?.notice;
   const q = useQuery({
     queryKey: ['products', id],
     queryFn: ({ signal }) => productsService.get(id, signal),
@@ -47,7 +51,20 @@ export default function ProductDetailPage() {
               back={{ to: '/products', label: t('detail.back') }}
               title={p.name}
               code={p.sku}
+              actions={
+                <Authorized permission="products.update">
+                  {() => (
+                    <Link
+                      to={`/products/${encodeURIComponent(p.id)}/edit`}
+                      className={buttonClasses('secondary', 'md', false)}
+                    >
+                      {t('detail.edit')}
+                    </Link>
+                  )}
+                </Authorized>
+              }
             />
+            {notice && <Alert tone="success">{t(`detail.notice.${notice}`)}</Alert>}
 
             <FactStrip
               facts={[

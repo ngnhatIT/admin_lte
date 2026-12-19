@@ -1,0 +1,217 @@
+// Form Products dùng chung cho tạo / sửa. Cùng form core với Users; mock chưa có version nên không có xung đột 412.
+import { useMemo, useRef, useState } from 'react';
+import { Link, useNavigate } from 'react-router';
+import { useQueryClient } from '@tanstack/react-query';
+import { useTranslation } from 'react-i18next';
+import { Controller } from 'react-hook-form';
+import {
+  ErrorSummary,
+  FormOutcome,
+  useEntityForm,
+  useSubmitHotkeys,
+} from '@/foundation/enterprise/form';
+import { useDirtyGuard } from '@/foundation/shell';
+import { Button } from '@/foundation/ui/action/Button';
+import { buttonClasses } from '@/foundation/ui/action/buttonStyles';
+import { Input } from '@/foundation/ui/input/Input';
+import { Select } from '@/foundation/ui/input/Select';
+import { productsService } from '../../api/products.service';
+import { PRODUCT_CATEGORIES, type Product } from '../../api/types';
+import {
+  FIELDS,
+  makeProductSchema,
+  toForm,
+  toRequest,
+  toRequestPatch,
+  type ProductFormValues,
+} from './productFormModel';
+
+interface Props {
+  mode: 'create' | 'edit';
+  initial: ProductFormValues;
+  product?: Product;
+}
+
+export function ProductForm({ mode, initial, product }: Props) {
+  const { t, i18n } = useTranslation('products');
+  const navigate = useNavigate();
+  const qc = useQueryClient();
+  const schema = useMemo(() => makeProductSchema(t), [t]);
+  const [baseline, setBaseline] = useState(initial);
+  const savedOk = useRef(false);
+  const ja = i18n.language === 'ja';
+  const req = {
+    required: true,
+    requiredMark: ja ? ('badge' as const) : ('asterisk' as const),
+    requiredBadgeText: '必須',
+  };
+
+  const f = useEntityForm({
+    schema,
+    defaultValues: initial,
+    submit: (v) =>
+      mode === 'edit' && product
+        ? productsService.update(product.id, toRequestPatch(baseline, v))
+        : productsService.create(toRequest(v)),
+    toFormValues: (saved: Product) => toForm(saved),
+    // Chỉ đọc: hỏi lại xem SKU đã được ghi chưa, không gửi lại mutation (UX-05, PC-25).
+    verify: async (v) => {
+      const page = await productsService.list({ search: v.sku });
+      const hit = page.rows.find((p) => p.sku === v.sku);
+      if (mode === 'edit' && product && hit) {
+        const cur = await productsService.get(product.id);
+        return JSON.stringify(toForm(cur)) === JSON.stringify(v) ? cur : null;
+      }
+      return mode === 'create' ? (hit ?? null) : null;
+    },
+    onSaved: (saved) => {
+      setBaseline(toForm(saved));
+      savedOk.current = true;
+      void qc.invalidateQueries({ queryKey: ['products'] });
+      void navigate(`/products/${encodeURIComponent(saved.id)}`, {
+        replace: true,
+        state: { notice: mode === 'edit' ? 'updated' : 'created' },
+      });
+    },
+  });
+  const { form } = f;
+  const formRef = useRef<HTMLFormElement>(null);
+  useSubmitHotkeys(formRef);
+  const { confirmLeave } = useDirtyGuard({
+    dirty: f.isDirty,
+    pending: f.phase === 'submitting' || f.phase === 'unknown',
+    discard: () => f.resetTo(baseline),
+    save: async () => {
+      savedOk.current = false;
+      if (!(await form.trigger())) return false;
+      await f.onSubmit();
+      return savedOk.current;
+    },
+  });
+  const err = (n: keyof ProductFormValues) => form.formState.errors[n]?.message;
+  const labels = Object.fromEntries(FIELDS.map((k) => [k, t(`columns.${k}`)]));
+  const cancelTo = product ? `/products/${encodeURIComponent(product.id)}` : '/products';
+
+  return (
+    <form
+      ref={formRef}
+      onSubmit={f.onSubmit}
+      noValidate
+      className="flex flex-col gap-4"
+      aria-label={t(`form.title.${mode}`)}
+    >
+      <p className="text-text-secondary text-sm">{t('form.requiredNote')}</p>
+      <ErrorSummary
+        items={f.summary}
+        labels={labels}
+        onSelect={(n) => form.setFocus(n as keyof ProductFormValues)}
+      />
+      <FormOutcome
+        phase={f.phase}
+        failure={f.failure}
+        onCheck={() => void f.check()}
+        checking={f.checking}
+        canCheck
+      />
+
+      <div className="grid gap-4 sm:grid-cols-2">
+        <Input
+          label={t('columns.sku')}
+          inputMode="numeric"
+          autoComplete="off"
+          error={err('sku')}
+          {...req}
+          {...form.register('sku')}
+        />
+        <Input
+          label={t('columns.name')}
+          autoComplete="off"
+          error={err('name')}
+          {...req}
+          {...form.register('name')}
+        />
+        <Controller
+          control={form.control}
+          name="category"
+          render={({ field }) => (
+            <Select
+              label={t('columns.category')}
+              value={field.value}
+              onValueChange={field.onChange}
+              options={PRODUCT_CATEGORIES.map((c) => ({ value: c, label: t(`category.${c}`) }))}
+              {...req}
+            />
+          )}
+        />
+        <Controller
+          control={form.control}
+          name="status"
+          render={({ field }) => (
+            <Select
+              label={t('columns.status')}
+              value={field.value}
+              onValueChange={field.onChange}
+              options={(['active', 'discontinued'] as const).map((s) => ({
+                value: s,
+                label: t(`status.${s}`),
+              }))}
+              {...req}
+            />
+          )}
+        />
+        <Input
+          label={t('columns.price')}
+          inputMode="decimal"
+          autoComplete="off"
+          helper={t('form.priceHelp')}
+          error={err('price')}
+          {...req}
+          {...form.register('price')}
+        />
+        <Input
+          label={t('columns.stock')}
+          inputMode="numeric"
+          autoComplete="off"
+          helper={t('form.stockHelp')}
+          error={err('stock')}
+          {...form.register('stock')}
+        />
+        <Input
+          label={t('detail.unit')}
+          autoComplete="off"
+          error={err('unit')}
+          {...req}
+          {...form.register('unit')}
+        />
+      </div>
+      <Input
+        label={t('detail.description')}
+        autoComplete="off"
+        error={err('description')}
+        {...form.register('description')}
+      />
+
+      <div className="bg-canvas border-border sticky bottom-0 -mx-1 flex flex-wrap items-center gap-2 border-t px-1 py-3">
+        <Button
+          type="submit"
+          variant="primary"
+          loading={f.phase === 'submitting'}
+          loadingLabel={t('form.saving')}
+          disabled={f.submitDisabled || (mode === 'edit' && !f.isDirty)}
+        >
+          {t('form.save')}
+        </Button>
+        <Link
+          to={cancelTo}
+          className={buttonClasses('secondary', 'md', false)}
+          onClick={(e) => {
+            e.preventDefault();
+            confirmLeave(() => void navigate(cancelTo));
+          }}
+        >
+          {t('form.cancel')}
+        </Link>
+      </div>
+    </form>
+  );
+}

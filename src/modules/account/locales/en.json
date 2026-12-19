@@ -1,0 +1,49 @@
+{
+  "title": "My profile",
+  "facts": {
+    "role": "Role",
+    "permissions": "Permissions granted",
+    "language": "Language",
+    "theme": "Theme"
+  },
+  "sections": {
+    "account": "Account",
+    "permissions": "My permissions"
+  },
+  "fields": {
+    "name": "Name",
+    "email": "Email"
+  },
+  "role": {
+    "administrator": "Administrator",
+    "manager": "Manager",
+    "operator": "Operator",
+    "viewer": "Viewer"
+  },
+  "resource": {
+    "overview": "Overview",
+    "users": "Users",
+    "products": "Products",
+    "settings": "Settings",
+    "roles": "Roles and permissions",
+    "audit": "Activity log"
+  },
+  "action": {
+    "read": "View",
+    "create": "Create",
+    "update": "Edit",
+    "delete": "Delete",
+    "lock": "Lock"
+  },
+  "language": {
+    "vi": "Tiếng Việt",
+    "ja": "日本語",
+    "en": "English"
+  },
+  "theme": {
+    "light": "Light",
+    "dark": "Dark",
+    "system": "System"
+  },
+  "prefsLink": "Display settings"
+}

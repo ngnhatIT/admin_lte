@@ -26,6 +26,9 @@ export interface Product {
   updatedAt: string;
 }
 
+/** Dữ liệu client được phép gửi khi tạo/sửa; id, createdAt, updatedAt do server đặt. */
+export type ProductInput = Omit<Product, 'id' | 'createdAt' | 'updatedAt'>;
+
 export interface ProductListQuery {
   search?: string;
   category?: ProductCategory;

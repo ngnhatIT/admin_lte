@@ -1,0 +1,49 @@
+{
+  "title": "マイプロフィール",
+  "facts": {
+    "role": "役割",
+    "permissions": "付与された権限",
+    "language": "言語",
+    "theme": "テーマ"
+  },
+  "sections": {
+    "account": "アカウント",
+    "permissions": "自分の権限"
+  },
+  "fields": {
+    "name": "氏名",
+    "email": "メールアドレス"
+  },
+  "role": {
+    "administrator": "管理者",
+    "manager": "マネージャー",
+    "operator": "オペレーター",
+    "viewer": "閲覧者"
+  },
+  "resource": {
+    "overview": "概要",
+    "users": "ユーザー",
+    "products": "製品",
+    "settings": "設定",
+    "roles": "役割と権限",
+    "audit": "操作履歴"
+  },
+  "action": {
+    "read": "閲覧",
+    "create": "作成",
+    "update": "編集",
+    "delete": "削除",
+    "lock": "ロック"
+  },
+  "language": {
+    "vi": "Tiếng Việt",
+    "ja": "日本語",
+    "en": "English"
+  },
+  "theme": {
+    "light": "ライト",
+    "dark": "ダーク",
+    "system": "システム設定に従う"
+  },
+  "prefsLink": "表示設定"
+}

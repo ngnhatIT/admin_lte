@@ -1,0 +1,39 @@
+{
+  "title": "Roles and permissions",
+  "caption": "Permissions granted to each role",
+  "permission": "Permission",
+  "you": "you",
+  "granted": "Granted",
+  "notGranted": "Not granted",
+  "role": {
+    "administrator": "Administrator",
+    "manager": "Manager",
+    "operator": "Operator",
+    "viewer": "Viewer"
+  },
+  "resource": {
+    "overview": "Overview",
+    "users": "Users",
+    "products": "Products",
+    "settings": "Settings",
+    "roles": "Roles and permissions",
+    "audit": "Activity log"
+  },
+  "action": {
+    "read": "View",
+    "create": "Create",
+    "update": "Edit",
+    "delete": "Delete",
+    "lock": "Lock"
+  },
+  "load": {
+    "loading": "Loading data",
+    "notFound": "Data not found.",
+    "notFoundHint": "Go back and try again.",
+    "forbidden": "You do not have permission to view this page.",
+    "error": "Could not load data.",
+    "errorHint": "Try again. If it keeps failing, send the reference code to an administrator.",
+    "retry": "Retry",
+    "reference": "Reference code"
+  }
+}

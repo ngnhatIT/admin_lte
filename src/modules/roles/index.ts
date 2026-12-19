@@ -1,0 +1,1 @@
+export { rolesManifest } from './manifest';

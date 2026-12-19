@@ -17,11 +17,25 @@ export const productsManifest: ModuleManifest = {
       permission: 'products.read',
     },
     {
+      path: '/products/new',
+      tab: { kind: 'create' },
+      lazy: () => import('./features/create/CreateProductPage'),
+      permission: 'products.create',
+      breadcrumbKey: 'crumb.new',
+    },
+    {
       path: '/products/:id',
       tab: { kind: 'detail', idParam: 'id' },
       lazy: () => import('./features/detail/ProductDetailPage'),
       permission: 'products.read',
       breadcrumbKey: 'crumb.detail',
+    },
+    {
+      path: '/products/:id/edit',
+      tab: { kind: 'edit', idParam: 'id' },
+      lazy: () => import('./features/edit/EditProductPage'),
+      permission: 'products.update',
+      breadcrumbKey: 'crumb.edit',
     },
   ],
   navigation: [
@@ -34,6 +48,6 @@ export const productsManifest: ModuleManifest = {
       permission: 'products.read',
     },
   ],
-  permissions: ['products.read', 'products.update'],
+  permissions: ['products.read', 'products.create', 'products.update'],
   locales: { vi, ja, en },
 };

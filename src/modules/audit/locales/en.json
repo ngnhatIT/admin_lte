@@ -1,0 +1,44 @@
+{
+  "title": "Activity log",
+  "columns": {
+    "at": "Time",
+    "actor": "Performed by",
+    "action": "Action",
+    "resource": "Target",
+    "change": "Change",
+    "result": "Result",
+    "correlationId": "Reference code"
+  },
+  "action": {
+    "sign-in": "Sign in",
+    "sign-out": "Sign out",
+    "create": "Create",
+    "update": "Edit",
+    "delete": "Delete",
+    "lock": "Lock"
+  },
+  "result": {
+    "success": "Succeeded",
+    "denied": "Denied",
+    "failed": "Failed"
+  },
+  "resource": {
+    "session": "Session",
+    "users": "User",
+    "products": "Product",
+    "settings": "Settings"
+  },
+  "field": {
+    "role": "Role",
+    "status": "Status",
+    "department": "Department",
+    "creditLimit": "Credit limit",
+    "price": "Price",
+    "stock": "Stock"
+  },
+  "grid": {
+    "caption": "Activity log",
+    "filterAction": "Action",
+    "filterResult": "Result"
+  }
+}

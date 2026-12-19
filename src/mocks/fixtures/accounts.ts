@@ -24,9 +24,12 @@ export const accounts: MockAccount[] = [
       'users.update',
       'users.delete',
       'users.lock',
+      'products.create',
       'products.update',
       'settings.read',
       'settings.update',
+      'roles.read',
+      'audit.read',
     ],
   },
   {
@@ -35,7 +38,14 @@ export const accounts: MockAccount[] = [
     email: 'manager@eaf-demo.vn',
     password: 'demo',
     role: 'manager',
-    permissions: [...READ, 'users.update', 'users.lock', 'products.update', 'settings.read'],
+    permissions: [
+      ...READ,
+      'users.update',
+      'users.lock',
+      'products.create',
+      'products.update',
+      'settings.read',
+    ],
   },
   {
     id: 'a3',

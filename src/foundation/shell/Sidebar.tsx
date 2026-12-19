@@ -170,13 +170,14 @@ export function Sidebar({
           )}
         >
           {!collapsed && (
-            <span
+            <NavLink
+              to="/account"
               data-truncate
               title={user.name}
-              className="text-text min-w-0 flex-1 truncate px-1 text-sm"
+              className="text-text hover:bg-canvas aria-[current=page]:font-medium min-w-0 flex-1 truncate rounded-md px-1 py-1.5 text-sm"
             >
               {user.name}
-            </span>
+            </NavLink>
           )}
           <IconButton
             label={t('user.signOut')}

@@ -127,6 +127,8 @@ Tiêu chí thành công:
 
 IdP, backend ERP, monitoring platform, Excel clone, microfrontend, plugin marketplace, workflow engine, thực thi code từ xa, drag-drop form builder, offline-first. Không yêu cầu 100% coverage hay zero findings.
 
+**Mở rộng phạm vi theo yêu cầu (v1.3.1):** reference app có thêm bốn nhóm màn hình, mỗi nhóm đều chạy trên mock: (1) tạo/sửa Sản phẩm (`products.create`, `products.update`), (2) Hồ sơ của tôi (`/account`, mọi người dùng đã đăng nhập), (3) Vai trò và quyền dạng ma trận chỉ đọc (`roles.read`; trình soạn vai trò vẫn là P1), (4) Nhật ký hoạt động chỉ đọc theo PC-31 (`audit.read`; audit viewer vốn là P1). Quyền của các màn này do backend mock trả về, mặc định chỉ Administrator có `roles.read`, `audit.read`.
+
 Reference app P0 dùng mock API, được **gắn nhãn hiển thị rõ** là mock. Production release cần tích hợp thật theo contract được phê duyệt (D-03).
 
 ---

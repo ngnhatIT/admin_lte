@@ -1,7 +1,8 @@
 import { http } from 'msw';
 import type { Product } from '@/modules/products';
 import { buildProducts } from '../fixtures/products';
-import { fail, guard, respond } from './common';
+import { fail, guard, maybeNoReply, respond } from './common';
+import { PRODUCT_CATEGORIES, type ProductInput } from '@/modules/products';
 
 export const productsDb: Product[] = buildProducts();
 
@@ -19,7 +20,60 @@ function cmp(a: Product, b: Product, key: SortKey) {
   return x < y ? -1 : x > y ? 1 : 0;
 }
 
+/** Validate phía server (field nào gửi lên thì kiểm field đó). Decimal là chuỗi, stock null = không theo dõi. */
+function validate(input: Partial<ProductInput>, current?: Product) {
+  const errors: Record<string, string> = {};
+  if (input.sku !== undefined) {
+    if (!/^\d{4,12}$/.test(input.sku)) errors.sku = 'SKU gồm 4–12 chữ số.';
+    else if (productsDb.some((p) => p.sku === input.sku && p.id !== current?.id))
+      errors.sku = 'SKU này đã tồn tại.';
+  }
+  if (input.name !== undefined && !input.name.trim()) errors.name = 'Vui lòng nhập tên sản phẩm.';
+  if (input.category !== undefined && !PRODUCT_CATEGORIES.includes(input.category))
+    errors.category = 'Nhóm không hợp lệ.';
+  if (input.price !== undefined && !/^\d+(\.\d{1,3})?$/.test(input.price))
+    errors.price = 'Nhập số, tối đa 3 chữ số thập phân.';
+  if (
+    input.stock !== undefined &&
+    input.stock !== null &&
+    !(Number.isInteger(input.stock) && input.stock >= 0)
+  )
+    errors.stock = 'Tồn kho là số nguyên từ 0.';
+  if (input.unit !== undefined && !input.unit.trim()) errors.unit = 'Vui lòng nhập đơn vị tính.';
+  return errors;
+}
+
 export const productsHandlers = [
+  http.post('*/api/products', async ({ request }) => {
+    const sim = await guard(request, 'products.create');
+    if (sim) return sim;
+    const input = (await request.json()) as ProductInput;
+    const errors = validate(input);
+    for (const k of ['sku', 'name', 'category', 'price', 'unit'] as const) {
+      if (input[k] === undefined && !errors[k]) errors[k] = 'Trường này là bắt buộc.';
+    }
+    if (Object.keys(errors).length) return fail(request, 422, 'VALIDATION', errors);
+    const now = new Date().toISOString();
+    const id = `p${Math.max(0, ...productsDb.map((p) => Number(p.id.slice(1)))) + 1}`;
+    const product: Product = { ...input, id, createdAt: now, updatedAt: now };
+    productsDb.push(product);
+    await maybeNoReply();
+    return respond(request, product, { status: 201 });
+  }),
+
+  http.patch('*/api/products/:id', async ({ request, params }) => {
+    const sim = await guard(request, 'products.update');
+    if (sim) return sim;
+    const p = productsDb.find((x) => x.id === params.id);
+    if (!p) return fail(request, 404, 'NOT_FOUND');
+    const patch = (await request.json()) as Partial<ProductInput>;
+    const errors = validate(patch, p);
+    if (Object.keys(errors).length) return fail(request, 422, 'VALIDATION', errors);
+    Object.assign(p, patch, { updatedAt: new Date().toISOString() });
+    await maybeNoReply();
+    return respond(request, p);
+  }),
+
   http.get('*/api/products/:id', async ({ request, params }) => {
     const sim = await guard(request, 'products.read');
     if (sim) return sim;

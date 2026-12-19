@@ -10,7 +10,7 @@ export function RecordHeader({
   code,
   actions,
 }: {
-  back: { to: string; label: string };
+  back?: { to: string; label: string };
   title: string;
   code?: string;
   actions?: ReactNode;
@@ -18,13 +18,15 @@ export function RecordHeader({
   return (
     <div className="flex flex-wrap items-end justify-between gap-x-6 gap-y-3">
       <div className="min-w-0 flex-1">
-        <Link
-          to={back.to}
-          className="text-text-secondary hover:text-text mb-2 inline-flex items-center gap-1 text-sm"
-        >
-          <ArrowLeft aria-hidden className="size-4" />
-          {back.label}
-        </Link>
+        {back && (
+          <Link
+            to={back.to}
+            className="text-text-secondary hover:text-text mb-2 inline-flex items-center gap-1 text-sm"
+          >
+            <ArrowLeft aria-hidden className="size-4" />
+            {back.label}
+          </Link>
+        )}
         <h1 className="text-text text-2xl leading-tight font-semibold break-words">{title}</h1>
         {code && <p className="text-text-secondary mt-1 font-mono text-sm">{code}</p>}
       </div>

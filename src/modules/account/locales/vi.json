@@ -1,0 +1,49 @@
+{
+  "title": "Hồ sơ của tôi",
+  "facts": {
+    "role": "Vai trò",
+    "permissions": "Quyền được cấp",
+    "language": "Ngôn ngữ",
+    "theme": "Giao diện"
+  },
+  "sections": {
+    "account": "Tài khoản",
+    "permissions": "Quyền của tôi"
+  },
+  "fields": {
+    "name": "Họ tên",
+    "email": "Email"
+  },
+  "role": {
+    "administrator": "Quản trị viên",
+    "manager": "Quản lý",
+    "operator": "Vận hành",
+    "viewer": "Chỉ xem"
+  },
+  "resource": {
+    "overview": "Tổng quan",
+    "users": "Người dùng",
+    "products": "Sản phẩm",
+    "settings": "Cài đặt",
+    "roles": "Vai trò và quyền",
+    "audit": "Nhật ký hoạt động"
+  },
+  "action": {
+    "read": "Xem",
+    "create": "Tạo",
+    "update": "Sửa",
+    "delete": "Xóa",
+    "lock": "Khóa"
+  },
+  "language": {
+    "vi": "Tiếng Việt",
+    "ja": "日本語",
+    "en": "English"
+  },
+  "theme": {
+    "light": "Sáng",
+    "dark": "Tối",
+    "system": "Theo hệ thống"
+  },
+  "prefsLink": "Cài đặt giao diện"
+}

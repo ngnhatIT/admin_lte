@@ -1,6 +1,9 @@
 // Danh sách sản phẩm (chỉ đọc): module thứ hai dùng lại DataGrid, chứng minh thêm module không sửa shell (AC-17).
 import { useMemo } from 'react';
+import { Plus } from 'lucide-react';
 import { Link } from 'react-router';
+import { Authorized } from '@/foundation/platform/auth';
+import { buttonClasses } from '@/foundation/ui/action/buttonStyles';
 import { useTranslation } from 'react-i18next';
 import { DataGrid, type GridColumn, type GridFetcher } from '@/foundation/enterprise/grid';
 import { StatusBadge } from '@/foundation/ui/display/StatusBadge';
@@ -137,6 +140,16 @@ export default function ProductsListPage() {
         getRowId={(p) => p.id}
         getRowLabel={(p) => p.name}
         filters={filters}
+        toolbarActions={
+          <Authorized permission="products.create">
+            {() => (
+              <Link to="/products/new" className={buttonClasses('primary', 'md', false)}>
+                <Plus aria-hidden className="size-4" />
+                {t('create')}
+              </Link>
+            )}
+          </Authorized>
+        }
       />
     </div>
   );

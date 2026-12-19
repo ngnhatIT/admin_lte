@@ -1,0 +1,39 @@
+{
+  "title": "役割と権限",
+  "caption": "役割ごとに付与された権限",
+  "permission": "権限",
+  "you": "自分",
+  "granted": "付与あり",
+  "notGranted": "付与なし",
+  "role": {
+    "administrator": "管理者",
+    "manager": "マネージャー",
+    "operator": "オペレーター",
+    "viewer": "閲覧者"
+  },
+  "resource": {
+    "overview": "概要",
+    "users": "ユーザー",
+    "products": "製品",
+    "settings": "設定",
+    "roles": "役割と権限",
+    "audit": "操作履歴"
+  },
+  "action": {
+    "read": "閲覧",
+    "create": "作成",
+    "update": "編集",
+    "delete": "削除",
+    "lock": "ロック"
+  },
+  "load": {
+    "loading": "データを読み込み中",
+    "notFound": "データが見つかりません。",
+    "notFoundHint": "戻ってもう一度お試しください。",
+    "forbidden": "このページを表示する権限がありません。",
+    "error": "データを読み込めませんでした。",
+    "errorHint": "もう一度お試しください。解決しない場合は参照コードを管理者に送ってください。",
+    "retry": "再試行",
+    "reference": "参照コード"
+  }
+}

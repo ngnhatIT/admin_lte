@@ -25,7 +25,9 @@
     "filterStatus": "Status"
   },
   "crumb": {
-    "detail": "Details"
+    "detail": "Details",
+    "new": "New",
+    "edit": "Edit"
   },
   "load": {
     "loading": "Loading data",
@@ -50,6 +52,30 @@
       "title": "More in {{cat}}",
       "empty": "No other products in this category.",
       "all": "View all {{count}}"
+    },
+    "edit": "Edit",
+    "notice": {
+      "created": "Product created.",
+      "updated": "Changes saved."
     }
+  },
+  "create": "Add product",
+  "form": {
+    "title": {
+      "create": "Add product",
+      "edit": "Edit product"
+    },
+    "requiredNote": "Fields marked * are required.",
+    "save": "Save",
+    "saving": "Saving",
+    "cancel": "Cancel",
+    "priceHelp": "Enter a number with at most 3 decimal places (e.g. 128.450).",
+    "stockHelp": "Leave empty if stock is not tracked."
+  },
+  "v": {
+    "required": "Please enter this information.",
+    "sku": "SKU must be 4–12 digits.",
+    "price": "Enter a number with at most 3 decimal places (e.g. 128.450).",
+    "stock": "Stock must be a whole number from 0."
   }
 }

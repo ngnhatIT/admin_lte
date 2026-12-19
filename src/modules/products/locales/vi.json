@@ -25,7 +25,9 @@
     "filterStatus": "Trạng thái"
   },
   "crumb": {
-    "detail": "Chi tiết"
+    "detail": "Chi tiết",
+    "new": "Thêm mới",
+    "edit": "Sửa"
   },
   "load": {
     "loading": "Đang tải dữ liệu",
@@ -50,6 +52,30 @@
       "title": "Cùng nhóm {{cat}}",
       "empty": "Chưa có sản phẩm nào khác cùng nhóm.",
       "all": "Xem tất cả {{count}} sản phẩm"
+    },
+    "edit": "Sửa",
+    "notice": {
+      "created": "Đã tạo sản phẩm.",
+      "updated": "Đã lưu thay đổi."
     }
+  },
+  "create": "Thêm sản phẩm",
+  "form": {
+    "title": {
+      "create": "Thêm sản phẩm",
+      "edit": "Sửa sản phẩm"
+    },
+    "requiredNote": "Trường có dấu * là bắt buộc.",
+    "save": "Lưu",
+    "saving": "Đang lưu",
+    "cancel": "Hủy",
+    "priceHelp": "Nhập số, tối đa 3 chữ số thập phân (ví dụ 128.450).",
+    "stockHelp": "Để trống nếu không theo dõi tồn kho."
+  },
+  "v": {
+    "required": "Vui lòng nhập thông tin này.",
+    "sku": "SKU gồm 4–12 chữ số.",
+    "price": "Nhập số, tối đa 3 chữ số thập phân (ví dụ 128.450).",
+    "stock": "Tồn kho là số nguyên từ 0."
   }
 }
