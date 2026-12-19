@@ -67,6 +67,17 @@ describe('AlertDialog', () => {
     expect(onConfirm).toHaveBeenCalledTimes(1);
   });
 
+  it('Ctrl+Enter xác nhận; còn thiếu chữ cần gõ thì không xác nhận', async () => {
+    const { user, onConfirm } = setup({ confirmText: 'abc' });
+    await user.click(screen.getByRole('button', { name: 'Xóa' }));
+    await user.keyboard('{Control>}{Enter}{/Control}');
+    expect(onConfirm).not.toHaveBeenCalled();
+    await user.type(screen.getByLabelText(/Nhập "abc"/), 'abc');
+    await user.keyboard('{Control>}{Enter}{/Control}');
+    expect(onConfirm).toHaveBeenCalledTimes(1);
+    expect(screen.queryByRole('alertdialog')).not.toBeInTheDocument();
+  });
+
   it('beforeClose chặn Escape', async () => {
     const { user } = setup({ beforeClose: () => false });
     await user.click(screen.getByRole('button', { name: 'Xóa' }));

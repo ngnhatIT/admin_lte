@@ -2,47 +2,47 @@
   "method": "CDP forced GC x2, Chrome headless, mock, 1440x900, đo mỗi 10 chu kỳ",
   "cycles": 50,
   "preFirstCycle": {
-    "heap": 7983556,
+    "heap": 7894876,
     "nodes": 1122,
     "listeners": 1862
   },
   "afterWarmup": {
-    "heap": 13123144,
+    "heap": 13113396,
     "nodes": 1461,
     "listeners": 2407
   },
   "series": [
     {
-      "heap": 13123144,
+      "heap": 13113396,
       "nodes": 1461,
       "listeners": 2407
     },
     {
-      "heap": 13365116,
+      "heap": 13374792,
       "nodes": 1461,
       "listeners": 2407
     },
     {
-      "heap": 13549592,
-      "nodes": 1461,
-      "listeners": 2325
-    },
-    {
-      "heap": 13784432,
+      "heap": 13553052,
       "nodes": 1461,
       "listeners": 2407
     },
     {
-      "heap": 13930200,
+      "heap": 13932684,
+      "nodes": 1456,
+      "listeners": 2401
+    },
+    {
+      "heap": 13902224,
       "nodes": 1461,
       "listeners": 2407
     },
     {
-      "heap": 13984964,
-      "nodes": 1461,
-      "listeners": 2407
+      "heap": 13563936,
+      "nodes": 1340,
+      "listeners": 2307
     }
   ],
-  "heapGrowthVsPreFirstCyclePct": 75.2,
-  "heapGrowthVsWarmBaselinePct": 6.6
+  "heapGrowthVsPreFirstCyclePct": 71.8,
+  "heapGrowthVsWarmBaselinePct": 3.4
 }

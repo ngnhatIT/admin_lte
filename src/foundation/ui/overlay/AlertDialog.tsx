@@ -69,6 +69,15 @@ export function AlertDialog({
         <RA.Overlay className={overlayCls} />
         <RA.Content
           onCloseAutoFocus={returnFocus}
+          onKeyDown={(e) => {
+            // Ctrl/Cmd+Enter xác nhận như bấm nút (không xác nhận khi còn thiếu chữ cần gõ).
+            if (e.key === 'Enter' && (e.ctrlKey || e.metaKey) && !blocked) {
+              e.preventDefault();
+              onConfirm?.();
+              setTyped('');
+              setOpen(false);
+            }
+          }}
           className="fixed top-1/2 left-1/2 z-50 flex w-[calc(100%-2rem)] max-w-md -translate-x-1/2 -translate-y-1/2 flex-col gap-4 rounded-xl border border-border bg-surface p-6 text-text shadow-lg"
         >
           <RA.Title className="text-lg font-semibold">{title}</RA.Title>

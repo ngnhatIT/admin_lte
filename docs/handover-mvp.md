@@ -102,5 +102,6 @@ Bảng §1 và §2 ở trên đúng tại revision `f14fc7a`. Sau đó giao di�
 
 - Nhận diện thị giác mới (spec §3.0) thay Soft Structuralism; drawer xem/sửa nhanh ở Users đã gỡ (đóng mục R-01 số 2 ở §5).
 - Thêm: chi tiết Users và Products (khung `RecordDetail`), tạo/sửa Products, Hồ sơ của tôi, Vai trò và quyền (chỉ đọc), Nhật ký hoạt động (chỉ đọc), Khóa/Mở khóa ở chi tiết Users.
-- Kiểm tra gần nhất: 213 unit, 619 E2E pass và 3 skip (Chromium + WebKit). Các AC ở §2 chưa được chạy lại từng cái; bảng đó không còn là bằng chứng đầy đủ cho revision hiện tại.
+- Rà R-01…R-10 lần 2 (`docs/evidence/step-24/redundancy-review.md`): AC-34 đạt theo checklist, Settings là lệch có chủ đích; AC-27 vẫn BLOCKED. Thêm Ctrl/Cmd+Enter xác nhận trong AlertDialog, xóa sản phẩm.
+- Kiểm tra gần nhất: 214 unit, 621 E2E pass và 3 skip (Chromium + WebKit). Các AC ở §2 chưa được chạy lại từng cái; bảng đó không còn là bằng chứng đầy đủ cho revision hiện tại.
 - Quyền mới và dữ liệu mới (`products.create`, `roles.read`, `audit.read`, trường `unit`/`description`/`updatedAt` của Product) là giả định mock, chưa có openapi (D-03).
