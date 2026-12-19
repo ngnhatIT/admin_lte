@@ -1,4 +1,4 @@
-// Bước 14: dirty guard, tab dirty luôn mounted, drawer, khôi phục an toàn. AC-10, AC-11, WS-05/06/09/10/11/12, UX-01/02, FM-19.
+// Bước 14: dirty guard, tab dirty luôn mounted, khôi phục an toàn. AC-10, AC-11, WS-05/06/09/10/11/12, FM-19.
 import AxeBuilder from '@axe-core/playwright';
 import { expect, test, type Page } from '@playwright/test';
 import { signedInAs, waitForShell, shot } from './helpers';
@@ -175,62 +175,11 @@ test('AC-11: tab không còn quyền không được khôi phục', async ({ pag
   await expect(tabs(page).getByRole('link', { name: /Thêm mới/ })).toHaveCount(0);
 });
 
-test('UX-01/02: drawer quick view → quick edit; Escape khi dirty đi qua guard; focus trả về nút mở', async ({
-  page,
-}) => {
-  await open(page, '/users');
-  const first = page.getByRole('button', { name: /^Xem nhanh/ }).first();
-  await first.click();
-  const drawer = page.getByRole('dialog', { name: 'Xem nhanh' });
-  await expect(drawer).toBeVisible();
-  expect((await drawer.boundingBox())?.width).toBeCloseTo(400, 0);
-  await page.keyboard.press('Escape'); // sạch → đóng ngay
-  await expect(drawer).toHaveCount(0);
-  await expect(first).toBeFocused();
-
-  await first.click();
-  await page.getByRole('button', { name: 'Sửa nhanh' }).click();
-  const edit = page.getByRole('dialog', { name: 'Sửa nhanh' });
-  await expect(edit).toBeVisible();
-  expect((await edit.boundingBox())?.width).toBeCloseTo(560, 0);
-  await nameField(page).fill('Sửa trong drawer');
-  await page.keyboard.press('Escape');
-  await expect(guard(page)).toBeVisible();
-  await shot(page, { path: 'docs/evidence/step-14/drawer-guard-desktop.png' });
-  const { violations } = await new AxeBuilder({ page }).analyze();
-  expect(violations.filter((v) => v.impact === 'serious' || v.impact === 'critical')).toEqual([]);
-  await guard(page).getByRole('button', { name: 'Tiếp tục chỉnh sửa' }).click();
-  await expect(nameField(page)).toHaveValue('Sửa trong drawer');
-  await page.getByRole('link', { name: 'Hủy' }).click(); // Hủy trong drawer cũng qua guard
-  await guard(page).getByRole('button', { name: 'Lưu và đóng' }).click();
-  await expect(edit).toHaveCount(0);
-  await expect(page.getByRole('dialog', { name: 'Xem nhanh' })).toBeVisible(); // quay về chế độ xem
-  await page.keyboard.press('Escape');
-  await expect(page.getByRole('link', { name: 'Sửa trong drawer' })).toBeVisible();
-});
-
-test('UX-02: click ngoài drawer khi dirty cũng qua guard; Bỏ thay đổi đóng drawer', async ({
-  page,
-}) => {
-  await open(page, '/users');
-  await page
-    .getByRole('button', { name: /^Xem nhanh/ })
-    .first()
-    .click();
-  await page.getByRole('button', { name: 'Sửa nhanh' }).click();
-  await nameField(page).fill('Sẽ bỏ');
-  await page.mouse.click(20, 450); // vùng overlay bên trái
-  await expect(guard(page)).toBeVisible();
-  await guard(page).getByRole('button', { name: 'Bỏ thay đổi' }).click();
-  await expect(page.getByRole('dialog', { name: 'Sửa nhanh' })).toHaveCount(0);
-  await expect(page.getByRole('link', { name: 'Sẽ bỏ' })).toHaveCount(0);
-});
-
 for (const [size, vp] of [
   ['tablet', { width: 1024, height: 768 }],
   ['mobile', { width: 390, height: 844 }],
 ] as const) {
-  test(`guard và drawer ${size}: axe, console, không tràn ngang`, async ({ page }) => {
+  test(`guard ${size}: axe, console, không tràn ngang`, async ({ page }) => {
     const errors: string[] = [];
     page.on('console', (m) => m.type() === 'error' && errors.push(m.text()));
     page.on('pageerror', (e) => errors.push(String(e)));

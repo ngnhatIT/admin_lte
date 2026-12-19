@@ -312,6 +312,20 @@ Nguyên tắc chung khi phân vân: **bớt một thành phần** trước, thê
 
 ## 3. Design System
 
+### 3.0 Nhận diện thị giác (v1.3.1, thay thế phong cách "Soft Structuralism")
+
+Mục tiêu: trông như công cụ nội bộ do người làm ra, không như mẫu AI sinh sẵn. Quy tắc bắt buộc:
+
+| # | Quy tắc |
+|---|---|
+| V-01 | Nền "giấy ấm" và chữ "mực" (xám ấm, không xám lạnh-xanh). Một màu nhấn duy nhất là xanh ngọc đậm; không dùng xanh dương mặc định, tím hay gradient. |
+| V-02 | Góc vuông: bo 4px (control, bảng, thẻ). Không nút dạng viên thuốc, không bo ≥12px. |
+| V-03 | Phẳng: phân tách bằng viền 1px và nền; không bóng đổ trừ lớp nổi (menu, dialog); không viền kép, không hiệu ứng xuất hiện khi mở trang. |
+| V-04 | Phông chữ hệ thống (system-ui, có Hiragino/Yu Gothic cho tiếng Nhật), không tải font ngoài. Số trong bảng dùng tabular-nums. |
+| V-05 | Trạng thái bản ghi là chữ có màu kèm icon (DS-02), không nền viên thuốc. Mã kỹ thuật trong bảng nhỏ, màu phụ. |
+| V-06 | Sidebar nền `surface-muted`, tách khỏi vùng nội dung `canvas` bằng viền; mục đang chọn nền `canvas` và vạch trái màu nhấn. |
+| V-07 | Nhãn MOCK DATA dùng màu vàng nâu, không dùng màu nhấn của sản phẩm. |
+
 ### 3.1 Token
 
 Phân lớp primitive → semantic → component override (chỉ khi cần). Theme ánh xạ semantic token; code nghiệp vụ không hardcode palette. Primary action dùng Blue; Slate dùng cho neutral, text và brand shell. Custom brand phải qua kiểm tra contrast (DS-03).

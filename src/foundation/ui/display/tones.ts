@@ -11,11 +11,11 @@ export const toneIcon: Record<StatusTone, LucideIcon> = {
 };
 
 export const toneBadge: Record<Tone, string> = {
-  neutral: 'bg-surface-muted text-text',
-  success: 'bg-success-bg text-success-fg',
-  warning: 'bg-warning-bg text-warning-fg',
-  danger: 'bg-danger-bg text-danger-fg',
-  info: 'bg-info-bg text-info-fg',
+  neutral: 'text-text-secondary',
+  success: 'text-success-fg',
+  warning: 'text-warning-fg',
+  danger: 'text-danger-fg',
+  info: 'text-info-fg',
 };
 
 // Viền + vạch trái 4px (DS-13): nền status nhạt nên bắt buộc có viền.

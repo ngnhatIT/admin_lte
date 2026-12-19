@@ -123,13 +123,5 @@
     "useLatest": "Use latest version",
     "overwrite": "Save mine over it",
     "original": "Original"
-  },
-  "quick": {
-    "title": "Quick view",
-    "editTitle": "Quick edit",
-    "edit": "Quick edit",
-    "full": "Open full page",
-    "close": "Close",
-    "open": "Quick view {{name}}"
   }
 }

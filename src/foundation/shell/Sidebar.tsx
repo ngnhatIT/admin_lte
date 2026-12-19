@@ -62,10 +62,10 @@ function Row({
     </>
   );
   const cls = clsx(rowBase, collapsed && 'justify-center px-0', !collapsed && indent[level - 1]);
-  const idle = 'border-transparent text-text-secondary hover:bg-row-hover hover:text-text';
+  const idle = 'border-transparent text-text-secondary hover:bg-canvas hover:text-text';
   // aria-current do NavLink đặt; không dùng className dạng hàm vì Radix Slot (Tooltip asChild) làm hỏng nó.
   const active =
-    'aria-[current=page]:border-row-selected-indicator aria-[current=page]:bg-row-selected aria-[current=page]:text-text aria-[current=page]:font-medium';
+    'aria-[current=page]:border-row-selected-indicator aria-[current=page]:bg-canvas aria-[current=page]:text-text aria-[current=page]:font-medium';
 
   if (hasChildren && !collapsed) {
     const listId = `nav-${node.id}`;

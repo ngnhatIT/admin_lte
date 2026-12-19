@@ -255,9 +255,9 @@ export function DataGrid<Row>({
         </div>
       )}
 
-      <div className="border-border bg-surface w-full overflow-hidden rounded-lg border">
+      <div className="border-border bg-surface w-full overflow-hidden rounded-md border">
         <div
-          className="max-h-[70dvh] w-full overflow-auto"
+          className="max-h-[calc(100dvh-22rem)] min-h-64 w-full overflow-auto"
           tabIndex={0}
           aria-label={caption}
           role="region"
@@ -385,7 +385,7 @@ export function DataGrid<Row>({
                                 : a === 'center'
                                   ? 'text-center'
                                   : 'text-left',
-                              c.type === 'code' && 'font-mono',
+                              c.type === 'code' && 'font-mono text-text-secondary text-xs',
                               'truncate',
                             )}
                           >
@@ -428,14 +428,11 @@ export function DataGrid<Row>({
         </div>
       </div>
 
-      <nav
-        aria-label={t('pagination')}
-        className="flex flex-wrap items-center justify-between gap-3"
-      >
-        <p className="text-text-secondary text-sm" aria-live="polite">
+      <nav aria-label={t('pagination')} className="flex flex-wrap items-end justify-between gap-3">
+        <p className="text-text-secondary py-1.5 text-sm" aria-live="polite">
           {t('range', { from, to, total: grid.totalCount })}
         </p>
-        <div className="flex flex-wrap items-center gap-3">
+        <div className="flex flex-wrap items-end gap-3">
           <Select
             label={t('pageSize')}
             className="w-40"
@@ -456,7 +453,7 @@ export function DataGrid<Row>({
               disabled={query.page <= 1}
               onClick={() => grid.setPage(query.page - 1)}
             />
-            <span className="text-text px-2 text-sm">
+            <span className="text-text px-2 text-sm leading-8">
               {t('pageOf', { page: query.page, pages })}
             </span>
             <IconButton

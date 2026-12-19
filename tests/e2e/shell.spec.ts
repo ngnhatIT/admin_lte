@@ -32,7 +32,7 @@ test('landmark, tiêu đề [MOCK] và trang Overview rỗng', async ({ page }) 
   const link = page.getByRole('navigation').first().getByRole('link').first();
   await expect(link).toHaveAttribute('aria-current', 'page');
   await expect(link).toHaveCSS('display', 'flex');
-  await expect(link).toHaveCSS('background-color', 'rgb(239, 246, 255)');
+  await expect(link).toHaveCSS('background-color', 'rgb(244, 242, 236)');
 });
 
 test('AC-35: vùng nội dung chiếm hết chiều rộng sau sidebar ở 1280, 1920, 2560', async ({

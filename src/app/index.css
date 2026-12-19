@@ -12,3 +12,32 @@
     outline-offset: 2px;
   }
 }
+
+/* Thiết bị cảm ứng: vùng bấm ≥44px cho nút và ô nhập trong nội dung chính. Nằm ngoài @layer để thắng class h-8 của control. */
+@media (pointer: coarse) {
+  main
+    :is(
+      button:not([role='checkbox'], [role='radio'], [role='switch']),
+      a.eaf-btn,
+      input:not([type='checkbox'], [type='radio']),
+      [role='combobox']
+    ) {
+    min-height: 2.75rem;
+  }
+}
+
+/* Nhận diện "sổ sách": giấy ấm, mực đậm, góc vuông, không bóng, không chuyển động trang trí. */
+@theme {
+  --font-sans:
+    system-ui, -apple-system, 'Segoe UI', 'Hiragino Sans', 'Yu Gothic UI', 'Noto Sans JP', Roboto,
+    sans-serif;
+  --radius-md: 0.25rem;
+  --radius-lg: 0.375rem;
+  --shadow-md: 0 1px 2px color-mix(in srgb, var(--text) 18%, transparent);
+  --shadow-lg: 0 4px 12px color-mix(in srgb, var(--text) 22%, transparent);
+}
+
+/* Số thẳng cột trong bảng. */
+table {
+  font-variant-numeric: tabular-nums;
+}

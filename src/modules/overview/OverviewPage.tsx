@@ -33,11 +33,13 @@ function Tile({
   return (
     <Link
       to={to}
-      className="border-border bg-surface hover:bg-row-hover flex min-w-48 flex-1 flex-col gap-1 rounded-lg border p-4"
+      className="border-border bg-surface hover:bg-row-hover flex min-w-48 flex-1 rounded-md border"
     >
-      <span className="text-text-secondary text-sm">{label}</span>
-      <span className="text-text text-2xl font-semibold tabular-nums">{value}</span>
-      <span className="text-text-secondary text-sm">{note}</span>
+      <span className="flex h-full flex-col gap-1 p-4">
+        <span className="text-text-secondary text-sm">{label}</span>
+        <span className="text-text text-2xl font-semibold tabular-nums">{value}</span>
+        <span className="text-text-secondary text-sm">{note}</span>
+      </span>
     </Link>
   );
 }

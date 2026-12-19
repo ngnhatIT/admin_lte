@@ -1,8 +1,8 @@
 // Màn "Người dùng — danh sách": DataGrid server-side + bulk khóa/xóa có xác nhận phạm vi (DG-10, DG-14, UX-17).
-import { useMemo, useRef, useState } from 'react';
+import { useMemo, useState } from 'react';
 import { Link } from 'react-router';
 import { useTranslation } from 'react-i18next';
-import { Eye, Plus } from 'lucide-react';
+import { Plus } from 'lucide-react';
 import {
   DataGrid,
   type GridColumn,
@@ -17,7 +17,6 @@ import { StatusBadge } from '@/foundation/ui/display/StatusBadge';
 import { Alert } from '@/foundation/ui/feedback/Alert';
 import { AlertDialog } from '@/foundation/ui/overlay/AlertDialog';
 import { usersService } from '../../api/users.service';
-import { UserQuickDrawer } from '../quick/UserQuickDrawer';
 import {
   USER_ROLES,
   type BulkAction,
@@ -61,8 +60,6 @@ export default function UsersListPage() {
   const [pending, setPending] = useState<Pending | null>(null);
   const [outcome, setOutcome] = useState<Outcome | null>(null);
   const [reload, setReload] = useState(0);
-  const [quickId, setQuickId] = useState<string | null>(null);
-  const opener = useRef<HTMLElement | null>(null);
 
   const columns = useMemo<GridColumn<User>[]>(
     () => [
@@ -92,17 +89,6 @@ export default function UsersListPage() {
             >
               {u.name}
             </Link>
-            <button
-              type="button"
-              aria-label={t('quick.open', { name: u.name })}
-              onClick={(e) => {
-                opener.current = e.currentTarget;
-                setQuickId(u.id);
-              }}
-              className="text-text-secondary hover:bg-row-hover inline-flex size-7 shrink-0 items-center justify-center rounded-md"
-            >
-              <Eye aria-hidden className="size-4" />
-            </button>
           </span>
         ),
       },
@@ -294,12 +280,6 @@ export default function UsersListPage() {
           onConfirm={() => void run(pending)}
         />
       )}
-      <UserQuickDrawer
-        id={quickId}
-        onClose={() => setQuickId(null)}
-        onSaved={() => setReload((n) => n + 1)}
-        returnFocusTo={() => opener.current}
-      />
     </div>
   );
 }

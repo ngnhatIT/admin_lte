@@ -35,7 +35,13 @@ export function LoginPage({ onSubmit, showMockBadge, notice }: LoginPageProps) {
     };
     setErrors(next);
     setFailure(null);
-    if (next.email || next.password) return;
+    if (next.email || next.password) {
+      // Đưa focus tới ô lỗi đầu tiên để bàn phím và screen reader không phải tự dò.
+      e.currentTarget
+        .querySelector<HTMLInputElement>(next.email ? 'input[type=email]' : 'input[type=password]')
+        ?.focus();
+      return;
+    }
     setBusy(true);
     try {
       await onSubmit({ email: email.trim(), password });
@@ -51,53 +57,60 @@ export function LoginPage({ onSubmit, showMockBadge, notice }: LoginPageProps) {
   }
 
   return (
-    <main className="grid min-h-screen place-items-center p-6">
-      <form
-        onSubmit={submit}
-        noValidate
-        aria-labelledby="login-title"
-        className="border-border bg-surface flex w-full max-w-sm flex-col gap-4 rounded-lg border p-6"
-      >
-        <div>
-          {showMockBadge && <MockBadge />}
-          <p className="text-text-secondary text-sm">{t('brand')}</p>
-          <h1 id="login-title" className="text-text text-[28px] leading-9 font-semibold">
-            {t('login.title')}
-          </h1>
-        </div>
-        {notice && <Alert tone="info">{notice}</Alert>}
-        {failure && (
-          <Alert tone="danger">
-            {failure.kind === 'invalid' ? t('login.invalid') : t('login.system')}
-            {failure.kind === 'system' && failure.reference && (
-              <span className="block">
-                {t('login.reference')}: {failure.reference}
-              </span>
-            )}
-          </Alert>
-        )}
-        <Input
-          label={t('login.email')}
-          type="email"
-          autoComplete="username"
-          value={email}
-          onChange={(e) => setEmail(e.target.value)}
-          error={errors.email}
-          required
-        />
-        <Input
-          label={t('login.password')}
-          type="password"
-          autoComplete="current-password"
-          value={password}
-          onChange={(e) => setPassword(e.target.value)}
-          error={errors.password}
-          required
-        />
-        <Button type="submit" variant="primary" loading={busy} loadingLabel={t('login.submitting')}>
-          {t('login.submit')}
-        </Button>
-      </form>
+    <main className="grid min-h-[100dvh] place-items-center p-6">
+      <div className="w-full max-w-sm">
+        <form
+          onSubmit={submit}
+          noValidate
+          aria-labelledby="login-title"
+          className="border-border bg-surface flex w-full flex-col gap-4 rounded-md border p-7"
+        >
+          <div>
+            {showMockBadge && <MockBadge />}
+            <p className="text-text-secondary text-sm">{t('brand')}</p>
+            <h1 id="login-title" className="text-text text-[28px] leading-9 font-semibold">
+              {t('login.title')}
+            </h1>
+          </div>
+          {notice && <Alert tone="info">{notice}</Alert>}
+          {failure && (
+            <Alert tone="danger">
+              {failure.kind === 'invalid' ? t('login.invalid') : t('login.system')}
+              {failure.kind === 'system' && failure.reference && (
+                <span className="block">
+                  {t('login.reference')}: {failure.reference}
+                </span>
+              )}
+            </Alert>
+          )}
+          <Input
+            label={t('login.email')}
+            type="email"
+            autoComplete="username"
+            value={email}
+            onChange={(e) => setEmail(e.target.value)}
+            error={errors.email}
+            required
+          />
+          <Input
+            label={t('login.password')}
+            type="password"
+            autoComplete="current-password"
+            value={password}
+            onChange={(e) => setPassword(e.target.value)}
+            error={errors.password}
+            required
+          />
+          <Button
+            type="submit"
+            variant="primary"
+            loading={busy}
+            loadingLabel={t('login.submitting')}
+          >
+            {t('login.submit')}
+          </Button>
+        </form>
+      </div>
     </main>
   );
 }

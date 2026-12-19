@@ -123,13 +123,5 @@
     "useLatest": "最新の内容を使う",
     "overwrite": "自分の内容で上書き保存",
     "original": "元の内容"
-  },
-  "quick": {
-    "title": "クイックビュー",
-    "editTitle": "クイック編集",
-    "edit": "クイック編集",
-    "full": "詳細ページを開く",
-    "close": "閉じる",
-    "open": "{{name}} をクイックビュー"
   }
 }

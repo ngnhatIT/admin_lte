@@ -47,6 +47,8 @@ function Authenticated({ session, onSignOut }: { session: SessionInfo; onSignOut
     () =>
       createBrowserRouter([
         {
+          // Route lazy tải xong mới render; fallback rỗng giữ hành vi hiện tại và bỏ cảnh báo console của react-router.
+          HydrateFallback: () => null,
           element: (
             <AppShell
               navigation={registry.navigation}

@@ -7,11 +7,11 @@ export type ButtonSize = 'sm' | 'md' | 'lg' | 'xl';
 const variants: Record<ButtonVariant, string> = {
   // UX-16: dark mode hover đổi nền và có viền 1px primary-hover-ring (transparent ở light)
   primary:
-    'bg-primary text-on-primary border-primary enabled:hover:bg-primary-hover enabled:hover:border-primary-hover-ring enabled:active:bg-primary-hover enabled:active:translate-y-px',
+    'bg-primary text-on-primary border-primary enabled:hover:bg-primary-hover enabled:hover:border-primary-hover-ring enabled:active:bg-primary-hover',
   secondary:
-    'bg-surface text-text border-control-border enabled:hover:bg-surface-muted enabled:active:bg-border enabled:active:translate-y-px',
+    'bg-surface text-text border-control-border enabled:hover:bg-surface-muted enabled:active:bg-border',
   danger:
-    'bg-danger-solid text-on-primary border-danger-solid enabled:hover:bg-danger-solid-hover enabled:hover:border-danger-solid-hover enabled:active:bg-danger-solid-hover enabled:active:translate-y-px',
+    'bg-danger-solid text-on-primary border-danger-solid enabled:hover:bg-danger-solid-hover enabled:hover:border-danger-solid-hover enabled:active:bg-danger-solid-hover',
 };
 
 export const buttonSizeBox: Record<ButtonSize, string> = {
@@ -30,7 +30,7 @@ const sizePadding: Record<ButtonSize, string> = {
 
 export function buttonClasses(variant: ButtonVariant, size: ButtonSize, iconOnly: boolean) {
   return clsx(
-    'relative inline-flex shrink-0 items-center justify-center gap-2 rounded-md border text-sm font-medium whitespace-nowrap select-none',
+    'eaf-btn relative inline-flex shrink-0 items-center justify-center gap-2 rounded-md border text-sm font-medium whitespace-nowrap select-none',
     'disabled:cursor-not-allowed disabled:border-disabled-border disabled:bg-disabled-bg disabled:text-disabled-fg',
     buttonSizeBox[size],
     iconOnly ? 'p-0' : sizePadding[size],

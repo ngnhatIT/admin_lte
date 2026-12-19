@@ -82,7 +82,7 @@ export function AppShell({
       {bp !== 'mobile' && (
         <div
           className={clsx(
-            'border-border bg-surface shrink-0 border-r',
+            'border-border bg-surface-muted shrink-0 border-r',
             collapsed ? 'w-16' : 'w-62',
           )}
         >
@@ -131,7 +131,7 @@ export function AppShell({
                 (opener.current as HTMLElement | null)?.focus();
               }}
               aria-describedby={undefined}
-              className="border-border bg-surface text-text fixed inset-y-0 left-0 z-50 w-72 max-w-[85vw] border-r shadow-lg"
+              className="border-border bg-surface-muted text-text fixed inset-y-0 left-0 z-50 w-72 max-w-[85vw] border-r shadow-lg"
             >
               <RD.Title className="sr-only">{t('nav.mobileTitle')}</RD.Title>
               <Sidebar

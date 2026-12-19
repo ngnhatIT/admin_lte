@@ -15,7 +15,7 @@ export function StatusBadge({ tone = 'neutral', children, className }: StatusBad
     <span
       data-tone={tone}
       className={clsx(
-        'inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-xs font-medium whitespace-nowrap',
+        'inline-flex items-center gap-1 text-sm whitespace-nowrap',
         toneBadge[tone],
         className,
       )}

@@ -123,13 +123,5 @@
     "useLatest": "Lấy bản mới nhất",
     "overwrite": "Lưu đè bằng bản của tôi",
     "original": "Bản gốc"
-  },
-  "quick": {
-    "title": "Xem nhanh",
-    "editTitle": "Sửa nhanh",
-    "edit": "Sửa nhanh",
-    "full": "Mở trang đầy đủ",
-    "close": "Đóng",
-    "open": "Xem nhanh {{name}}"
   }
 }
