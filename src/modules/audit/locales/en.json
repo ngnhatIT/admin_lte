@@ -40,5 +40,13 @@
     "caption": "Activity log",
     "filterAction": "Action",
     "filterResult": "Result"
+  },
+  "value": {
+    "administrator": "Administrator",
+    "manager": "Manager",
+    "operator": "Operator",
+    "viewer": "Viewer",
+    "active": "Active",
+    "locked": "Locked"
   }
 }

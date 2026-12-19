@@ -40,5 +40,13 @@
     "caption": "Nhật ký hoạt động",
     "filterAction": "Hành động",
     "filterResult": "Kết quả"
+  },
+  "value": {
+    "administrator": "Quản trị viên",
+    "manager": "Quản lý",
+    "operator": "Vận hành",
+    "viewer": "Chỉ xem",
+    "active": "Hoạt động",
+    "locked": "Đã khóa"
   }
 }

@@ -9,6 +9,7 @@ export {
   useConfirmLeave,
   useDirtyGuard,
   useScopeDirty,
+  useTabLabel,
   useTabActive,
 } from './dirty';
 export type { Tab } from './model';

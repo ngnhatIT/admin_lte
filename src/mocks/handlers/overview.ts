@@ -1,4 +1,5 @@
 import { http } from 'msw';
+import { auditDb } from './auditLog';
 import { currentAccount, guard, respond } from './common';
 import { productsDb } from './products';
 import { userStats } from './users';
@@ -17,6 +18,22 @@ export const overviewHandlers = [
               total: productsDb.length,
               active: productsDb.filter((p) => p.status === 'active').length,
             },
+          }
+        : {}),
+      ...(can('audit.read')
+        ? {
+            recent: [...auditDb]
+              .sort((a, b) => (a.at < b.at ? 1 : a.at > b.at ? -1 : 0))
+              .slice(0, 6)
+              .map((e) => ({
+                id: e.id,
+                at: e.at,
+                actor: e.actor,
+                action: e.action,
+                resourceType: e.resourceType,
+                resourceRef: e.resourceRef,
+                result: e.result,
+              })),
           }
         : {}),
     });

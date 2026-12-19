@@ -14,5 +14,27 @@
   "errorHint": "再度お試しください。解決しない場合は参照コードを管理者に連絡してください。",
   "retry": "再試行",
   "reference": "参照コード",
-  "widgetError": "このブロックを表示できません。"
+  "widgetError": "このブロックを表示できません。",
+  "recent": {
+    "title": "最近の操作",
+    "all": "操作履歴を見る",
+    "action": {
+      "sign-in": "サインイン",
+      "sign-out": "サインアウト",
+      "create": "作成",
+      "update": "編集",
+      "delete": "削除",
+      "lock": "ロック"
+    },
+    "resource": {
+      "users": "ユーザー",
+      "products": "製品",
+      "settings": "設定",
+      "session": "セッション"
+    },
+    "result": {
+      "denied": "拒否",
+      "failed": "失敗"
+    }
+  }
 }

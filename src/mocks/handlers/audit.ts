@@ -1,9 +1,8 @@
 import { http } from 'msw';
 import type { AuditEvent } from '@/modules/audit';
-import { buildAudit } from '../fixtures/audit';
+import { auditDb as db } from './auditLog';
 import { guard, respond } from './common';
 
-const db: AuditEvent[] = buildAudit();
 const SORTABLE = ['at', 'actor', 'action', 'result'] as const;
 type SortKey = (typeof SORTABLE)[number];
 

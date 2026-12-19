@@ -124,6 +124,19 @@
       "title": "Cùng vai trò {{role}}",
       "empty": "Chưa có người dùng nào khác cùng vai trò.",
       "all": "Xem tất cả {{count}} người"
+    },
+    "lock": "Khóa",
+    "unlock": "Mở khóa",
+    "lockTitle": "Khóa người dùng {{name}}?",
+    "lockDescription": "Người dùng bị khóa không đăng nhập được. Bạn có thể mở khóa sau.",
+    "lockConfirm": "Khóa người dùng",
+    "status": {
+      "lock": "Đã khóa người dùng.",
+      "unlock": "Đã mở khóa người dùng.",
+      "failedTitle": "Không đổi được trạng thái",
+      "failedBody": "Trạng thái chưa thay đổi. Hãy thử lại.",
+      "unknownTitle": "Chưa xác định được kết quả",
+      "unknownBody": "Hệ thống chưa phản hồi nên chưa rõ trạng thái đã đổi hay chưa. Đừng thử lại ngay; hãy tải lại trang để kiểm tra."
     }
   },
   "conflict": {

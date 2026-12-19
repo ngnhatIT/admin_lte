@@ -95,3 +95,12 @@ PASS = có test tự động chạy được và đã chạy ở revision trên.
 2. **Drawer xem nhanh lặp các trường của hàng grid** (R-01). Thêm trường không có trên grid hoặc bỏ drawer xem nhanh.
 3. **Định nghĩa baseline cho tiêu chí heap RES-01** (AC-18).
 4. **Cung cấp canvas "EAF Users screens"** để đối chiếu thiết kế (AC-27) và hoàn tất rà soát (AC-34).
+
+## 6. Cập nhật sau Bước 20 (Bước 21–24)
+
+Bảng §1 và §2 ở trên đúng tại revision `f14fc7a`. Sau đó giao diện được làm lại và phạm vi mở rộng theo yêu cầu; chi tiết ở `docs/decisions.md` và `Roadmap.md`:
+
+- Nhận diện thị giác mới (spec §3.0) thay Soft Structuralism; drawer xem/sửa nhanh ở Users đã gỡ (đóng mục R-01 số 2 ở §5).
+- Thêm: chi tiết Users và Products (khung `RecordDetail`), tạo/sửa Products, Hồ sơ của tôi, Vai trò và quyền (chỉ đọc), Nhật ký hoạt động (chỉ đọc), Khóa/Mở khóa ở chi tiết Users.
+- Kiểm tra gần nhất: 213 unit, 619 E2E pass và 3 skip (Chromium + WebKit). Các AC ở §2 chưa được chạy lại từng cái; bảng đó không còn là bằng chứng đầy đủ cho revision hiện tại.
+- Quyền mới và dữ liệu mới (`products.create`, `roles.read`, `audit.read`, trường `unit`/`description`/`updatedAt` của Product) là giả định mock, chưa có openapi (D-03).

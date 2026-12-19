@@ -4,10 +4,10 @@ import type { AuditAction, AuditEvent } from '@/modules/audit';
 export const AUDIT_COUNT = 240;
 const ACTORS = ['Quản trị viên', 'Trần Quản Lý', '山田 太郎', 'Lê Chỉ Xem'];
 const CHANGES = [
-  { field: 'role', from: 'Chỉ xem', to: 'Vận hành' },
+  { field: 'role', from: 'viewer', to: 'operator' },
   { field: 'department', from: 'Kho vận', to: 'Kinh doanh' },
   { field: 'creditLimit', from: '26.074', to: '30.000' },
-  { field: 'status', from: 'Hoạt động', to: 'Đã khóa' },
+  { field: 'status', from: 'active', to: 'locked' },
   { field: 'price', from: '128.450', to: '119.900' },
   { field: 'stock', from: '12', to: '48' },
 ];

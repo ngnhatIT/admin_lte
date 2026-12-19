@@ -124,6 +124,19 @@
       "title": "Others with role {{role}}",
       "empty": "No other users have this role.",
       "all": "View all {{count}}"
+    },
+    "lock": "Lock",
+    "unlock": "Unlock",
+    "lockTitle": "Lock user {{name}}?",
+    "lockDescription": "Locked users cannot sign in. You can unlock them later.",
+    "lockConfirm": "Lock user",
+    "status": {
+      "lock": "User locked.",
+      "unlock": "User unlocked.",
+      "failedTitle": "Could not change the status",
+      "failedBody": "The status was not changed. Try again.",
+      "unknownTitle": "Outcome unknown",
+      "unknownBody": "The system did not respond, so it is unclear whether the status changed. Do not retry right away; reload the page to check."
     }
   },
   "conflict": {

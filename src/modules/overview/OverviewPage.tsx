@@ -91,7 +91,8 @@ export default function OverviewPage() {
     );
   }
   const d = q.data;
-  if (!d?.users && !d?.products) return <EmptyState variant="empty" title={t('empty')} />;
+  if (!d?.users && !d?.products && !d?.recent)
+    return <EmptyState variant="empty" title={t('empty')} />;
 
   return (
     <div className="flex flex-col gap-6">
@@ -118,6 +119,37 @@ export default function OverviewPage() {
             />,
           )}
       </div>
+      {d.recent &&
+        guarded(
+          <section>
+            <div className="border-border flex items-baseline justify-between border-b pb-2">
+              <h2 className="text-text text-base font-semibold">{t('recent.title')}</h2>
+              <Link to="/audit" className="text-primary-text text-sm hover:underline">
+                {t('recent.all')}
+              </Link>
+            </div>
+            <ul>
+              {d.recent.map((e) => (
+                <li
+                  key={e.id}
+                  className="border-border grid gap-x-4 border-b py-2.5 text-sm last:border-b-0 sm:grid-cols-[10rem_1fr]"
+                >
+                  <time dateTime={e.at} className="text-text-secondary tabular-nums">
+                    {fmt.dateTime(e.at)}
+                  </time>
+                  <span className="text-text min-w-0 break-words">
+                    {e.actor} · {t(`recent.action.${e.action}`, { defaultValue: e.action })}
+                    {e.resourceRef &&
+                      ` · ${t(`recent.resource.${e.resourceType}`, { defaultValue: e.resourceType })} ${e.resourceRef}`}
+                    {e.result !== 'success' && (
+                      <span className="text-warning-fg"> · {t(`recent.result.${e.result}`)}</span>
+                    )}
+                  </span>
+                </li>
+              ))}
+            </ul>
+          </section>,
+        )}
       {actions.length > 0 && (
         <div className="flex flex-wrap gap-2">
           {actions.map((a) => (

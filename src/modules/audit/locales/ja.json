@@ -40,5 +40,13 @@
     "caption": "操作履歴",
     "filterAction": "操作",
     "filterResult": "結果"
+  },
+  "value": {
+    "administrator": "管理者",
+    "manager": "マネージャー",
+    "operator": "オペレーター",
+    "viewer": "閲覧者",
+    "active": "有効",
+    "locked": "ロック済み"
   }
 }

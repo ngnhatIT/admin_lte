@@ -1,6 +1,7 @@
 import { http } from 'msw';
 import type { SessionInfo } from '@/foundation/platform/auth';
 import { accounts } from '../fixtures/accounts';
+import { record } from './auditLog';
 import { fail, mockSession, respond, simulate, withRevocations } from './common';
 
 function info(id: string): SessionInfo | null {
@@ -34,12 +35,14 @@ export const authHandlers = [
     // Thông điệp chung, không cho biết email hay mật khẩu sai (PC-08).
     if (!a) return fail(request, 401, 'INVALID_CREDENTIALS');
     mockSession.set(a.id);
+    record('sign-in', 'session', null, { actor: a.name });
     return respond(request, info(a.id));
   }),
 
   http.post('*/api/auth/logout', async ({ request }) => {
     const sim = await simulate(request);
     if (sim) return sim;
+    record('sign-out', 'session', null);
     mockSession.clear();
     return respond(request, null, { status: 204 });
   }),

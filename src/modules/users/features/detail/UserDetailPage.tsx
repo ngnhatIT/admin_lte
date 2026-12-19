@@ -3,6 +3,7 @@ import { useState } from 'react';
 import { Link, useLocation, useNavigate, useParams } from 'react-router';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
+import { useTabLabel } from '@/foundation/shell';
 import { Authorized } from '@/foundation/platform/auth';
 import { isApiError } from '@/foundation/platform/api';
 import { useFormat } from '@/foundation/platform/i18n';
@@ -25,6 +26,7 @@ import { LoadState } from '../_shared/LoadState';
 import { useUser } from '../_shared/useUser';
 
 type DeleteOutcome = { kind: 'failed' | 'unknown'; reference?: string } | null;
+type StatusAction = 'lock' | 'unlock';
 
 export default function UserDetailPage() {
   const { t } = useTranslation('users');
@@ -37,7 +39,12 @@ export default function UserDetailPage() {
   const [confirmOpen, setConfirmOpen] = useState(false);
   const [outcome, setOutcome] = useState<DeleteOutcome>(null);
   const [checking, setChecking] = useState(false);
+  const [lockOpen, setLockOpen] = useState(false);
+  const [statusBusy, setStatusBusy] = useState(false);
+  const [statusDone, setStatusDone] = useState<StatusAction | null>(null);
+  const [statusFail, setStatusFail] = useState<DeleteOutcome>(null);
   const u = q.data;
+  useTabLabel(u?.name);
   // Danh sách liên quan chỉ là phụ: lỗi thì ẩn khối này, không chặn trang chính.
   const peers = useQuery({
     queryKey: ['users', 'peers', u?.role],
@@ -60,6 +67,30 @@ export default function UserDetailPage() {
         kind: isApiError(e) && e.outcome === 'unknown' ? 'unknown' : 'failed',
         reference: isApiError(e) ? e.correlationId : undefined,
       });
+    }
+  };
+  // Đổi trạng thái (khóa/mở khóa): không tự gửi lại khi chưa rõ kết quả (PC-25); người dùng tải lại để kiểm tra.
+  const changeStatus = async (action: StatusAction) => {
+    if (!u || statusBusy) return;
+    setStatusBusy(true);
+    setStatusFail(null);
+    setStatusDone(null);
+    try {
+      if (action === 'lock') {
+        const { results } = await usersService.bulk('lock', [u.id]);
+        if (!results[0]?.ok) throw new Error('lock-rejected');
+      } else {
+        await usersService.update(u.id, { status: 'active' }, u.version);
+      }
+      await qc.invalidateQueries({ queryKey: ['users'] });
+      setStatusDone(action);
+    } catch (e) {
+      setStatusFail({
+        kind: isApiError(e) && e.outcome === 'unknown' ? 'unknown' : 'failed',
+        reference: isApiError(e) ? e.correlationId : undefined,
+      });
+    } finally {
+      setStatusBusy(false);
     }
   };
   const check = async () => {
@@ -105,6 +136,31 @@ export default function UserDetailPage() {
                       </Link>
                     )}
                   </Authorized>
+                  {u.status === 'active' ? (
+                    <Authorized permission="users.lock">
+                      {() => (
+                        <Button
+                          variant="secondary"
+                          loading={statusBusy}
+                          onClick={() => setLockOpen(true)}
+                        >
+                          {t('detail.lock')}
+                        </Button>
+                      )}
+                    </Authorized>
+                  ) : (
+                    <Authorized permission="users.update">
+                      {() => (
+                        <Button
+                          variant="secondary"
+                          loading={statusBusy}
+                          onClick={() => void changeStatus('unlock')}
+                        >
+                          {t('detail.unlock')}
+                        </Button>
+                      )}
+                    </Authorized>
+                  )}
                   <Authorized permission="users.delete">
                     {() => (
                       <Button variant="danger" onClick={() => setConfirmOpen(true)}>
@@ -117,6 +173,18 @@ export default function UserDetailPage() {
             />
 
             {notice && <Alert tone="success">{t(`detail.notice.${notice}`)}</Alert>}
+            {statusDone && <Alert tone="success">{t(`detail.status.${statusDone}`)}</Alert>}
+            {statusFail && (
+              <Alert tone="danger" title={t(`detail.status.${statusFail.kind}Title`)}>
+                {t(`detail.status.${statusFail.kind}Body`)}
+                {statusFail.reference && (
+                  <>
+                    {' '}
+                    {t('load.reference')}: <code className="font-mono">{statusFail.reference}</code>
+                  </>
+                )}
+              </Alert>
+            )}
             {outcome?.kind === 'failed' && (
               <Alert tone="danger" title={t('detail.deleteFailedTitle')}>
                 {t('detail.deleteFailedBody')}
@@ -205,6 +273,15 @@ export default function UserDetailPage() {
               }
             />
 
+            <AlertDialog
+              open={lockOpen}
+              onOpenChange={setLockOpen}
+              title={t('detail.lockTitle', { name: u.name })}
+              description={t('detail.lockDescription')}
+              confirmLabel={t('detail.lockConfirm')}
+              cancelLabel={t('bulk.cancel')}
+              onConfirm={() => void changeStatus('lock')}
+            />
             <AlertDialog
               open={confirmOpen}
               onOpenChange={setConfirmOpen}

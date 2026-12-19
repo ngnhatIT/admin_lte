@@ -115,7 +115,7 @@ export function AppShell({
           tabIndex={-1}
           className="min-h-0 flex-1 overflow-auto p-4 outline-none md:p-6"
         >
-          <WorkspaceProvider store={ws.store} guard={ws.guardApi}>
+          <WorkspaceProvider store={ws.store} guard={ws.guardApi} setLabel={ws.setLabel}>
             <KeepAlive ws={ws} />
           </WorkspaceProvider>
           <GuardDialog ws={ws} />

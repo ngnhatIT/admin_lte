@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useBlocker, useLocation, useMatches, useNavigate, useNavigationType } from 'react-router';
 import { onPurge } from '../../platform/auth';
 import type { FixedTab } from '../../platform/registry';
@@ -80,6 +80,18 @@ export function useWorkspace({
   const [seen, setSeen] = useState<string | null>(null);
   const [prevActive, setPrevActive] = useState<string | null>(null);
   const [guard, setGuard] = useState<GuardRequest | null>(null);
+  const [labels, setLabels] = useState<Record<string, string>>({});
+  const setLabel = useCallback((id: string, label: string | null) => {
+    setLabels((l) => {
+      if (label === null) {
+        if (!(id in l)) return l;
+        const rest = { ...l };
+        delete rest[id];
+        return rest;
+      }
+      return l[id] === label ? l : { ...l, [id]: label };
+    });
+  }, []);
 
   const href = loc.pathname + loc.search;
   const found = currentTab(matches, loc.search);
@@ -159,6 +171,11 @@ export function useWorkspace({
 
   return {
     store,
+    // Chỉ nhãn của tab còn mở; nhãn của tab đã đóng bị bỏ để không rò bộ nhớ.
+    labels: Object.fromEntries(
+      state.tabs.flatMap((t) => (t.identity in labels ? [[t.identity, labels[t.identity]!]] : [])),
+    ),
+    setLabel,
     tabs: state.tabs,
     activeIdentity,
     overflow: state.overflow,

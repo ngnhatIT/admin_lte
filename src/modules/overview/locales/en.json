@@ -14,5 +14,27 @@
   "errorHint": "Try again. If it keeps failing, send the reference code to an administrator.",
   "retry": "Retry",
   "reference": "Reference code",
-  "widgetError": "Couldn't show this block."
+  "widgetError": "Couldn't show this block.",
+  "recent": {
+    "title": "Recent activity",
+    "all": "View activity log",
+    "action": {
+      "sign-in": "Signed in",
+      "sign-out": "Signed out",
+      "create": "Created",
+      "update": "Edited",
+      "delete": "Deleted",
+      "lock": "Locked"
+    },
+    "resource": {
+      "users": "user",
+      "products": "product",
+      "settings": "settings",
+      "session": "session"
+    },
+    "result": {
+      "denied": "denied",
+      "failed": "failed"
+    }
+  }
 }

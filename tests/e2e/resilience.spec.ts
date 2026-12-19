@@ -78,9 +78,15 @@ test('AC-18/RES-01: 50 chu kỳ mở → sửa → đóng tab không rò tài ng
     await page.locator('tbody tr a').first().click(); // mở chi tiết
     await page.getByRole('link', { name: 'Sửa', exact: true }).click();
     await page.getByLabel(/^Họ tên/).fill(`Nháp ${Math.random()}`);
-    await tabs.getByRole('button', { name: /^Đóng tab Sửa/ }).click();
+    await tabs
+      .getByRole('button', { name: /^Đóng tab/ })
+      .last()
+      .click(); // tab Sửa luôn là tab cuối
     await page.getByRole('alertdialog').getByRole('button', { name: 'Bỏ thay đổi' }).click();
-    await tabs.getByRole('button', { name: /^Đóng tab Chi tiết/ }).click();
+    await tabs
+      .getByRole('button', { name: /^Đóng tab/ })
+      .last()
+      .click(); // tab chi tiết
     await expect(tabs.getByRole('listitem')).toHaveCount(2); // Tổng quan + Người dùng
   };
   // Baseline theo đúng chữ của §8.4: sau khởi động, trước chu kỳ đầu.

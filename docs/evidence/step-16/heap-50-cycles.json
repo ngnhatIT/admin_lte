@@ -2,47 +2,47 @@
   "method": "CDP forced GC x2, Chrome headless, mock, 1440x900, đo mỗi 10 chu kỳ",
   "cycles": 50,
   "preFirstCycle": {
-    "heap": 7918260,
-    "nodes": 1124,
+    "heap": 7947720,
+    "nodes": 1122,
     "listeners": 1862
   },
   "afterWarmup": {
-    "heap": 12963092,
-    "nodes": 1455,
-    "listeners": 2400
+    "heap": 13063832,
+    "nodes": 1461,
+    "listeners": 2407
   },
   "series": [
     {
-      "heap": 12963092,
-      "nodes": 1455,
-      "listeners": 2400
+      "heap": 13063832,
+      "nodes": 1461,
+      "listeners": 2407
     },
     {
-      "heap": 13122748,
-      "nodes": 1455,
-      "listeners": 2400
+      "heap": 13341124,
+      "nodes": 1461,
+      "listeners": 2325
     },
     {
-      "heap": 12959404,
-      "nodes": 1342,
-      "listeners": 2307
+      "heap": 13530208,
+      "nodes": 1461,
+      "listeners": 2407
     },
     {
-      "heap": 13493216,
-      "nodes": 1460,
-      "listeners": 2406
+      "heap": 13900320,
+      "nodes": 1456,
+      "listeners": 2401
     },
     {
-      "heap": 13865312,
-      "nodes": 1455,
-      "listeners": 2400
+      "heap": 13918764,
+      "nodes": 1461,
+      "listeners": 2407
     },
     {
-      "heap": 13461304,
-      "nodes": 1342,
-      "listeners": 2307
+      "heap": 13953848,
+      "nodes": 1461,
+      "listeners": 2407
     }
   ],
-  "heapGrowthVsPreFirstCyclePct": 70,
-  "heapGrowthVsWarmBaselinePct": 3.8
+  "heapGrowthVsPreFirstCyclePct": 75.6,
+  "heapGrowthVsWarmBaselinePct": 6.8
 }

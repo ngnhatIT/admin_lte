@@ -2,6 +2,7 @@
 import { useQuery } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
 import { Link, useLocation, useParams } from 'react-router';
+import { useTabLabel } from '@/foundation/shell';
 import { Authorized } from '@/foundation/platform/auth';
 import { buttonClasses } from '@/foundation/ui/action/buttonStyles';
 import { Alert } from '@/foundation/ui/feedback/Alert';
@@ -30,6 +31,7 @@ export default function ProductDetailPage() {
     staleTime: 0,
   });
   const p = q.data;
+  useTabLabel(p?.name);
   // Danh sách liên quan chỉ là phụ: lỗi thì ẩn khối này, không chặn trang chính.
   const peers = useQuery({
     queryKey: ['products', 'peers', p?.category],

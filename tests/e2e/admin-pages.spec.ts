@@ -120,8 +120,68 @@ test('Sản phẩm: Viewer không thấy nút Thêm/Sửa; vào /products/new b�
   await expect(page.getByRole('heading', { level: 1, name: 'Thêm sản phẩm' })).toHaveCount(0);
 });
 
+test('Chi tiết người dùng: khóa có xác nhận rồi mở khóa, trạng thái đổi ngay; tab hiện tên người', async ({
+  page,
+}) => {
+  await go(page, '/users/u5');
+  await expect(page.locator('a[href="/users/u5"]').first()).toHaveText('Vũ Hữu Khánh'); // nhãn tab là tên, không phải mã
+  const status = page
+    .locator('dl > div', { has: page.locator('dt', { hasText: /^Trạng thái$/ }) })
+    .locator('dd');
+  await expect(status).toHaveText('Hoạt động');
+  await page.getByRole('button', { name: 'Khóa', exact: true }).click();
+  await page.getByRole('alertdialog').getByRole('button', { name: 'Khóa người dùng' }).click();
+  await expect(page.getByText('Đã khóa người dùng.')).toBeVisible();
+  await expect(status).toHaveText('Đã khóa');
+  await page.getByRole('button', { name: 'Mở khóa', exact: true }).click();
+  await expect(page.getByText('Đã mở khóa người dùng.')).toBeVisible();
+  await expect(status).toHaveText('Hoạt động');
+});
+
+test('Chi tiết người dùng: Viewer không thấy Khóa/Mở khóa; Operator không có quyền khóa', async ({
+  page,
+}) => {
+  for (const role of ['viewer', 'operator'] as const) {
+    await go(page, '/users/u5', role);
+    await expect(page.getByRole('heading', { level: 1, name: 'Vũ Hữu Khánh' })).toBeVisible();
+    await expect(page.getByRole('button', { name: 'Khóa', exact: true })).toHaveCount(0);
+  }
+});
+
+test('Nhật ký ghi lại thao tác thật: tạo sản phẩm xong thì thấy trong Nhật ký hoạt động (không tải lại trang)', async ({
+  page,
+}) => {
+  await go(page, '/products/new');
+  await page.getByLabel(/^SKU/).fill('00055501');
+  await page.getByLabel(/^Tên sản phẩm/).fill('Sản phẩm kiểm nhật ký');
+  await page.getByLabel(/^Đơn giá/).fill('10');
+  await page.getByLabel(/^Đơn vị tính/).fill('cái');
+  await page.getByRole('button', { name: 'Lưu', exact: true }).click();
+  await expect(page.getByText('Đã tạo sản phẩm.')).toBeVisible();
+  await page
+    .getByRole('navigation')
+    .first()
+    .getByRole('link', { name: 'Nhật ký hoạt động' })
+    .click();
+  await page.getByRole('searchbox').or(page.getByPlaceholder('Tìm kiếm')).first().fill('00055501');
+  const row = page.getByRole('row', { name: /Quản trị viên.*Tạo.*Sản phẩm 00055501/ });
+  await expect(row).toBeVisible();
+});
+
+test('Tổng quan: Administrator thấy "Hoạt động gần đây" có link tới nhật ký; Manager thì không', async ({
+  page,
+}) => {
+  await go(page, '/');
+  await expect(page.getByRole('heading', { name: 'Hoạt động gần đây' })).toBeVisible();
+  await expect(page.getByRole('link', { name: 'Xem nhật ký' })).toHaveAttribute('href', '/audit');
+  await go(page, '/', 'manager');
+  await expect(page.getByRole('heading', { name: 'Tổng quan', level: 1 })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Hoạt động gần đây' })).toHaveCount(0);
+});
+
 for (const [name, path] of [
   ['hồ sơ', '/account'],
+  ['tổng quan', '/'],
   ['vai trò và quyền', '/roles'],
   ['nhật ký', '/audit'],
   ['thêm sản phẩm', '/products/new'],

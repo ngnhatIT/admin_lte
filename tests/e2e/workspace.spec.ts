@@ -21,6 +21,8 @@ const push = (page: Page, url: string) =>
 const tabs = (page: Page) => page.getByRole('navigation', { name: 'Tab đang mở' });
 const tab = (page: Page, name: string | RegExp, exact = false) =>
   tabs(page).getByRole('link', { name, exact });
+/** Tab xác định theo URL: nhãn tab giờ là tên bản ghi nên không dùng nhãn làm khóa. */
+const tabAt = (page: Page, href: string) => tabs(page).locator(`a[href="${href}"]`);
 const rowChecks = (page: Page) => page.getByRole('checkbox', { name: /^Chọn hàng/ });
 
 test.beforeEach(async ({ page }) => {
@@ -32,7 +34,7 @@ test('AC-01: deep link vào chi tiết → đúng trang, đúng tab, không tạ
 }) => {
   await open(page, '/users/u5');
   await expect(tabs(page).getByRole('listitem')).toHaveCount(2); // Overview + chi tiết
-  await expect(tab(page, 'Chi tiết · u5')).toHaveAttribute('aria-current', 'page');
+  await expect(tabAt(page, '/users/u5')).toHaveAttribute('aria-current', 'page');
   await deepLink(page, '/users/u5');
   await deepLink(page, '/users/u5');
   await expect(tabs(page).getByRole('listitem')).toHaveCount(2);
@@ -128,10 +130,10 @@ test('WS-04: đủ 12 tab → hỏi đóng tab nào, không tự đóng; Hủy q
   await page.goto('/users/u13');
   await page
     .getByRole('dialog')
-    .getByRole('button', { name: /Chi tiết · u1 Đóng/ })
+    .getByRole('button', { name: /^(Trần Thị Phúc|Chi tiết · u1) Đóng$/ })
     .click();
-  await expect(tab(page, 'Chi tiết · u13')).toHaveAttribute('aria-current', 'page');
-  await expect(tab(page, 'Chi tiết · u1', true)).toHaveCount(0);
+  await expect(tabAt(page, '/users/u13')).toHaveAttribute('aria-current', 'page');
+  await expect(tabAt(page, '/users/u1')).toHaveCount(0);
   await expect(tabs(page).getByRole('listitem')).toHaveCount(13);
 });
 
@@ -141,9 +143,9 @@ test('WS-06: Back/Forward resolve đúng route và tab', async ({ page }) => {
   await deepLink(page, '/users/u3');
   await page.goBack();
   await expect(page).toHaveURL(/\/users\/u2$/);
-  await expect(tab(page, 'Chi tiết · u2')).toHaveAttribute('aria-current', 'page');
+  await expect(tabAt(page, '/users/u2')).toHaveAttribute('aria-current', 'page');
   await page.goForward();
-  await expect(tab(page, 'Chi tiết · u3')).toHaveAttribute('aria-current', 'page');
+  await expect(tabAt(page, '/users/u3')).toHaveAttribute('aria-current', 'page');
 });
 
 test('tạo mới và nhân bản là hai tab khác nhau theo identity', async ({ page }) => {
@@ -173,7 +175,7 @@ for (const [size, vp] of [
       for (const u of ['/users/u1', '/products', '/users/u2/edit', '/settings'])
         await deepLink(page, u);
       await deepLink(page, '/users/u1');
-      await expect(tab(page, 'Chi tiết · u1', true)).toHaveAttribute('aria-current', 'page');
+      await expect(tabAt(page, '/users/u1')).toHaveAttribute('aria-current', 'page');
       const { violations } = await new AxeBuilder({ page }).analyze();
       expect(violations.filter((v) => v.impact === 'serious' || v.impact === 'critical')).toEqual(
         [],

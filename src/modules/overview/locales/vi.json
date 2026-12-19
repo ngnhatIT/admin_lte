@@ -14,5 +14,27 @@
   "errorHint": "Hãy thử lại. Nếu lỗi vẫn còn, gửi mã tham chiếu cho quản trị viên.",
   "retry": "Thử lại",
   "reference": "Mã tham chiếu",
-  "widgetError": "Không hiển thị được khối này."
+  "widgetError": "Không hiển thị được khối này.",
+  "recent": {
+    "title": "Hoạt động gần đây",
+    "all": "Xem nhật ký",
+    "action": {
+      "sign-in": "Đăng nhập",
+      "sign-out": "Đăng xuất",
+      "create": "Tạo",
+      "update": "Sửa",
+      "delete": "Xóa",
+      "lock": "Khóa"
+    },
+    "resource": {
+      "users": "người dùng",
+      "products": "sản phẩm",
+      "settings": "cài đặt",
+      "session": "phiên"
+    },
+    "result": {
+      "denied": "bị từ chối",
+      "failed": "thất bại"
+    }
+  }
 }

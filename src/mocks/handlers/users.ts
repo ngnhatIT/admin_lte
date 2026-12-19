@@ -1,6 +1,7 @@
 import { delay, http } from 'msw';
 import { USER_ROLES, type User, type UserInput } from '@/modules/users';
 import { buildUsers, DEPTS } from '../fixtures/users';
+import { changeOf, record } from './auditLog';
 import { fail, guard, maybeNoReply, respond } from './common';
 
 let db: User[] = buildUsers();
@@ -109,7 +110,9 @@ export const usersHandlers = [
           version: String(Number(u.version) + 1),
           updatedAt: new Date().toISOString(),
         });
+        record('lock', 'users', u.code);
       } else {
+        record('delete', 'users', u.code);
         db.splice(db.indexOf(u), 1);
       }
       return { id, ok: true };
@@ -141,6 +144,7 @@ export const usersHandlers = [
     const id = `u${Math.max(0, ...db.map((u) => Number(u.id.slice(1)))) + 1}`;
     const user: User = { ...input, id, createdAt: now, updatedAt: now, version: '1' };
     db.push(user);
+    record('create', 'users', user.code);
     await maybeNoReply();
     return respond(request, user, { status: 201 });
   }),
@@ -154,10 +158,12 @@ export const usersHandlers = [
     const patch = (await request.json()) as Partial<UserInput>;
     const errors = validate(patch, u);
     if (Object.keys(errors).length) return fail(request, 422, 'VALIDATION', errors);
+    const change = changeOf(u, patch);
     Object.assign(u, patch, {
       version: String(Number(u.version) + 1),
       updatedAt: new Date().toISOString(),
     });
+    record('update', 'users', u.code, { change });
     await maybeNoReply();
     return respond(request, u);
   }),
@@ -167,6 +173,7 @@ export const usersHandlers = [
     if (sim) return sim;
     const i = db.findIndex((x) => x.id === params.id);
     if (i < 0) return fail(request, 404, 'NOT_FOUND');
+    record('delete', 'users', db[i]!.code);
     db.splice(i, 1);
     await maybeNoReply();
     return respond(request, null, { status: 204 });

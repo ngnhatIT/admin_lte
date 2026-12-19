@@ -8,16 +8,17 @@ import type { useWorkspace } from './useWorkspace';
 
 type Workspace = ReturnType<typeof useWorkspace>;
 
-function useLabel() {
+function useLabel(labels: Record<string, string>) {
   const { t } = useTranslation();
   return (tab: Tab) =>
+    labels[tab.identity] ??
     `${t(tab.title.key, { ns: tab.title.namespace })}${tab.resourceId ? ` · ${tab.resourceId}` : ''}`;
 }
 
 /** Tab là link tới URL của chính nó (URL là nguồn sự thật), nên mở/đóng bằng bàn phím như link và nút thường. */
 export function TabBar({ ws }: { ws: Workspace }) {
   const { t } = useTranslation('shell');
-  const label = useLabel();
+  const label = useLabel(ws.labels);
   const closable = ws.tabs.filter((x) => !x.fixed);
   if (ws.tabs.length === 0) return null;
 

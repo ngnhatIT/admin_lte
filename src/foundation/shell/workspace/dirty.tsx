@@ -54,20 +54,26 @@ interface Ctx {
   /** Tab chứa trang này đang hiển thị (tab không hiển thị vẫn mounted, WS-10). */
   active: boolean;
   guard: GuardApi;
+  /** Đặt/bỏ nhãn tab (vd. tên bản ghi). Chỉ lưu trong bộ nhớ, không vào storage (WS-11). */
+  setLabel: (scopeId: string, label: string | null) => void;
 }
 const WorkspaceCtx = createContext<Ctx | null>(null);
 
 export function WorkspaceProvider({
   store,
   guard,
+  setLabel,
   children,
 }: {
   store: DirtyStore;
   guard: GuardApi;
+  setLabel: Ctx['setLabel'];
   children: ReactNode;
 }) {
   return (
-    <WorkspaceCtx value={{ store, scopeId: 'page', active: true, guard }}>{children}</WorkspaceCtx>
+    <WorkspaceCtx value={{ store, scopeId: 'page', active: true, guard, setLabel }}>
+      {children}
+    </WorkspaceCtx>
   );
 }
 
@@ -146,4 +152,15 @@ export function useConfirmLeave() {
 /** Trang đang hiển thị? Tab ẩn vẫn mounted nên dữ liệu có thể cũ: nơi dùng nên tải lại khi quay lại tab. */
 export function useTabActive(): boolean {
   return use(WorkspaceCtx)?.active ?? true;
+}
+
+/** Trang đặt nhãn cho tab chứa nó (vd. tên bản ghi thay cho mã). Nhãn giữ đến khi tab đóng, kể cả khi trang bị unmount (WS-10). */
+export function useTabLabel(label: string | null | undefined) {
+  const ctx = use(WorkspaceCtx);
+  const setLabel = ctx?.setLabel;
+  const scopeId = ctx?.scopeId;
+  useEffect(() => {
+    if (!setLabel || !scopeId || !label) return;
+    setLabel(scopeId, label);
+  }, [setLabel, scopeId, label]);
 }

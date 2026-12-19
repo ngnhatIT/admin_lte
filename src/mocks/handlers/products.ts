@@ -1,6 +1,7 @@
 import { http } from 'msw';
 import type { Product } from '@/modules/products';
 import { buildProducts } from '../fixtures/products';
+import { changeOf, record } from './auditLog';
 import { fail, guard, maybeNoReply, respond } from './common';
 import { PRODUCT_CATEGORIES, type ProductInput } from '@/modules/products';
 
@@ -57,6 +58,7 @@ export const productsHandlers = [
     const id = `p${Math.max(0, ...productsDb.map((p) => Number(p.id.slice(1)))) + 1}`;
     const product: Product = { ...input, id, createdAt: now, updatedAt: now };
     productsDb.push(product);
+    record('create', 'products', product.sku);
     await maybeNoReply();
     return respond(request, product, { status: 201 });
   }),
@@ -69,7 +71,9 @@ export const productsHandlers = [
     const patch = (await request.json()) as Partial<ProductInput>;
     const errors = validate(patch, p);
     if (Object.keys(errors).length) return fail(request, 422, 'VALIDATION', errors);
+    const change = changeOf(p, patch);
     Object.assign(p, patch, { updatedAt: new Date().toISOString() });
+    record('update', 'products', p.sku, { change });
     await maybeNoReply();
     return respond(request, p);
   }),

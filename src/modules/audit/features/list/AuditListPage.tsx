@@ -31,6 +31,8 @@ const RESULT_TONE = { success: 'success', denied: 'warning', failed: 'danger' } 
 
 export default function AuditListPage() {
   const { t, i18n } = useTranslation('audit');
+  // Giá trị mã (role, status) dịch theo ngôn ngữ; giá trị dữ liệu (phòng ban, số) giữ nguyên.
+  const val = (v: string) => t(`value.${v}`, { defaultValue: v });
 
   const columns = useMemo<GridColumn<AuditEvent>[]>(
     () => [
@@ -74,7 +76,9 @@ export default function AuditListPage() {
         header: t('columns.change'),
         type: 'text',
         accessor: (e) =>
-          e.change ? `${t(`field.${e.change.field}`)}: ${e.change.from} → ${e.change.to}` : null,
+          e.change
+            ? `${t(`field.${e.change.field}`)}: ${val(e.change.from)} → ${val(e.change.to)}`
+            : null,
         maxWidth: 320,
       },
       {

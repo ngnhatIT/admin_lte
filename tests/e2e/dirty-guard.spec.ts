@@ -14,6 +14,13 @@ const push = (page: Page, url: string) =>
     dispatchEvent(new PopStateEvent('popstate'));
   }, url);
 const tabs = (page: Page) => page.getByRole('navigation', { name: 'Tab đang mở' });
+/** Tab xác định theo URL: nhãn tab giờ là tên bản ghi nên không dùng nhãn làm khóa. */
+const tabAt = (page: Page, href: string) => tabs(page).locator(`a[href="${href}"]`);
+const closeAt = (page: Page, href: string) =>
+  tabs(page)
+    .getByRole('listitem')
+    .filter({ has: page.locator(`a[href="${href}"]`) })
+    .getByRole('button', { name: /^Đóng tab/ });
 const active = (page: Page) => tabs(page).locator('a[aria-current=page]');
 const link = async (page: Page, url: string) => {
   await push(page, url);
@@ -40,7 +47,7 @@ test('AC-10: chuyển tab giữ nguyên draft (tab dirty luôn mounted), WS-12 c
   expect(await beforeUnloadPrevented(page)).toBe(true);
   await link(page, '/products');
   await expect(page.getByRole('heading', { level: 1, name: 'Sản phẩm' })).toBeVisible();
-  await tabs(page).getByRole('link', { name: 'Sửa · u3' }).click();
+  await tabAt(page, '/users/u3/edit').click();
   await expect(nameField(page)).toHaveValue('Tên đang gõ dở');
   await page.getByRole('link', { name: 'Hủy' }).click(); // Hủy khi dirty cũng qua guard
   await expect(guard(page)).toBeVisible();
@@ -51,27 +58,27 @@ test('AC-10: đóng tab dirty → guard; Tiếp tục giữ nguyên, Bỏ thay �
 }) => {
   await open(page, '/users/u3/edit');
   await nameField(page).fill('Bản nháp');
-  await tabs(page).getByRole('button', { name: 'Đóng tab Sửa · u3' }).click();
+  await closeAt(page, '/users/u3/edit').click();
   await expect(guard(page)).toBeVisible();
   await shot(page, { path: 'docs/evidence/step-14/guard-desktop.png' });
   await guard(page).getByRole('button', { name: 'Tiếp tục chỉnh sửa' }).click();
   await expect(guard(page)).toHaveCount(0);
   await expect(nameField(page)).toHaveValue('Bản nháp');
-  await tabs(page).getByRole('button', { name: 'Đóng tab Sửa · u3' }).click();
+  await closeAt(page, '/users/u3/edit').click();
   await guard(page).getByRole('button', { name: 'Bỏ thay đổi' }).click();
-  await expect(tabs(page).getByRole('link', { name: 'Sửa · u3' })).toHaveCount(0);
+  await expect(tabAt(page, '/users/u3/edit')).toHaveCount(0);
   expect(await beforeUnloadPrevented(page)).toBe(false);
 });
 
 test('FM-19: "Lưu và đóng" chỉ đóng sau khi server xác nhận đã lưu', async ({ page }) => {
   await open(page, '/users/u4/edit');
   await nameField(page).fill('Đã sửa bằng Lưu và đóng');
-  await tabs(page).getByRole('button', { name: 'Đóng tab Sửa · u4' }).click();
+  await closeAt(page, '/users/u4/edit').click();
   await guard(page).getByRole('button', { name: 'Lưu và đóng' }).click();
   await expect(
     page.getByRole('heading', { level: 1, name: 'Đã sửa bằng Lưu và đóng' }),
   ).toBeVisible();
-  await expect(tabs(page).getByRole('link', { name: 'Sửa · u4' })).toHaveCount(0);
+  await expect(tabAt(page, '/users/u4/edit')).toHaveCount(0);
 });
 
 test('FM-19: Lưu và đóng thất bại (email trùng) → không đóng, đưa về tab để xem lỗi, draft còn', async ({
@@ -79,9 +86,9 @@ test('FM-19: Lưu và đóng thất bại (email trùng) → không đóng, đư
 }) => {
   await open(page, '/users/u4/edit');
   await page.getByLabel(/^Mã/).fill('0000021813'); // mã của người dùng khác
-  await tabs(page).getByRole('button', { name: 'Đóng tab Sửa · u4' }).click();
+  await closeAt(page, '/users/u4/edit').click();
   await guard(page).getByRole('button', { name: 'Lưu và đóng' }).click();
-  await expect(tabs(page).getByRole('link', { name: 'Sửa · u4' })).toBeVisible();
+  await expect(tabAt(page, '/users/u4/edit')).toBeVisible();
   await expect(page.getByLabel(/^Mã/)).toHaveValue('0000021813');
   await expect(page.getByLabel(/^Mã/)).toHaveAccessibleDescription(/Mã đã tồn tại/);
 });
@@ -129,7 +136,7 @@ test('WS-10: tab dirty không bị unmount dù mở rất nhiều tab; tab sạc
   for (let i = 10; i < 20; i++) await link(page, `/users/u${i}`);
   const mounted = await page.locator('main > div').count();
   expect(mounted).toBeLessThanOrEqual(7); // N=6 tab sạch + 1 tab dirty (+ Overview cố định tính trong N)
-  await tabs(page).getByRole('link', { name: 'Sửa · u3' }).click();
+  await tabAt(page, '/users/u3/edit').click();
   await expect(nameField(page)).toHaveValue('Giữ mãi');
 });
 
@@ -145,10 +152,7 @@ test('AC-11 / WS-11: refresh khôi phục tab có quyền, không khôi phục d
   expect(stored).not.toContain('token');
   await page.reload();
   await waitForShell(page);
-  await expect(tabs(page).getByRole('link', { name: 'Sửa · u2' })).toHaveAttribute(
-    'aria-current',
-    'page',
-  );
+  await expect(tabAt(page, '/users/u2/edit')).toHaveAttribute('aria-current', 'page');
   await expect(nameField(page)).not.toHaveValue('Draft nhạy cảm 123'); // draft không được khôi phục
   await expect(tabs(page).getByRole('link', { name: 'Người dùng' })).toHaveAttribute(
     'href',
@@ -170,7 +174,7 @@ test('AC-11: tab không còn quyền không được khôi phục', async ({ pag
   });
   await page.reload();
   await waitForShell(page);
-  await expect(tabs(page).getByRole('link', { name: 'Chi tiết · u1' })).toBeVisible();
+  await expect(tabAt(page, '/users/u1')).toBeVisible();
   await expect(tabs(page).getByRole('link', { name: 'Cài đặt' })).toHaveCount(0);
   await expect(tabs(page).getByRole('link', { name: /Thêm mới/ })).toHaveCount(0);
 });
@@ -186,7 +190,7 @@ for (const [size, vp] of [
     await page.setViewportSize(vp);
     await open(page, '/users/u3/edit');
     await nameField(page).fill('Responsive');
-    await tabs(page).getByRole('button', { name: 'Đóng tab Sửa · u3' }).click();
+    await closeAt(page, '/users/u3/edit').click();
     await expect(guard(page)).toBeVisible();
     const { violations } = await new AxeBuilder({ page }).analyze();
     expect(violations.filter((v) => v.impact === 'serious' || v.impact === 'critical')).toEqual([]);
