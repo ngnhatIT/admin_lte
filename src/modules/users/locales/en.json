@@ -112,7 +112,8 @@
     "deleteFailedBody": "The record was not deleted. Try again.",
     "unknownTitle": "Outcome unknown",
     "unknownBody": "The system did not respond, so it is unclear whether the user was deleted. Do not delete again; check the result instead.",
-    "check": "Check again"
+    "check": "Check again",
+    "meta": "Created {{created}} · Updated {{updated}}"
   },
   "conflict": {
     "title": "The record was changed by someone else",

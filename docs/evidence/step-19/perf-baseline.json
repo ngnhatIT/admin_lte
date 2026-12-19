@@ -1,0 +1,140 @@
+{
+  "method": {
+    "env": "darwin/arm64, Chromium headless, production build (vite preview), 1920×1080, mock API (MSW) không trễ mạng",
+    "note": "LAB trên máy dev, chưa phải thiết bị chốt D-05 (Windows 11, 8GB, Core i5). CPU throttle 4× chỉ là ước lượng thô. Network/backend không được đo.",
+    "runsPerScenario": 100,
+    "statistic": "median, p95 trên ≥100 lần chạy mỗi kịch bản"
+  },
+  "cpuThrottle1x": {
+    "coldLoadUsers": {
+      "lcpMs": {
+        "n": 100,
+        "min": 116,
+        "median": 120,
+        "p95": 128,
+        "max": 132
+      },
+      "cls": {
+        "n": 100,
+        "min": 0,
+        "median": 0,
+        "p95": 0,
+        "max": 0
+      },
+      "totalBlockingTimeMs": {
+        "n": 100,
+        "min": 0,
+        "median": 0,
+        "p95": 0,
+        "max": 0
+      },
+      "longestTaskMs": {
+        "n": 100,
+        "min": 0,
+        "median": 0,
+        "p95": 0,
+        "max": 0
+      },
+      "initialJsGzipKiB": 252,
+      "initialJsGzipKiBIncludingMsw": 409.6,
+      "jsFiles": 28
+    },
+    "typingInForm": {
+      "n": 200,
+      "min": 1,
+      "median": 11.2,
+      "p95": 36.7,
+      "max": 49.6
+    },
+    "gridPage100Rows": {
+      "n": 100,
+      "min": 29.4,
+      "median": 33.3,
+      "p95": 34.9,
+      "max": 49.1
+    },
+    "localInteraction": {
+      "n": 100,
+      "min": 14.3,
+      "median": 16.6,
+      "p95": 18.4,
+      "max": 19.2
+    },
+    "longTasksDuringInteractions": {
+      "count": 0,
+      "over200ms": 0,
+      "maxMs": 0
+    },
+    "inpProxyEventTimingMs": {
+      "events": 0,
+      "p98": 0,
+      "max": 0
+    }
+  },
+  "cpuThrottle4x": {
+    "coldLoadUsers": {
+      "lcpMs": {
+        "n": 100,
+        "min": 336,
+        "median": 348,
+        "p95": 352,
+        "max": 360
+      },
+      "cls": {
+        "n": 100,
+        "min": 0,
+        "median": 0,
+        "p95": 0,
+        "max": 0
+      },
+      "totalBlockingTimeMs": {
+        "n": 100,
+        "min": 0,
+        "median": 0,
+        "p95": 0,
+        "max": 0
+      },
+      "longestTaskMs": {
+        "n": 100,
+        "min": 0,
+        "median": 0,
+        "p95": 0,
+        "max": 0
+      },
+      "initialJsGzipKiB": 252,
+      "initialJsGzipKiBIncludingMsw": 409.6,
+      "jsFiles": 28
+    },
+    "typingInForm": {
+      "n": 200,
+      "min": 3.1,
+      "median": 18.1,
+      "p95": 50.6,
+      "max": 69.8
+    },
+    "gridPage100Rows": {
+      "n": 100,
+      "min": 98.5,
+      "median": 105.8,
+      "p95": 126.4,
+      "max": 134.5
+    },
+    "localInteraction": {
+      "n": 100,
+      "min": 19.2,
+      "median": 21.7,
+      "p95": 26.1,
+      "max": 40.6
+    },
+    "longTasksDuringInteractions": {
+      "count": 0,
+      "over200ms": 0,
+      "maxMs": 0
+    },
+    "inpProxyEventTimingMs": {
+      "events": 0,
+      "p98": 0,
+      "max": 0
+    }
+  }
+}

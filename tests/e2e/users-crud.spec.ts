@@ -61,7 +61,7 @@ test('luồng đầy đủ: tạo → xem → sửa → nhân bản → xóa (AC
   await expect(page.getByText('Đã tạo người dùng.')).toBeVisible();
   expect(posts).toHaveLength(1);
   await expect(page).toHaveURL(/\/users\/u\d+$/);
-  await expect(detailRow(page, 'Mã')).toHaveText('0000555555');
+  await expect(page.locator('h1 + p')).toHaveText('0000555555');
   await expect(detailRow(page, 'Hạn mức')).toHaveText('128.450');
   await expect(detailRow(page, 'Ngày sinh')).toContainText('1990');
   const createdUrl = page.url();
@@ -73,9 +73,9 @@ test('luồng đầy đủ: tạo → xem → sửa → nhân bản → xóa (AC
   await fillForm(page, { name: '田中 Đã Sửa', credit: '0.500' });
   await page.getByRole('button', { name: 'Lưu' }).click();
   await expect(page.getByText('Đã lưu thay đổi.')).toBeVisible();
-  await expect(detailRow(page, 'Họ tên')).toHaveText('田中 Đã Sửa');
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('田中 Đã Sửa');
   await expect(detailRow(page, 'Hạn mức')).toHaveText('0.500');
-  await expect(detailRow(page, 'Mã')).toHaveText('0000555555');
+  await expect(page.locator('h1 + p')).toHaveText('0000555555');
 
   // Nhân bản (FM-03): không sao chép mã, email, ngày sinh
   await page.getByRole('link', { name: 'Nhân bản' }).click();
@@ -178,7 +178,7 @@ test('Conflict: hiện bản gốc / của bạn / mới nhất; "Lưu đè" ch�
   await expect(panel.getByRole('row', { name: /Phòng ban.*Kế toán/ })).toBeVisible();
   await panel.getByRole('button', { name: 'Lưu đè bằng bản của tôi' }).click();
   await expect(page.getByText('Đã lưu thay đổi.')).toBeVisible();
-  await expect(detailRow(page, 'Họ tên')).toHaveText('Tên của tôi');
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('Tên của tôi');
   await expect(detailRow(page, 'Phòng ban')).toHaveText('Kế toán'); // thay đổi của người kia vẫn còn
 });
 

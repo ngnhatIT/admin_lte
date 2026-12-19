@@ -19,6 +19,15 @@ async function twoWindows(context: BrowserContext, path: string, fakeClock = fal
   return { a, b };
 }
 const addLink = (p: Page) => p.getByRole('link', { name: 'Thêm người dùng' });
+/**
+ * Bấm Lưu để gây 401. Một request nền (refetch khi cửa sổ lấy lại focus) có thể đã gây 401 trước đó và
+ * hộp thoại reauth đã che nút Lưu; khi đó coi như đã bị khóa, việc kiểm hộp thoại ở bước sau.
+ */
+const saveOrAlreadyLocked = (p: Page) =>
+  p
+    .getByRole('button', { name: 'Lưu' })
+    .click({ timeout: 3000 })
+    .catch(() => undefined);
 const dialog = (p: Page) => p.getByRole('dialog', { name: 'Phiên đăng nhập đã hết hạn' });
 
 test('AC-25: logout ở window A → window B về đăng nhập trong ≤2s, dữ liệu bị dọn', async ({
@@ -66,8 +75,9 @@ test('AC-12/FM-20: hết phiên khi đang sửa → reauth tại chỗ, draft c�
   const { a } = await twoWindows(context, '/users/u3/edit');
   const name = a.getByLabel(/^Họ tên/);
   await name.fill('Draft đang gõ dở');
+  await expect(a.getByRole('button', { name: 'Lưu' })).toBeEnabled(); // form đã dirty trước khi bấm
   await a.evaluate(() => localStorage.removeItem('eaf.mock.session')); // server hết hạn phiên
-  await a.getByRole('button', { name: 'Lưu' }).click(); // 401 → khóa + reauth
+  await saveOrAlreadyLocked(a); // 401 → khóa + reauth
   await expect(dialog(a)).toBeVisible();
   await shot(a, { path: 'docs/evidence/step-15/reauth-desktop.png' });
   expect(new URL(a.url()).pathname).toBe('/users/u3/edit'); // không rời trang
@@ -100,8 +110,9 @@ test('FM-20: hết phiên được phát hiện ở A → B cũng khóa; reauth 
 test('FM-20: logout từ hộp thoại reauth purge draft', async ({ context }) => {
   const { a } = await twoWindows(context, '/users/u3/edit');
   await a.getByLabel(/^Họ tên/).fill('Draft bí mật');
+  await expect(a.getByRole('button', { name: 'Lưu' })).toBeEnabled();
   await a.evaluate(() => localStorage.removeItem('eaf.mock.session'));
-  await a.getByRole('button', { name: 'Lưu' }).click();
+  await saveOrAlreadyLocked(a);
   await dialog(a)
     .getByRole('button', { name: /Đăng xuất/ })
     .click();

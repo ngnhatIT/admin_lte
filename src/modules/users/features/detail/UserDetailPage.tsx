@@ -60,12 +60,10 @@ export default function UserDetailPage() {
     }
   };
 
-  const row = (label: string, value: ReactNode, mono = false) => (
+  const row = (label: string, value: ReactNode) => (
     <div className="border-border grid gap-1 border-b py-3 sm:grid-cols-[12rem_1fr]">
       <dt className="text-text-secondary text-sm">{label}</dt>
-      <dd
-        className={mono ? 'text-text font-mono text-sm break-all' : 'text-text text-sm break-words'}
-      >
+      <dd className="text-text text-sm break-words">
         {value === null || value === '' ? EMPTY : value}
       </dd>
     </div>
@@ -80,6 +78,13 @@ export default function UserDetailPage() {
               <div className="min-w-0">
                 <h1 className="text-text text-xl font-semibold break-words">{u.name}</h1>
                 <p className="text-text-secondary font-mono text-sm">{u.code}</p>
+                {/* R-02: ngày tạo/cập nhật là metadata, gom thành một dòng phụ dưới tiêu đề. */}
+                <p className="text-text-secondary text-sm">
+                  {t('detail.meta', {
+                    created: fmt.dateTime(u.createdAt),
+                    updated: fmt.dateTime(u.updatedAt),
+                  })}
+                </p>
               </div>
               <div className="flex flex-wrap items-center gap-2">
                 <Authorized permission="users.update">
@@ -139,8 +144,6 @@ export default function UserDetailPage() {
             )}
 
             <dl>
-              {row(t('columns.code'), u.code, true)}
-              {row(t('columns.name'), u.name)}
               {row(t('columns.email'), u.email)}
               {row(t('columns.role'), t(`role.${u.role}`))}
               {row(
@@ -152,8 +155,6 @@ export default function UserDetailPage() {
               {row(t('columns.department'), u.department)}
               {row(t('columns.creditLimit'), u.creditLimit)}
               {row(t('columns.birthDate'), u.birthDate ? fmt.date(u.birthDate) : null)}
-              {row(t('columns.createdAt'), fmt.dateTime(u.createdAt))}
-              {row(t('columns.updatedAt'), fmt.dateTime(u.updatedAt))}
             </dl>
 
             <AlertDialog

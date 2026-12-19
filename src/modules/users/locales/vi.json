@@ -112,7 +112,8 @@
     "deleteFailedBody": "Bản ghi chưa bị xóa. Hãy thử lại.",
     "unknownTitle": "Chưa xác định được kết quả",
     "unknownBody": "Hệ thống chưa phản hồi nên chưa rõ người dùng đã bị xóa hay chưa. Đừng xóa lại; hãy kiểm tra lại kết quả.",
-    "check": "Kiểm tra lại"
+    "check": "Kiểm tra lại",
+    "meta": "Tạo {{created}} · Cập nhật {{updated}}"
   },
   "conflict": {
     "title": "Bản ghi đã được người khác thay đổi",

@@ -16,7 +16,8 @@
     "storybook": "storybook dev -p 6006",
     "build-storybook": "storybook build -o storybook-static --quiet",
     "e2e": "playwright test",
-    "verify": "pnpm tokens:build && pnpm tokens:contrast && pnpm typecheck && pnpm lint && pnpm check:boundaries && pnpm test && pnpm build && pnpm build-storybook && pnpm e2e"
+    "verify": "pnpm tokens:build && pnpm tokens:contrast && pnpm typecheck && pnpm lint && pnpm check:boundaries && pnpm test && pnpm build && pnpm build-storybook && pnpm e2e",
+    "perf": "playwright test -c playwright.perf.config.ts"
   },
   "dependencies": {
     "@hookform/resolvers": "^7.0.22",

@@ -112,7 +112,8 @@
     "deleteFailedBody": "レコードは削除されていません。再度お試しください。",
     "unknownTitle": "結果を確認できません",
     "unknownBody": "システムから応答がなく、削除されたかどうか不明です。再削除せず、結果を再確認してください。",
-    "check": "再確認"
+    "check": "再確認",
+    "meta": "作成 {{created}} ・ 更新 {{updated}}"
   },
   "conflict": {
     "title": "レコードが他のユーザーにより更新されました",

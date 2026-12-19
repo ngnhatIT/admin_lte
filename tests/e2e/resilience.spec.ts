@@ -67,7 +67,8 @@ test('AC-18/RES-01: 50 chu kỳ mở → sửa → đóng tab không rò tài ng
   browserName,
 }) => {
   test.skip(browserName !== 'chromium', 'Đo heap qua CDP chỉ có trên Chromium');
-  const cycles = Number(process.env.EAF_CYCLES ?? 50);
+  const cycles = Number(process.env.EAF_CYCLES ?? 50); // chu kỳ được đo, sau làm nóng
+  const WARMUP = 30;
   test.setTimeout(600_000);
   await page.goto('/users');
   await waitForShell(page);
@@ -84,11 +85,11 @@ test('AC-18/RES-01: 50 chu kỳ mở → sửa → đóng tab không rò tài ng
   };
   // Baseline theo đúng chữ của §8.4: sau khởi động, trước chu kỳ đầu.
   const pre = await sample();
-  // Tải chunk lazy, JIT và cache chạy một lần nên heap tăng rồi bão hòa; đo thêm baseline sau 10 chu kỳ làm nóng.
-  for (let i = 0; i < 10; i++) await cycle();
+  // Tải chunk lazy, JIT và cache chạy một lần nên heap tăng rồi bão hòa; đo thêm baseline sau 30 chu kỳ làm nóng.
+  for (let i = 0; i < WARMUP; i++) await cycle();
   const baseline = await sample();
   const series = [baseline];
-  for (let i = 11; i <= cycles; i++) {
+  for (let i = WARMUP + 1; i <= WARMUP + cycles; i++) {
     await cycle();
     if (i % 10 === 0) series.push(await sample());
   }
@@ -102,7 +103,7 @@ test('AC-18/RES-01: 50 chu kỳ mở → sửa → đóng tab không rò tài ng
         method: 'CDP forced GC x2, Chrome headless, mock, 1440x900, đo mỗi 10 chu kỳ',
         cycles,
         preFirstCycle: pre,
-        afterWarmup10: baseline,
+        afterWarmup: baseline,
         series,
         heapGrowthVsPreFirstCyclePct: pct(last.heap, pre.heap), // tiêu chí §8.4 theo chữ: ≤10%
         heapGrowthVsWarmBaselinePct: pct(last.heap, baseline.heap),
