@@ -10,9 +10,12 @@ const btn = 'min-h-10 rounded-md border px-4 text-sm border-control-border hover
 export function GuardDialog({ ws }: { ws: Workspace }) {
   const { t } = useTranslation();
   const g = ws.guard;
-  const name = g?.title
-    ? `${t(g.title.key, { ns: g.title.namespace })}${g.resourceId ? ` · ${g.resourceId}` : ''}`
-    : '';
+  const name =
+    g && ws.labels[g.scopeId]
+      ? ws.labels[g.scopeId]
+      : g?.title
+        ? `${t(g.title.key, { ns: g.title.namespace })}${g.resourceId ? ` · ${g.resourceId}` : ''}`
+        : '';
   return (
     <RA.Root open={g !== null} onOpenChange={(o) => !o && ws.guardContinue()}>
       <RA.Portal>

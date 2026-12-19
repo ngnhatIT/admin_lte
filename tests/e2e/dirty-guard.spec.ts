@@ -60,6 +60,7 @@ test('AC-10: đóng tab dirty → guard; Tiếp tục giữ nguyên, Bỏ thay �
   await nameField(page).fill('Bản nháp');
   await closeAt(page, '/users/u3/edit').click();
   await expect(guard(page)).toBeVisible();
+  await expect(guard(page)).not.toContainText('u3'); // tên người trong tab, không phải mã
   await shot(page, { path: 'docs/evidence/step-14/guard-desktop.png' });
   await guard(page).getByRole('button', { name: 'Tiếp tục chỉnh sửa' }).click();
   await expect(guard(page)).toHaveCount(0);

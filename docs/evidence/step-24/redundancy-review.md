@@ -15,8 +15,8 @@ Thay cho `docs/evidence/step-19/redundancy-review.md` cho các màn đã đổi.
 | Settings | **Đạt, lệch có chủ đích** | R-01: Giao diện và Ngôn ngữ có ở cả header và Settings. Chọn giữ: header là nút đổi nhanh (wireframe §2.1), Settings là nơi đặt đủ ba tùy chọn kèm mật độ bảng. Bỏ bên nào cũng làm mất một yêu cầu của spec |
 | Drawer xem nhanh | Không còn | Đã gỡ khi làm lại giao diện (mục (f) của bước 19 đóng) |
 
-## Chưa rà bằng ảnh lần này
-404, hộp thoại guard/xóa/reauth, thanh tab (đã qua axe và chụp ở các bước trước).
+## Lớp UI đã đọc lại bằng ảnh
+404, hộp thoại xóa (SKU), hộp thoại guard, thanh tab: đạt R-01…R-10. Phát hiện và sửa một lỗi: guard gọi tab là "Sửa · u3" trong khi tab đã hiện tên (nay dùng cùng nhãn với tab). Hộp thoại reauth chưa đọc lại bằng ảnh.
 
 ## Kết luận
 Không còn mục R-01 nào bị bỏ ngỏ: một mục đóng vì xóa drawer, một mục chốt là lệch có chủ đích (Settings). AC-34 được coi là đạt theo checklist; AC-27 (đối chiếu canvas) vẫn BLOCKED vì chưa có canvas.
