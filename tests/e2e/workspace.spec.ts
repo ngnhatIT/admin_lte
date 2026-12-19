@@ -1,7 +1,7 @@
 // Bước 13: workspace tabs và deep link. AC-01, AC-26, WS-01 … WS-05.
 import AxeBuilder from '@axe-core/playwright';
 import { expect, test, type Page } from '@playwright/test';
-import { signedInAs, waitForShell } from './helpers';
+import { signedInAs, waitForShell, shot } from './helpers';
 
 async function open(page: Page, path: string, role: 'admin' | 'viewer' = 'admin') {
   await signedInAs(page, role);
@@ -120,7 +120,7 @@ test('WS-04: đủ 12 tab → hỏi đóng tab nào, không tự đóng; Hủy q
   await deepLink(page, '/users/u13', false);
   const dialog = page.getByRole('dialog', { name: 'Đã mở tối đa 12 tab' });
   await expect(dialog).toBeVisible();
-  await page.screenshot({ path: 'docs/evidence/step-13/workspace-full-desktop.png' });
+  await shot(page, { path: 'docs/evidence/step-13/workspace-full-desktop.png' });
   await dialog.getByRole('button', { name: 'Hủy' }).click();
   await expect(page).toHaveURL(/\/users\/u12$/);
   await expect(tabs(page).getByRole('listitem')).toHaveCount(13);
@@ -185,7 +185,7 @@ for (const [size, vp] of [
         ),
       ).toBe(0);
       expect(errors).toEqual([]);
-      await page.screenshot({ path: `docs/evidence/step-13/workspace-${size}-${scheme}.png` });
+      await shot(page, { path: `docs/evidence/step-13/workspace-${size}-${scheme}.png` });
     });
   }
 }

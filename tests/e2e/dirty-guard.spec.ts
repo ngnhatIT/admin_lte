@@ -1,7 +1,7 @@
 // Bước 14: dirty guard, tab dirty luôn mounted, drawer, khôi phục an toàn. AC-10, AC-11, WS-05/06/09/10/11/12, UX-01/02, FM-19.
 import AxeBuilder from '@axe-core/playwright';
 import { expect, test, type Page } from '@playwright/test';
-import { signedInAs, waitForShell } from './helpers';
+import { signedInAs, waitForShell, shot } from './helpers';
 
 async function open(page: Page, path: string, role: 'admin' | 'viewer' = 'admin') {
   await signedInAs(page, role);
@@ -53,7 +53,7 @@ test('AC-10: đóng tab dirty → guard; Tiếp tục giữ nguyên, Bỏ thay �
   await nameField(page).fill('Bản nháp');
   await tabs(page).getByRole('button', { name: 'Đóng tab Sửa · u3' }).click();
   await expect(guard(page)).toBeVisible();
-  await page.screenshot({ path: 'docs/evidence/step-14/guard-desktop.png' });
+  await shot(page, { path: 'docs/evidence/step-14/guard-desktop.png' });
   await guard(page).getByRole('button', { name: 'Tiếp tục chỉnh sửa' }).click();
   await expect(guard(page)).toHaveCount(0);
   await expect(nameField(page)).toHaveValue('Bản nháp');
@@ -154,7 +154,7 @@ test('AC-11 / WS-11: refresh khôi phục tab có quyền, không khôi phục d
     'href',
     /f\.status=locked/,
   );
-  await page.screenshot({ path: 'docs/evidence/step-14/restore-desktop.png' });
+  await shot(page, { path: 'docs/evidence/step-14/restore-desktop.png' });
 });
 
 test('AC-11: tab không còn quyền không được khôi phục', async ({ page }) => {
@@ -196,7 +196,7 @@ test('UX-01/02: drawer quick view → quick edit; Escape khi dirty đi qua guard
   await nameField(page).fill('Sửa trong drawer');
   await page.keyboard.press('Escape');
   await expect(guard(page)).toBeVisible();
-  await page.screenshot({ path: 'docs/evidence/step-14/drawer-guard-desktop.png' });
+  await shot(page, { path: 'docs/evidence/step-14/drawer-guard-desktop.png' });
   const { violations } = await new AxeBuilder({ page }).analyze();
   expect(violations.filter((v) => v.impact === 'serious' || v.impact === 'critical')).toEqual([]);
   await guard(page).getByRole('button', { name: 'Tiếp tục chỉnh sửa' }).click();
@@ -246,7 +246,7 @@ for (const [size, vp] of [
         () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
       ),
     ).toBe(0);
-    await page.screenshot({ path: `docs/evidence/step-14/guard-${size}.png` });
+    await shot(page, { path: `docs/evidence/step-14/guard-${size}.png` });
     expect(errors).toEqual([]);
   });
 }

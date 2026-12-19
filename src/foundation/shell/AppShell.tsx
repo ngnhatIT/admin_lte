@@ -1,5 +1,6 @@
 import { useMemo, useRef, useState, type MouseEvent } from 'react';
 import * as RD from '@radix-ui/react-dialog';
+import { openerElement } from '../ui/overlay';
 import clsx from 'clsx';
 import { X } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
@@ -100,7 +101,7 @@ export function AppShell({
           onOpenMenu={
             bp === 'mobile'
               ? () => {
-                  opener.current = document.activeElement;
+                  opener.current = openerElement();
                   setMenuOpen(true);
                 }
               : undefined

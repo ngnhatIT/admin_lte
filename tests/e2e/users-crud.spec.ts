@@ -1,7 +1,7 @@
 // Bước 11: Users — chi tiết, tạo, sửa, nhân bản, xóa. AC-02 (UI), AC-06, AC-07..09 trên form thật, FM-13, FM-03.
 import AxeBuilder from '@axe-core/playwright';
 import { expect, test, type Page } from '@playwright/test';
-import { signedInAs, waitForShell } from './helpers';
+import { signedInAs, waitForShell, shot } from './helpers';
 
 async function go(
   page: Page,
@@ -281,7 +281,7 @@ for (const [name, path] of PAGES) {
           ),
         ).toBe(0);
         expect(errors).toEqual([]);
-        await page.screenshot({
+        await shot(page, {
           path: `docs/evidence/step-11/users-${name}-${size}-${scheme}.png`,
         });
       });

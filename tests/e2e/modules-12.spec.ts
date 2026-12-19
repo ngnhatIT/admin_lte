@@ -1,7 +1,7 @@
 // Bước 12: Products, Settings, Overview. AC-17 (module thêm bằng manifest), SCALE-01.
 import AxeBuilder from '@axe-core/playwright';
 import { expect, test, type Page } from '@playwright/test';
-import { signedInAs, waitForShell } from './helpers';
+import { signedInAs, waitForShell, shot } from './helpers';
 
 type Role = 'admin' | 'viewer' | 'manager' | 'operator';
 async function go(page: Page, path: string, role: Role = 'admin') {
@@ -147,7 +147,7 @@ for (const [name, path] of [
           ),
         ).toBe(0);
         expect(errors).toEqual([]);
-        await page.screenshot({ path: `docs/evidence/step-12/${name}-${size}-${scheme}.png` });
+        await shot(page, { path: `docs/evidence/step-12/${name}-${size}-${scheme}.png` });
       });
     }
   }

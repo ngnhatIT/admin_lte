@@ -1,6 +1,6 @@
 import AxeBuilder from '@axe-core/playwright';
 import { expect, test, type Page } from '@playwright/test';
-import { signedInAs } from './helpers';
+import { signedInAs, shot } from './helpers';
 
 test.beforeEach(({ page }) => signedInAs(page));
 
@@ -57,7 +57,7 @@ for (const s of SIZES) {
       expect(violations.filter((v) => v.impact === 'serious' || v.impact === 'critical')).toEqual(
         [],
       );
-      await page.screenshot({ path: `test-results/shell/${s.name}-${theme}.png` });
+      await shot(page, { path: `test-results/shell/${s.name}-${theme}.png` });
     });
   }
 }

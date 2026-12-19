@@ -14,3 +14,18 @@ export async function signedInAs(page: Page, role: keyof typeof ACCOUNT = 'admin
 export async function waitForShell(page: Page) {
   await expect(page.getByRole('banner')).toBeVisible();
 }
+
+/** Ảnh bằng chứng chỉ chụp trên Chromium để các trình duyệt khác không ghi đè `docs/evidence`. */
+export const shot = (page: Page, options: Parameters<Page['screenshot']>[0]) =>
+  page.context().browser()?.browserType().name() === 'chromium'
+    ? page.screenshot(options)
+    : Promise.resolve(undefined);
+
+/**
+ * Phím Tab của người dùng bàn phím. Safari trên macOS mặc định chỉ Tab qua ô nhập; nút và link cần Option+Tab
+ * (tùy chọn "Press Tab to highlight each item"), nên WebKit trên macOS dùng Alt+Tab.
+ */
+export const tabKey = (page: Page) =>
+  page.context().browser()?.browserType().name() === 'webkit' && process.platform === 'darwin'
+    ? 'Alt+Tab'
+    : 'Tab';

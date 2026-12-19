@@ -1,4 +1,5 @@
 import { expect, test } from '@playwright/test';
+import { tabKey } from './helpers';
 
 const bg = (page: import('@playwright/test').Page) =>
   page.evaluate(() => getComputedStyle(document.body).backgroundColor);
@@ -22,7 +23,7 @@ test('focus ring 2px offset 2px màu focus', async ({ page }) => {
     b.textContent = 'x';
     document.body.append(b);
   });
-  await page.keyboard.press('Tab');
+  await page.keyboard.press(tabKey(page));
   const s = await page.evaluate(() => {
     const c = getComputedStyle(document.activeElement!);
     return [c.outlineWidth, c.outlineOffset, c.outlineColor];

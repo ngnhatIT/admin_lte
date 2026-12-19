@@ -1,7 +1,7 @@
 // Bước 15: đồng bộ đa cửa sổ, đổi quyền, hết hạn session. AC-12, AC-25, AC-28 (trên mock); WS-13, WS-15, PC-05, PC-12, FM-20.
 import AxeBuilder from '@axe-core/playwright';
 import { expect, test, type BrowserContext, type Page } from '@playwright/test';
-import { ACCOUNT, waitForShell } from './helpers';
+import { ACCOUNT, shot, waitForShell } from './helpers';
 
 async function twoWindows(context: BrowserContext, path: string, fakeClock = false) {
   await context.addInitScript(
@@ -30,7 +30,7 @@ test('AC-25: logout ở window A → window B về đăng nhập trong ≤2s, d�
   await expect(b.getByRole('heading', { name: 'Đăng nhập' })).toBeVisible({ timeout: 2000 });
   expect(Date.now() - t0).toBeLessThan(2000);
   await expect(b.getByText('Bạn đã đăng xuất ở một cửa sổ khác')).toBeVisible();
-  await b.screenshot({ path: 'docs/evidence/step-15/logout-other-window-desktop.png' });
+  await shot(b, { path: 'docs/evidence/step-15/logout-other-window-desktop.png' });
   expect(await b.evaluate(() => sessionStorage.getItem('eaf.workspace'))).toBeNull();
   const { violations } = await new AxeBuilder({ page: b }).analyze();
   expect(violations.filter((v) => v.impact === 'serious' || v.impact === 'critical')).toEqual([]);
@@ -69,7 +69,7 @@ test('AC-12/FM-20: hết phiên khi đang sửa → reauth tại chỗ, draft c�
   await a.evaluate(() => localStorage.removeItem('eaf.mock.session')); // server hết hạn phiên
   await a.getByRole('button', { name: 'Lưu' }).click(); // 401 → khóa + reauth
   await expect(dialog(a)).toBeVisible();
-  await a.screenshot({ path: 'docs/evidence/step-15/reauth-desktop.png' });
+  await shot(a, { path: 'docs/evidence/step-15/reauth-desktop.png' });
   expect(new URL(a.url()).pathname).toBe('/users/u3/edit'); // không rời trang
   const { violations } = await new AxeBuilder({ page: a }).analyze();
   expect(violations.filter((v) => v.impact === 'serious' || v.impact === 'critical')).toEqual([]);

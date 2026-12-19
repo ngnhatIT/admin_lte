@@ -2,7 +2,7 @@
 import AxeBuilder from '@axe-core/playwright';
 import { expect, test, type Page } from '@playwright/test';
 import { mkdirSync, writeFileSync } from 'node:fs';
-import { signedInAs, waitForShell } from './helpers';
+import { signedInAs, waitForShell, shot } from './helpers';
 
 test.beforeEach(async ({ page }) => {
   await page.setViewportSize({ width: 1440, height: 900 });
@@ -22,7 +22,7 @@ test('AC-13/REL-02: một widget ném lỗi → widget khác, menu, tab vẫn d�
   expect(ref).toMatch(/^[0-9a-f-]{36}$/);
   expect(logged.some((l) => l.includes(ref))).toBe(true); // OBS-01: cùng mã trong log
   await expect(page.getByRole('link', { name: /^Sản phẩm/ }).first()).toBeVisible(); // tile còn lại
-  await page.screenshot({ path: 'docs/evidence/step-16/widget-error-desktop.png' });
+  await shot(page, { path: 'docs/evidence/step-16/widget-error-desktop.png' });
   const { violations } = await new AxeBuilder({ page }).analyze();
   expect(violations.filter((v) => v.impact === 'serious' || v.impact === 'critical')).toEqual([]);
   await page
@@ -62,7 +62,11 @@ async function counters(page: Page) {
   return sample;
 }
 
-test('AC-18/RES-01: 50 chu kỳ mở → sửa → đóng tab không rò tài nguyên', async ({ page }) => {
+test('AC-18/RES-01: 50 chu kỳ mở → sửa → đóng tab không rò tài nguyên', async ({
+  page,
+  browserName,
+}) => {
+  test.skip(browserName !== 'chromium', 'Đo heap qua CDP chỉ có trên Chromium');
   const cycles = Number(process.env.EAF_CYCLES ?? 50);
   test.setTimeout(600_000);
   await page.goto('/users');

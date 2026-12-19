@@ -1,7 +1,7 @@
 // Bước 09: màn Users — danh sách. AC-06 (cột mã), DG-10, DG-14, UX-05, AC-02 phần UI (Viewer).
 import AxeBuilder from '@axe-core/playwright';
 import { expect, test, type Page } from '@playwright/test';
-import { signedInAs, waitForShell } from './helpers';
+import { signedInAs, waitForShell, shot } from './helpers';
 
 const rowChecks = (page: Page) => page.getByRole('checkbox', { name: /^Chọn hàng/ });
 
@@ -129,7 +129,7 @@ for (const [name, size] of [
       );
       expect(overflow).toBe(0);
       expect(errors).toEqual([]);
-      await page.screenshot({ path: `docs/evidence/step-09/users-list-${name}-${scheme}.png` });
+      await shot(page, { path: `docs/evidence/step-09/users-list-${name}-${scheme}.png` });
     });
   }
 }

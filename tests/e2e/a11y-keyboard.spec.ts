@@ -1,7 +1,7 @@
 // Bước 17: A11Y-01, UX-14, FM-07, DG-04. AC-15, AC-16, AC-30, AC-33 + axe trên mọi màn.
 import AxeBuilder from '@axe-core/playwright';
 import { expect, test, type CDPSession, type Page } from '@playwright/test';
-import { signedInAs, waitForShell } from './helpers';
+import { signedInAs, tabKey, waitForShell } from './helpers';
 
 test.beforeEach(async ({ page }) => {
   await page.setViewportSize({ width: 1440, height: 900 });
@@ -43,7 +43,9 @@ test('AC-33: "/" focus ô search khi focus ngoài ô nhập, và được nhập
 
 test('AC-33/FM-07: IME đang composition thì Ctrl+S không lưu; commit xong Ctrl+S mới lưu; "/" gõ bình thường', async ({
   page,
+  browserName,
 }) => {
+  test.skip(browserName !== 'chromium', 'IME giả lập qua CDP chỉ có trên Chromium');
   const writes: string[] = [];
   page.on('request', (r) => r.method() === 'PATCH' && writes.push(r.url()));
   await open(page, '/users/u3/edit');
@@ -81,7 +83,9 @@ test('AC-33: Ctrl+Enter gửi form; Ctrl+S ngoài form không bị chặn', asyn
 
 test('AC-15/DG-04: IME ở ô search grid không gửi search trước khi composition kết thúc', async ({
   page,
+  browserName,
 }) => {
+  test.skip(browserName !== 'chromium', 'IME giả lập qua CDP chỉ có trên Chromium');
   await open(page, '/users');
   await expect(page.getByRole('row').nth(1)).toBeVisible();
   const calls: string[] = [];
@@ -114,7 +118,7 @@ test('AC-16: chỉ dùng bàn phím — tới được mọi action của form, 
   const dlg = page.getByRole('alertdialog');
   await expect(dlg).toBeVisible();
   for (let i = 0; i < 8; i++) {
-    await page.keyboard.press('Tab');
+    await page.keyboard.press(tabKey(page));
     expect(await dlg.evaluate((d) => d.contains(document.activeElement))).toBe(true); // focus bị giữ trong modal
   }
   await page.keyboard.press('Escape');
@@ -127,7 +131,7 @@ test('AC-16: chỉ dùng bàn phím — tới được mọi action của form, 
   await nameField(page).fill('Đã sửa'); // Lưu chỉ bật khi form dirty
   const seen = new Set<string>();
   for (let i = 0; i < 40; i++) {
-    await page.keyboard.press('Tab');
+    await page.keyboard.press(tabKey(page));
     seen.add(
       await page.evaluate(() => {
         const a = document.activeElement as HTMLElement;
@@ -150,7 +154,7 @@ for (const scheme of ['light', 'dark'] as const) {
       const el = await loc.elementHandle();
       let reached = false;
       for (let i = 0; i < 80 && !reached; i++) {
-        await page.keyboard.press('Tab');
+        await page.keyboard.press(tabKey(page));
         reached = await el!.evaluate((n) => n === document.activeElement);
       }
       expect(reached).toBe(true);
