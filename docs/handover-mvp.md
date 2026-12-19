@@ -46,7 +46,7 @@ PASS = có test tự động chạy được và đã chạy ở revision trên.
 | AC-15 | PASS (giả lập) | `a11y-keyboard.spec` dùng IME giả lập qua CDP trên Chromium (form và search grid); chưa thử IME tiếng Nhật thật, chưa thử Safari |
 | AC-16 | PASS (tự động) | `a11y-keyboard.spec` (modal giữ và trả focus, Tab đi hết form). Đã sửa lỗi trả focus của Dialog/AlertDialog. Screen reader thật **NOT RUN** |
 | AC-17 | PASS | `modules-12.spec` |
-| AC-18 | **FAIL theo chữ §8.4** | `docs/evidence/step-16/heap-50-cycles.json`: node DOM và listener phẳng. Heap +60–70% so với baseline trước chu kỳ đầu (nạp chunk lazy, JIT) rồi bão hòa; 50 chu kỳ sau 30 chu kỳ làm nóng chỉ +4–8%. Cần chốt định nghĩa baseline (spec Phụ lục C, mục 15) |
+| AC-18 | **FAIL theo chữ §8.4** | `docs/evidence/step-16/heap-50-cycles.json`: node DOM và listener phẳng. Heap +60–70% so với baseline trước chu kỳ đầu (nạp chunk lazy, JIT) rồi bão hòa; 50 chu kỳ sau 30 chu kỳ làm nóng chỉ +4–8%. Cần chốt định nghĩa baseline (spec Phụ lục C, mục 15). Đã soạn đề xuất chờ duyệt: `docs/proposals/ac-18-heap-baseline.md` |
 | AC-19, AC-20, AC-22, AC-24 | N/A | P1 hoặc conditional |
 | AC-21 | N/A (conditional) | Có 2 kịch bản conflict trong `users-crud.spec` nhưng AC này không thuộc P0 |
 | AC-23 | N/A | P2 |
