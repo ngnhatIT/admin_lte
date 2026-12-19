@@ -106,6 +106,7 @@ test('AC-16: chỉ dùng bàn phím — tới được mọi action của form, 
   page,
 }) => {
   await open(page, '/users/u3');
+  await expect(page.getByRole('heading', { level: 1 })).toBeVisible(); // chờ dữ liệu tải xong rồi mới đếm
   // Mọi control trong main tới được bằng Tab
   const wanted = await page
     .locator('main')

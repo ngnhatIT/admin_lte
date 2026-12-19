@@ -16,6 +16,13 @@ export const productsManifest: ModuleManifest = {
       lazy: () => import('./features/list/ProductsListPage'),
       permission: 'products.read',
     },
+    {
+      path: '/products/:id',
+      tab: { kind: 'detail', idParam: 'id' },
+      lazy: () => import('./features/detail/ProductDetailPage'),
+      permission: 'products.read',
+      breadcrumbKey: 'crumb.detail',
+    },
   ],
   navigation: [
     {

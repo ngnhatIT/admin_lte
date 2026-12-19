@@ -117,10 +117,13 @@
     "created": "作成日時",
     "updated": "更新日時",
     "sections": {
-      "account": "アカウント",
-      "work": "業務",
-      "personal": "個人",
+      "contact": "連絡先",
       "history": "履歴"
+    },
+    "related": {
+      "title": "同じ役割（{{role}}）",
+      "empty": "同じ役割の他のユーザーはいません。",
+      "all": "{{count}}人すべてを表示"
     }
   },
   "conflict": {

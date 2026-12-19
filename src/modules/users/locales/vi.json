@@ -117,10 +117,13 @@
     "created": "Tạo lúc",
     "updated": "Cập nhật lúc",
     "sections": {
-      "account": "Tài khoản",
-      "work": "Công việc",
-      "personal": "Cá nhân",
+      "contact": "Liên hệ",
       "history": "Lịch sử"
+    },
+    "related": {
+      "title": "Cùng vai trò {{role}}",
+      "empty": "Chưa có người dùng nào khác cùng vai trò.",
+      "all": "Xem tất cả {{count}} người"
     }
   },
   "conflict": {

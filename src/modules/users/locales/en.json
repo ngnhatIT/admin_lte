@@ -117,10 +117,13 @@
     "created": "Created",
     "updated": "Last updated",
     "sections": {
-      "account": "Account",
-      "work": "Work",
-      "personal": "Personal",
+      "contact": "Contact",
       "history": "History"
+    },
+    "related": {
+      "title": "Others with role {{role}}",
+      "empty": "No other users have this role.",
+      "all": "View all {{count}}"
     }
   },
   "conflict": {

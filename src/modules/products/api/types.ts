@@ -18,7 +18,12 @@ export interface Product {
   /** null = không theo dõi tồn kho. */
   stock: number | null;
   status: ProductStatus;
+  /** Đơn vị tính hiển thị nguyên văn (giả định mock, chưa có danh mục đơn vị). */
+  unit: string;
+  /** Mô tả dài, có thể null. */
+  description: string | null;
   createdAt: string;
+  updatedAt: string;
 }
 
 export interface ProductListQuery {

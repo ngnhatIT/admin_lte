@@ -1,15 +1,22 @@
 // Chi tiết (view mode): hiển thị text thay vì control disabled (FM-04). Xóa có xác nhận bằng cách nhập mã (UX-03).
-import { useState, type ReactNode } from 'react';
+import { useState } from 'react';
 import { Link, useLocation, useNavigate, useParams } from 'react-router';
-import { useQueryClient } from '@tanstack/react-query';
+import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
-import { ArrowLeft } from 'lucide-react';
 import { Authorized } from '@/foundation/platform/auth';
 import { isApiError } from '@/foundation/platform/api';
-import { EMPTY, useFormat } from '@/foundation/platform/i18n';
+import { useFormat } from '@/foundation/platform/i18n';
 import { Button } from '@/foundation/ui/action/Button';
 import { buttonClasses } from '@/foundation/ui/action/buttonStyles';
 import { StatusBadge } from '@/foundation/ui/display/StatusBadge';
+import {
+  DetailSection,
+  FactStrip,
+  FieldList,
+  RecordHeader,
+  RecordLayout,
+  RelatedList,
+} from '@/foundation/templates';
 import { Alert } from '@/foundation/ui/feedback/Alert';
 import { OutcomeBanner } from '@/foundation/ui/feedback/OutcomeBanner';
 import { AlertDialog } from '@/foundation/ui/overlay/AlertDialog';
@@ -31,6 +38,12 @@ export default function UserDetailPage() {
   const [outcome, setOutcome] = useState<DeleteOutcome>(null);
   const [checking, setChecking] = useState(false);
   const u = q.data;
+  // Danh sách liên quan chỉ là phụ: lỗi thì ẩn khối này, không chặn trang chính.
+  const peers = useQuery({
+    queryKey: ['users', 'peers', u?.role],
+    queryFn: ({ signal }) => usersService.list({ role: u?.role, pageSize: 25 }, signal),
+    enabled: !!u,
+  });
 
   const done = () => {
     qc.removeQueries({ queryKey: ['users'] });
@@ -61,76 +74,47 @@ export default function UserDetailPage() {
     }
   };
 
-  const row = (label: string, value: ReactNode) => (
-    <div className="border-border grid gap-1 border-b py-2.5 last:border-b-0 sm:grid-cols-[9rem_1fr]">
-      <dt className="text-text-secondary text-sm">{label}</dt>
-      <dd className="text-text text-sm break-words">
-        {value === null || value === '' ? EMPTY : value}
-      </dd>
-    </div>
-  );
-
-  const section = (title: string, rows: ReactNode) => (
-    <section className="border-border bg-surface rounded-md border">
-      <h2 className="border-border text-text border-b px-4 py-2.5 text-sm font-semibold">
-        {title}
-      </h2>
-      <dl className="px-4">{rows}</dl>
-    </section>
-  );
-
   return (
     <div className="flex flex-col gap-5">
       <LoadState loading={q.isPending} error={q.error} onRetry={() => void q.refetch()}>
         {u && (
           <>
-            <div className="flex flex-wrap items-start justify-between gap-3">
-              <div className="min-w-0 flex-1">
-                <Link
-                  to="/users"
-                  className="text-text-secondary hover:text-text mb-2 inline-flex items-center gap-1 text-sm"
-                >
-                  <ArrowLeft aria-hidden className="size-4" />
-                  {t('detail.back')}
-                </Link>
-                <h1 className="text-text text-xl font-semibold break-words">{u.name}</h1>
-                <p className="text-text-secondary mt-1 font-mono text-sm">{u.code}</p>
-                <div className="mt-1 text-sm">
-                  <StatusBadge tone={u.status === 'active' ? 'success' : 'neutral'}>
-                    {t(`status.${u.status}`)}
-                  </StatusBadge>
-                </div>
-              </div>
-              <div className="flex flex-wrap items-center gap-2">
-                <Authorized permission="users.update">
-                  {() => (
-                    <Link
-                      to={`/users/${encodeURIComponent(u.id)}/edit`}
-                      className={buttonClasses('secondary', 'md', false)}
-                    >
-                      {t('detail.edit')}
-                    </Link>
-                  )}
-                </Authorized>
-                <Authorized permission="users.create">
-                  {() => (
-                    <Link
-                      to={`/users/new?from=${encodeURIComponent(u.id)}`}
-                      className={buttonClasses('secondary', 'md', false)}
-                    >
-                      {t('detail.duplicate')}
-                    </Link>
-                  )}
-                </Authorized>
-                <Authorized permission="users.delete">
-                  {() => (
-                    <Button variant="danger" onClick={() => setConfirmOpen(true)}>
-                      {t('detail.delete')}
-                    </Button>
-                  )}
-                </Authorized>
-              </div>
-            </div>
+            <RecordHeader
+              back={{ to: '/users', label: t('detail.back') }}
+              title={u.name}
+              code={u.code}
+              actions={
+                <>
+                  <Authorized permission="users.update">
+                    {() => (
+                      <Link
+                        to={`/users/${encodeURIComponent(u.id)}/edit`}
+                        className={buttonClasses('secondary', 'md', false)}
+                      >
+                        {t('detail.edit')}
+                      </Link>
+                    )}
+                  </Authorized>
+                  <Authorized permission="users.create">
+                    {() => (
+                      <Link
+                        to={`/users/new?from=${encodeURIComponent(u.id)}`}
+                        className={buttonClasses('secondary', 'md', false)}
+                      >
+                        {t('detail.duplicate')}
+                      </Link>
+                    )}
+                  </Authorized>
+                  <Authorized permission="users.delete">
+                    {() => (
+                      <Button variant="danger" onClick={() => setConfirmOpen(true)}>
+                        {t('detail.delete')}
+                      </Button>
+                    )}
+                  </Authorized>
+                </>
+              }
+            />
 
             {notice && <Alert tone="success">{t(`detail.notice.${notice}`)}</Alert>}
             {outcome?.kind === 'failed' && (
@@ -158,33 +142,68 @@ export default function UserDetailPage() {
               />
             )}
 
-            <div className="grid items-start gap-5 lg:grid-cols-2">
-              {section(
-                t('detail.sections.account'),
+            <FactStrip
+              facts={[
+                { label: t('columns.role'), value: t(`role.${u.role}`) },
+                {
+                  label: t('columns.status'),
+                  value: (
+                    <StatusBadge tone={u.status === 'active' ? 'success' : 'neutral'}>
+                      {t(`status.${u.status}`)}
+                    </StatusBadge>
+                  ),
+                },
+                { label: t('columns.department'), value: u.department },
+                { label: t('columns.creditLimit'), value: u.creditLimit },
+              ]}
+            />
+
+            <RecordLayout
+              main={
                 <>
-                  {row(t('columns.email'), u.email)}
-                  {row(t('columns.role'), t(`role.${u.role}`))}
-                </>,
-              )}
-              {section(
-                t('detail.sections.work'),
-                <>
-                  {row(t('columns.department'), u.department)}
-                  {row(t('columns.creditLimit'), u.creditLimit)}
-                </>,
-              )}
-              {section(
-                t('detail.sections.personal'),
-                row(t('columns.birthDate'), u.birthDate ? fmt.date(u.birthDate) : null),
-              )}
-              {section(
-                t('detail.sections.history'),
-                <>
-                  {row(t('detail.created'), fmt.dateTime(u.createdAt))}
-                  {row(t('detail.updated'), fmt.dateTime(u.updatedAt))}
-                </>,
-              )}
-            </div>
+                  <DetailSection title={t('detail.sections.contact')}>
+                    <FieldList
+                      rows={[
+                        { label: t('columns.email'), value: u.email },
+                        {
+                          label: t('columns.birthDate'),
+                          value: u.birthDate ? fmt.date(u.birthDate) : null,
+                        },
+                      ]}
+                    />
+                  </DetailSection>
+                  <DetailSection title={t('detail.sections.history')}>
+                    <FieldList
+                      rows={[
+                        { label: t('detail.created'), value: fmt.dateTime(u.createdAt) },
+                        { label: t('detail.updated'), value: fmt.dateTime(u.updatedAt) },
+                      ]}
+                    />
+                  </DetailSection>
+                </>
+              }
+              aside={
+                peers.data && (
+                  <RelatedList
+                    title={t('detail.related.title', { role: t(`role.${u.role}`) })}
+                    empty={t('detail.related.empty')}
+                    items={peers.data.rows
+                      .filter((r) => r.id !== u.id)
+                      .slice(0, 5)
+                      .map((r) => ({
+                        id: r.id,
+                        to: `/users/${encodeURIComponent(r.id)}`,
+                        primary: r.name,
+                        secondary: r.email,
+                      }))}
+                    more={{
+                      to: `/users?f.role=${u.role}`,
+                      label: t('detail.related.all', { count: peers.data.pageInfo.totalCount - 1 }),
+                    }}
+                  />
+                )
+              }
+            />
 
             <AlertDialog
               open={confirmOpen}

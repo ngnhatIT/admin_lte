@@ -23,5 +23,33 @@
     "caption": "製品一覧",
     "filterCategory": "カテゴリ",
     "filterStatus": "ステータス"
+  },
+  "crumb": {
+    "detail": "詳細"
+  },
+  "load": {
+    "loading": "データを読み込み中",
+    "notFound": "製品が見つかりません。",
+    "notFoundHint": "レコードが削除された可能性があります。一覧に戻ってください。",
+    "forbidden": "この製品を表示する権限がありません。",
+    "error": "データを読み込めませんでした。",
+    "errorHint": "もう一度お試しください。解決しない場合は参照コードを管理者に送ってください。",
+    "retry": "再試行",
+    "reference": "参照コード"
+  },
+  "detail": {
+    "back": "製品",
+    "unit": "単位",
+    "description": "説明",
+    "noDescription": "説明はありません。",
+    "history": "履歴",
+    "created": "作成日時",
+    "updated": "更新日時",
+    "stockNone": "管理対象外",
+    "related": {
+      "title": "同じカテゴリ（{{cat}}）",
+      "empty": "同じカテゴリの他の製品はありません。",
+      "all": "{{count}}件すべてを表示"
+    }
   }
 }

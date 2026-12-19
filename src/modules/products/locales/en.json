@@ -23,5 +23,33 @@
     "caption": "Product list",
     "filterCategory": "Category",
     "filterStatus": "Status"
+  },
+  "crumb": {
+    "detail": "Details"
+  },
+  "load": {
+    "loading": "Loading data",
+    "notFound": "Product not found.",
+    "notFoundHint": "The record may have been deleted. Go back to the list.",
+    "forbidden": "You do not have permission to view this product.",
+    "error": "Could not load data.",
+    "errorHint": "Try again. If it keeps failing, send the reference code to an administrator.",
+    "retry": "Retry",
+    "reference": "Reference code"
+  },
+  "detail": {
+    "back": "Products",
+    "unit": "Unit",
+    "description": "Description",
+    "noDescription": "No description.",
+    "history": "History",
+    "created": "Created",
+    "updated": "Last updated",
+    "stockNone": "Not tracked",
+    "related": {
+      "title": "More in {{cat}}",
+      "empty": "No other products in this category.",
+      "all": "View all {{count}}"
+    }
   }
 }

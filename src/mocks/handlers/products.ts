@@ -1,7 +1,7 @@
 import { http } from 'msw';
 import type { Product } from '@/modules/products';
 import { buildProducts } from '../fixtures/products';
-import { guard, respond } from './common';
+import { fail, guard, respond } from './common';
 
 export const productsDb: Product[] = buildProducts();
 
@@ -20,6 +20,13 @@ function cmp(a: Product, b: Product, key: SortKey) {
 }
 
 export const productsHandlers = [
+  http.get('*/api/products/:id', async ({ request, params }) => {
+    const sim = await guard(request, 'products.read');
+    if (sim) return sim;
+    const p = productsDb.find((x) => x.id === params.id);
+    return p ? respond(request, p) : fail(request, 404, 'NOT_FOUND');
+  }),
+
   http.get('*/api/products', async ({ request }) => {
     const sim = await guard(request, 'products.read');
     if (sim) return sim;

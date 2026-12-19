@@ -23,5 +23,33 @@
     "caption": "Danh sách sản phẩm",
     "filterCategory": "Nhóm",
     "filterStatus": "Trạng thái"
+  },
+  "crumb": {
+    "detail": "Chi tiết"
+  },
+  "load": {
+    "loading": "Đang tải dữ liệu",
+    "notFound": "Không tìm thấy sản phẩm.",
+    "notFoundHint": "Bản ghi có thể đã bị xóa. Hãy quay lại danh sách.",
+    "forbidden": "Bạn không có quyền xem sản phẩm này.",
+    "error": "Không tải được dữ liệu.",
+    "errorHint": "Hãy thử lại. Nếu lỗi vẫn còn, gửi mã tham chiếu cho quản trị viên.",
+    "retry": "Thử lại",
+    "reference": "Mã tham chiếu"
+  },
+  "detail": {
+    "back": "Sản phẩm",
+    "unit": "Đơn vị tính",
+    "description": "Mô tả",
+    "noDescription": "Chưa có mô tả.",
+    "history": "Lịch sử",
+    "created": "Tạo lúc",
+    "updated": "Cập nhật lúc",
+    "stockNone": "Không theo dõi",
+    "related": {
+      "title": "Cùng nhóm {{cat}}",
+      "empty": "Chưa có sản phẩm nào khác cùng nhóm.",
+      "all": "Xem tất cả {{count}} sản phẩm"
+    }
   }
 }

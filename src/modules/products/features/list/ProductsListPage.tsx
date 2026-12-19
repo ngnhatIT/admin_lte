@@ -1,5 +1,6 @@
 // Danh sách sản phẩm (chỉ đọc): module thứ hai dùng lại DataGrid, chứng minh thêm module không sửa shell (AC-17).
 import { useMemo } from 'react';
+import { Link } from 'react-router';
 import { useTranslation } from 'react-i18next';
 import { DataGrid, type GridColumn, type GridFetcher } from '@/foundation/enterprise/grid';
 import { StatusBadge } from '@/foundation/ui/display/StatusBadge';
@@ -50,6 +51,15 @@ export default function ProductsListPage() {
         sortable: true,
         required: true,
         maxWidth: 320,
+        cell: (p) => (
+          <Link
+            to={`/products/${encodeURIComponent(p.id)}`}
+            title={p.name}
+            className="text-primary-text block truncate rounded-sm hover:underline"
+          >
+            {p.name}
+          </Link>
+        ),
       },
       {
         id: 'category',
