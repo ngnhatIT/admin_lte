@@ -16,7 +16,7 @@ Thay cho `docs/evidence/step-19/redundancy-review.md` cho các màn đã đổi.
 | Drawer xem nhanh | Không còn | Đã gỡ khi làm lại giao diện (mục (f) của bước 19 đóng) |
 
 ## Lớp UI đã đọc lại bằng ảnh
-404, hộp thoại xóa (SKU), hộp thoại guard, thanh tab: đạt R-01…R-10. Phát hiện và sửa một lỗi: guard gọi tab là "Sửa · u3" trong khi tab đã hiện tên (nay dùng cùng nhãn với tab). Hộp thoại reauth chưa đọc lại bằng ảnh.
+404, hộp thoại xóa (SKU), hộp thoại guard, thanh tab: đạt R-01…R-10. Phát hiện và sửa một lỗi: guard gọi tab là "Sửa · u3" trong khi tab đã hiện tên (nay dùng cùng nhãn với tab). Hộp thoại reauth (`reauth-dialog.png`) đạt; ghi chú R-05: banner "Không lưu được" nằm sau hộp thoại cùng báo phiên hết hạn. Giữ vì banner là trạng thái của form còn lại sau khi đăng nhập lại, hộp thoại chỉ là bước chặn.
 
 ## Kết luận
 Không còn mục R-01 nào bị bỏ ngỏ: một mục đóng vì xóa drawer, một mục chốt là lệch có chủ đích (Settings). AC-34 được coi là đạt theo checklist; AC-27 (đối chiếu canvas) vẫn BLOCKED vì chưa có canvas.
