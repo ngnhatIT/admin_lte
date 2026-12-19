@@ -10,10 +10,14 @@ import {
   ChevronsLeft,
   ChevronsRight,
   Columns3,
+  Download,
   ChevronsUpDown,
 } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { Button } from '../../ui/action/Button';
+import { downloadCsv, toCsv } from './csv';
+import { ViewsMenu } from './ViewsMenu';
+import { readViews, upsertView, writeViews, type SavedView } from './views';
 import { IconButton } from '../../ui/action/IconButton';
 import { Checkbox } from '../../ui/input/Checkbox';
 import { Select } from '../../ui/input/Select';
@@ -64,6 +68,10 @@ export interface DataGridProps<Row> {
   reloadSignal?: number;
   /** WS-03: đồng bộ search/filter/sort/page với URL (chỉ tham số allowlist). Cần data router. */
   urlSync?: boolean;
+  /** DG-17: có thì hiện nút xuất CSV của trang hiện tại (cột đang hiển thị). Nơi gọi chỉ truyền khi có quyền. */
+  /** DG-08: bật menu Chế độ xem (lưu cột ẩn, filter, sort). */
+  savedViews?: boolean;
+  exportAs?: { filename: string; watermark?: string };
   /** Nhãn truy cập cho bảng. */
   caption: string;
 }
@@ -86,6 +94,8 @@ export function DataGrid<Row>({
   toolbarActions,
   reloadSignal = 0,
   urlSync = false,
+  exportAs,
+  savedViews = false,
   caption,
 }: DataGridProps<Row>) {
   const { t } = useTranslation('grid');
@@ -131,6 +141,19 @@ export function DataGrid<Row>({
   const savePrefs = (next: GridPrefs) => {
     setPrefs(next);
     writeGridPrefs(gridId, next);
+  };
+  const schema = {
+    columns: ids,
+    required,
+    filters: filters.map((f) => f.id),
+    sortable: urlSpec.sortIds,
+  };
+  const [views, setViews] = useState<SavedView[]>(() =>
+    savedViews ? readViews(gridId, schema) : [],
+  );
+  const commitViews = (next: SavedView[]) => {
+    setViews(next);
+    writeViews(gridId, next);
   };
   const density = prefs.density ?? readPreferences().density;
   const visible = useMemo(
@@ -236,6 +259,38 @@ export function DataGrid<Row>({
             setPrefs({ hidden: defaultHidden, density: null });
           }}
         />
+        {savedViews && (
+          <ViewsMenu
+            views={views}
+            onApply={(v) => {
+              savePrefs({ ...prefs, hidden: v.hidden });
+              grid.replaceQuery({ ...query, filters: v.filters, sort: v.sort, page: 1 });
+            }}
+            onSave={(name) => {
+              const next = upsertView(views, {
+                name,
+                hidden: prefs.hidden,
+                filters: query.filters,
+                sort: query.sort,
+              });
+              if (next) commitViews(next);
+              return !!next;
+            }}
+            onDelete={(name) => commitViews(views.filter((v) => v.name !== name))}
+          />
+        )}
+        {exportAs && (
+          <Button
+            size="sm"
+            disabled={grid.rows.length === 0}
+            onClick={() =>
+              downloadCsv(exportAs.filename, toCsv(grid.rows, visible, exportAs.watermark))
+            }
+          >
+            <Download aria-hidden className="size-4" />
+            {t('export')}
+          </Button>
+        )}
         {toolbarActions && <div className="ml-auto flex items-center gap-2">{toolbarActions}</div>}
       </div>
 

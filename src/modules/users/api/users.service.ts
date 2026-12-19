@@ -5,6 +5,15 @@ export const departmentsService = {
   list: (signal?: AbortSignal) => api.get<{ items: string[] }>('/departments', { signal }),
 };
 
+export interface RoleOption {
+  id: string;
+  name: string;
+  system: boolean;
+}
+export const rolesLookupService = {
+  list: (signal?: AbortSignal) => api.get<{ items: RoleOption[] }>('/roles/options', { signal }),
+};
+
 export const usersService = {
   list: (q: UserListQuery, signal?: AbortSignal) =>
     api.get<Page<User>>('/users', { query: { ...q }, signal }),

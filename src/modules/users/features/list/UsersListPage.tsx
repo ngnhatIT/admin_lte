@@ -9,16 +9,17 @@ import {
   type GridFetcher,
   type SelectionApi,
 } from '@/foundation/enterprise/grid';
-import { Authorized } from '@/foundation/platform/auth';
+import { Authorized, useAuthorization } from '@/foundation/platform/auth';
 import { isApiError } from '@/foundation/platform/api';
+import { isMockMode } from '@/foundation/platform/mode';
 import { buttonClasses } from '@/foundation/ui/action/buttonStyles';
 import { Button } from '@/foundation/ui/action/Button';
 import { StatusBadge } from '@/foundation/ui/display/StatusBadge';
 import { Alert } from '@/foundation/ui/feedback/Alert';
 import { AlertDialog } from '@/foundation/ui/overlay/AlertDialog';
+import { useRoles } from '../_shared/useRoles';
 import { usersService } from '../../api/users.service';
 import {
-  USER_ROLES,
   type BulkAction,
   type BulkItemResult,
   type User,
@@ -57,9 +58,11 @@ interface Pending {
 
 export default function UsersListPage() {
   const { t, i18n } = useTranslation('users');
+  const { can } = useAuthorization();
   const [pending, setPending] = useState<Pending | null>(null);
   const [outcome, setOutcome] = useState<Outcome | null>(null);
   const [reload, setReload] = useState(0);
+  const roles = useRoles();
 
   const columns = useMemo<GridColumn<User>[]>(
     () => [
@@ -106,7 +109,7 @@ export default function UsersListPage() {
         type: 'enum',
         accessor: (u) => u.role,
         sortable: true,
-        cell: (u) => t(`role.${u.role}`),
+        cell: (u) => roles.label(u.role),
       },
       {
         id: 'status',
@@ -151,7 +154,7 @@ export default function UsersListPage() {
       },
     ],
     // eslint-disable-next-line react-hooks/exhaustive-deps
-    [t, i18n.language],
+    [t, i18n.language, roles],
   );
 
   const filters = useMemo(
@@ -159,7 +162,7 @@ export default function UsersListPage() {
       {
         id: 'role',
         label: t('grid.filterRole'),
-        options: USER_ROLES.map((r) => ({ value: r, label: t(`role.${r}`) })),
+        options: roles.options,
       },
       {
         id: 'status',
@@ -168,7 +171,7 @@ export default function UsersListPage() {
       },
     ],
     // eslint-disable-next-line react-hooks/exhaustive-deps
-    [t, i18n.language],
+    [t, i18n.language, roles.options],
   );
 
   const run = async (p: Pending) => {
@@ -243,6 +246,7 @@ export default function UsersListPage() {
         gridId="users"
         caption={t('grid.caption')}
         urlSync
+        savedViews
         columns={columns}
         fetcher={fetcher}
         getRowId={(u) => u.id}
@@ -250,6 +254,14 @@ export default function UsersListPage() {
         filters={filters}
         bulkActions={bulkActions}
         reloadSignal={reload}
+        exportAs={
+          can('users.export')
+            ? {
+                filename: 'users.csv',
+                watermark: isMockMode ? '[MOCK] MOCK DATA' : undefined,
+              }
+            : undefined
+        }
         toolbarActions={
           <Authorized permission="users.create">
             {() => (

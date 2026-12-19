@@ -1,0 +1,110 @@
+import { useEffect, useId, useRef, useState } from 'react';
+import { Bookmark, Trash2 } from 'lucide-react';
+import { useTranslation } from 'react-i18next';
+import { Button } from '../../ui/action/Button';
+import { IconButton } from '../../ui/action/IconButton';
+import { Input } from '../../ui/input/Input';
+import { MAX_NAME, MAX_VIEWS, type SavedView } from './views';
+
+/** DG-08: lưu cấu hình hiện tại thành tên riêng, áp lại bằng một thao tác. */
+export function ViewsMenu({
+  views,
+  onApply,
+  onSave,
+  onDelete,
+}: {
+  views: SavedView[];
+  onApply: (v: SavedView) => void;
+  /** Trả false khi bị từ chối (tên rỗng, đầy). */
+  onSave: (name: string) => boolean;
+  onDelete: (name: string) => void;
+}) {
+  const { t } = useTranslation('grid');
+  const [open, setOpen] = useState(false);
+  const [name, setName] = useState('');
+  const root = useRef<HTMLDivElement>(null);
+  const button = useRef<HTMLButtonElement>(null);
+  const panelId = useId();
+
+  useEffect(() => {
+    if (!open) return;
+    const away = (e: PointerEvent) => {
+      if (root.current && !root.current.contains(e.target as Node)) setOpen(false);
+    };
+    document.addEventListener('pointerdown', away);
+    return () => document.removeEventListener('pointerdown', away);
+  }, [open]);
+
+  const full = views.length >= MAX_VIEWS && !views.some((v) => v.name === name.trim());
+  return (
+    <div
+      ref={root}
+      className="relative"
+      onKeyDown={(e) => {
+        if (e.key === 'Escape' && open) {
+          setOpen(false);
+          button.current?.focus();
+        }
+      }}
+    >
+      <Button
+        ref={button}
+        aria-expanded={open}
+        aria-controls={open ? panelId : undefined}
+        leadingIcon={<Bookmark aria-hidden className="size-4" />}
+        onClick={() => setOpen((o) => !o)}
+      >
+        {t('views.title')}
+      </Button>
+      {open && (
+        <div
+          id={panelId}
+          role="group"
+          aria-label={t('views.title')}
+          className="bg-surface border-border absolute right-0 z-20 mt-1 flex w-72 flex-col gap-2 rounded-lg border p-3 shadow-md"
+        >
+          {views.length === 0 && <p className="text-text-secondary text-sm">{t('views.empty')}</p>}
+          {views.map((v) => (
+            <div key={v.name} className="flex items-center gap-1">
+              <Button
+                size="sm"
+                className="min-w-0 flex-1 justify-start"
+                onClick={() => {
+                  onApply(v);
+                  setOpen(false);
+                  button.current?.focus();
+                }}
+              >
+                <span className="truncate">{v.name}</span>
+              </Button>
+              <IconButton
+                size="sm"
+                label={t('views.delete', { name: v.name })}
+                icon={<Trash2 aria-hidden className="size-4" />}
+                onClick={() => onDelete(v.name)}
+              />
+            </div>
+          ))}
+          <form
+            className="border-border flex flex-col gap-2 border-t pt-2"
+            onSubmit={(e) => {
+              e.preventDefault();
+              if (onSave(name)) setName('');
+            }}
+          >
+            <Input
+              label={t('views.name')}
+              value={name}
+              maxLength={MAX_NAME}
+              onChange={(e) => setName(e.target.value)}
+              helper={full ? t('views.full', { max: MAX_VIEWS }) : undefined}
+            />
+            <Button size="sm" type="submit" disabled={!name.trim() || full}>
+              {t('views.save')}
+            </Button>
+          </form>
+        </div>
+      )}
+    </div>
+  );
+}

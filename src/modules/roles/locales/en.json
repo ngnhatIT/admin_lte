@@ -24,7 +24,8 @@
     "create": "Create",
     "update": "Edit",
     "delete": "Delete",
-    "lock": "Lock"
+    "lock": "Lock",
+    "export": "Export"
   },
   "load": {
     "loading": "Loading data",
@@ -35,5 +36,54 @@
     "errorHint": "Try again. If it keeps failing, send the reference code to an administrator.",
     "retry": "Retry",
     "reference": "Reference code"
+  },
+  "create": "Create role",
+  "crumb": {
+    "detail": "Details",
+    "new": "Create role"
+  },
+  "form": {
+    "title": {
+      "create": "Create role",
+      "edit": "Role permissions"
+    },
+    "requiredNote": "Fields marked * are required.",
+    "name": "Role name",
+    "description": "Description",
+    "permissions": "Permissions",
+    "permissionsHelp": "Pick permissions per resource. Any action other than \"View\" always comes with \"View\" of the same resource.",
+    "save": "Save",
+    "saving": "Saving",
+    "cancel": "Cancel"
+  },
+  "v": {
+    "required": "Please fill in this field.",
+    "nameLength": "Name is at most 60 characters.",
+    "permissions": "Select at least one permission."
+  },
+  "detail": {
+    "back": "Back to roles",
+    "delete": "Delete role",
+    "system": "System role",
+    "custom": "Custom role",
+    "userCount_one": "{{count}} user has this role",
+    "userCount_other": "{{count}} users have this role",
+    "systemNote": "System roles always exist and cannot be edited or deleted.",
+    "notice": {
+      "created": "Role created.",
+      "updated": "Changes saved."
+    },
+    "deleteTitle": "Delete role {{name}}?",
+    "deleteDescription": "This cannot be undone.",
+    "deleteConfirm": "Delete role",
+    "deleteType": "Type the role name \"{{name}}\" to confirm",
+    "cancel": "Cancel",
+    "inUseTitle": "Role not deleted",
+    "inUseBody": "{{count}} user(s) still have this role. Move them to another role, then delete again.",
+    "deleteFailedTitle": "Could not delete the role",
+    "deleteFailedBody": "The role was not deleted. Please try again.",
+    "unknownTitle": "Outcome unknown",
+    "unknownBody": "The system did not respond, so it is unclear whether the role was deleted. Do not delete again; check the result.",
+    "check": "Check again"
   }
 }

@@ -24,7 +24,8 @@
     "create": "作成",
     "update": "編集",
     "delete": "削除",
-    "lock": "ロック"
+    "lock": "ロック",
+    "export": "エクスポート"
   },
   "load": {
     "loading": "データを読み込み中",
@@ -35,5 +36,53 @@
     "errorHint": "もう一度お試しください。解決しない場合は参照コードを管理者に送ってください。",
     "retry": "再試行",
     "reference": "参照コード"
+  },
+  "create": "ロールを作成",
+  "crumb": {
+    "detail": "詳細",
+    "new": "ロールを作成"
+  },
+  "form": {
+    "title": {
+      "create": "ロールを作成",
+      "edit": "ロールの権限"
+    },
+    "requiredNote": "* の付いた項目は必須です。",
+    "name": "ロール名",
+    "description": "説明",
+    "permissions": "権限",
+    "permissionsHelp": "対象ごとに権限を選択します。「閲覧」以外の権限には、同じ対象の「閲覧」が必ず付きます。",
+    "save": "保存",
+    "saving": "保存中",
+    "cancel": "キャンセル"
+  },
+  "v": {
+    "required": "この項目を入力してください。",
+    "nameLength": "名前は60文字以内です。",
+    "permissions": "権限を1つ以上選択してください。"
+  },
+  "detail": {
+    "back": "ロール一覧へ",
+    "delete": "ロールを削除",
+    "system": "システムロール",
+    "custom": "カスタムロール",
+    "userCount_other": "{{count}} 人のユーザーがこのロールを持っています",
+    "systemNote": "システムロールは常に存在し、編集・削除できません。",
+    "notice": {
+      "created": "ロールを作成しました。",
+      "updated": "変更を保存しました。"
+    },
+    "deleteTitle": "ロール {{name}} を削除しますか？",
+    "deleteDescription": "この操作は元に戻せません。",
+    "deleteConfirm": "ロールを削除",
+    "deleteType": "確認のためロール名「{{name}}」を入力してください",
+    "cancel": "キャンセル",
+    "inUseTitle": "ロールを削除できません",
+    "inUseBody": "{{count}} 人のユーザーがこのロールを持っています。別のロールに変更してから再度削除してください。",
+    "deleteFailedTitle": "ロールを削除できませんでした",
+    "deleteFailedBody": "ロールは削除されていません。もう一度お試しください。",
+    "unknownTitle": "結果を確認できません",
+    "unknownBody": "応答がなく、ロールが削除されたか不明です。再度削除せず、結果を確認してください。",
+    "check": "再確認"
   }
 }

@@ -1,7 +1,7 @@
 // View model của form Users (FM-25): API DTO → form values → request DTO. Allowlist rõ ràng, không gửi ngược raw response.
 import { z } from 'zod';
 import { buildPatch } from '@/foundation/enterprise/form';
-import { USER_ROLES, type User, type UserInput } from '../../api/types';
+import type { User, UserInput } from '../../api/types';
 
 type T = (key: string) => string;
 
@@ -11,7 +11,7 @@ export const makeUserSchema = (t: T) =>
     code: z.string().regex(/^\d{4,12}$/, t('v.code')),
     name: z.string().refine((s) => s.trim().length > 0, t('v.required')),
     email: z.string().regex(/^[^@\s]+@[^@\s]+\.[^@\s]+$/, t('v.email')),
-    role: z.enum(USER_ROLES),
+    role: z.string().min(1),
     status: z.enum(['active', 'locked']),
     department: z.string().nullable(),
     /** Decimal luôn là chuỗi, tối đa 3 chữ số thập phân; '' = không có. */

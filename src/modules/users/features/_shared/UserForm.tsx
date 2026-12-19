@@ -16,7 +16,8 @@ import { useDirtyGuard } from '@/foundation/shell';
 import { Alert } from '@/foundation/ui/feedback/Alert';
 import { Input } from '@/foundation/ui/input/Input';
 import { Select } from '@/foundation/ui/input/Select';
-import { USER_ROLES, type User } from '../../api/types';
+import type { User } from '../../api/types';
+import { useRoles } from './useRoles';
 import { departmentsService, usersService } from '../../api/users.service';
 import {
   FIELDS,
@@ -45,6 +46,7 @@ interface Props {
 
 export function UserForm({ mode, initial, user, source, onSaved, onCancel }: Props) {
   const { t, i18n } = useTranslation('users');
+  const roles = useRoles();
   const navigate = useNavigate();
   const qc = useQueryClient();
   const schema = useMemo(() => makeUserSchema(t), [t]);
@@ -248,7 +250,7 @@ export function UserForm({ mode, initial, user, source, onSaved, onCancel }: Pro
               label={t('columns.role')}
               value={field.value}
               onValueChange={field.onChange}
-              options={USER_ROLES.map((r) => ({ value: r, label: t(`role.${r}`) }))}
+              options={roles.options}
               {...req}
             />
           )}

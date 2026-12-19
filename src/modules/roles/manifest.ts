@@ -16,6 +16,20 @@ export const rolesManifest: ModuleManifest = {
       lazy: () => import('./features/matrix/RolesPage'),
       permission: 'roles.read',
     },
+    {
+      path: '/roles/new',
+      tab: { kind: 'create' },
+      lazy: () => import('./features/create/CreateRolePage'),
+      permission: 'roles.create',
+      breadcrumbKey: 'crumb.new',
+    },
+    {
+      path: '/roles/:id',
+      tab: { kind: 'detail', idParam: 'id' },
+      lazy: () => import('./features/detail/RoleDetailPage'),
+      permission: 'roles.read',
+      breadcrumbKey: 'crumb.detail',
+    },
   ],
   navigation: [
     {
@@ -27,6 +41,6 @@ export const rolesManifest: ModuleManifest = {
       permission: 'roles.read',
     },
   ],
-  permissions: ['roles.read'],
+  permissions: ['roles.read', 'roles.create', 'roles.update', 'roles.delete'],
   locales: { vi, ja, en },
 };

@@ -21,6 +21,7 @@ import {
 import { Alert } from '@/foundation/ui/feedback/Alert';
 import { OutcomeBanner } from '@/foundation/ui/feedback/OutcomeBanner';
 import { AlertDialog } from '@/foundation/ui/overlay/AlertDialog';
+import { useRoles } from '../_shared/useRoles';
 import { usersService } from '../../api/users.service';
 import { LoadState } from '../_shared/LoadState';
 import { useUser } from '../_shared/useUser';
@@ -30,6 +31,7 @@ type StatusAction = 'lock' | 'unlock';
 
 export default function UserDetailPage() {
   const { t } = useTranslation('users');
+  const roles = useRoles();
   const fmt = useFormat();
   const navigate = useNavigate();
   const qc = useQueryClient();
@@ -212,7 +214,7 @@ export default function UserDetailPage() {
 
             <FactStrip
               facts={[
-                { label: t('columns.role'), value: t(`role.${u.role}`) },
+                { label: t('columns.role'), value: roles.label(u.role) },
                 {
                   label: t('columns.status'),
                   value: (
@@ -253,7 +255,7 @@ export default function UserDetailPage() {
               aside={
                 peers.data && (
                   <RelatedList
-                    title={t('detail.related.title', { role: t(`role.${u.role}`) })}
+                    title={t('detail.related.title', { role: roles.label(u.role) })}
                     empty={t('detail.related.empty')}
                     items={peers.data.rows
                       .filter((r) => r.id !== u.id)

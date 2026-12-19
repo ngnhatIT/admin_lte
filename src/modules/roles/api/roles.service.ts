@@ -1,6 +1,12 @@
 import { api } from '@/foundation/platform/api';
-import type { RoleMatrix } from './types';
+import type { RoleDetail, RoleInput, RoleMatrix, Role } from './types';
 
 export const rolesService = {
   matrix: (signal?: AbortSignal) => api.get<RoleMatrix>('/roles', { signal }),
+  get: (id: string, signal?: AbortSignal) =>
+    api.get<RoleDetail>(`/roles/${encodeURIComponent(id)}`, { signal }),
+  create: (input: RoleInput) => api.post<Role>('/roles', input),
+  update: (id: string, input: RoleInput) =>
+    api.patch<Role>(`/roles/${encodeURIComponent(id)}`, input),
+  remove: (id: string) => api.delete<null>(`/roles/${encodeURIComponent(id)}`),
 };

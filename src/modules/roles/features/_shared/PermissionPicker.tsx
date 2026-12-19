@@ -1,0 +1,86 @@
+// Bộ chọn quyền theo resource. Quyền khác `read` kéo theo `<resource>.read`; bỏ `read` thì bỏ cả nhóm.
+import { useTranslation } from 'react-i18next';
+import { Checkbox } from '@/foundation/ui/input/Checkbox';
+
+const resourceOf = (p: string) => p.split('.')[0] ?? p;
+
+export function togglePermission(value: string[], p: string, on: boolean): string[] {
+  const res = resourceOf(p);
+  const read = `${res}.read`;
+  const set = new Set(value);
+  if (on) {
+    set.add(p);
+    if (p !== read) set.add(read);
+  } else if (p === read) {
+    for (const v of value) if (resourceOf(v) === res) set.delete(v);
+  } else set.delete(p);
+  return [...set];
+}
+
+export function PermissionPicker({
+  catalog,
+  value,
+  onChange,
+  disabled,
+  error,
+}: {
+  catalog: string[];
+  value: string[];
+  onChange: (next: string[]) => void;
+  disabled?: boolean;
+  error?: string;
+}) {
+  const { t } = useTranslation('roles');
+  const groups = [...new Set(catalog.map(resourceOf))].map((res) => ({
+    res,
+    items: catalog.filter((p) => resourceOf(p) === res),
+  }));
+  return (
+    <div className="flex flex-col gap-2">
+      <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
+        {groups.map(({ res, items }) => {
+          const on = items.filter((p) => value.includes(p)).length;
+          return (
+            <fieldset
+              key={res}
+              disabled={disabled}
+              className="border-border bg-surface flex min-w-0 flex-col gap-2 rounded-md border p-3"
+            >
+              <legend className="sr-only">{t(`resource.${res}`, { defaultValue: res })}</legend>
+              <Checkbox
+                label={<strong>{t(`resource.${res}`, { defaultValue: res })}</strong>}
+                checked={on === items.length ? true : on === 0 ? false : 'indeterminate'}
+                disabled={disabled}
+                onCheckedChange={(c) =>
+                  onChange(
+                    c === true
+                      ? [...new Set([...value, ...items])]
+                      : value.filter((v) => !items.includes(v)),
+                  )
+                }
+              />
+              <div className="border-border flex flex-col gap-2 border-l pl-3">
+                {items.map((p) => (
+                  <Checkbox
+                    key={p}
+                    label={t(`action.${p.split('.')[1] ?? ''}`, {
+                      defaultValue: p.split('.')[1] ?? p,
+                    })}
+                    checked={value.includes(p)}
+                    disabled={disabled}
+                    onCheckedChange={(c) => onChange(togglePermission(value, p, c === true))}
+                  />
+                ))}
+              </div>
+            </fieldset>
+          );
+        })}
+      </div>
+      {error && (
+        <p role="alert" className="text-danger-fg text-sm">
+          {error}
+        </p>
+      )}
+    </div>
+  );
+}

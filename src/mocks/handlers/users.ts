@@ -1,11 +1,13 @@
 import { delay, http } from 'msw';
-import { USER_ROLES, type User, type UserInput } from '@/modules/users';
+import type { User, UserInput } from '@/modules/users';
+import { rolesDb } from './rolesDb';
 import { buildUsers, DEPTS } from '../fixtures/users';
 import { changeOf, record } from './auditLog';
 import { fail, guard, maybeNoReply, respond } from './common';
 
 let db: User[] = buildUsers();
 export const resetUsers = () => (db = buildUsers());
+export const userCountByRole = (role: string) => db.filter((u) => u.role === role).length;
 export const userStats = () => ({
   total: db.length,
   locked: db.filter((u) => u.status === 'locked').length,
@@ -23,7 +25,7 @@ function validate(input: Partial<UserInput>, self?: User): Record<string, string
   }
   if (input.creditLimit != null && !/^\d+(\.\d{1,3})?$/.test(input.creditLimit))
     e.creditLimit = 'Hạn mức không đúng định dạng.';
-  if (input.role !== undefined && !USER_ROLES.includes(input.role))
+  if (input.role !== undefined && !rolesDb.some((r) => r.id === input.role))
     e.role = 'Vai trò không hợp lệ.';
   return e;
 }

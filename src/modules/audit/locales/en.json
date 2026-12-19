@@ -26,7 +26,8 @@
     "session": "Session",
     "users": "User",
     "products": "Product",
-    "settings": "Settings"
+    "settings": "Settings",
+    "roles": "Roles"
   },
   "field": {
     "role": "Role",

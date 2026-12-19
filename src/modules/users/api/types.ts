@@ -1,7 +1,9 @@
 // Hợp đồng API Users — giả định theo spec §4.2, §5.6, §6.4 (chưa có openapi.yaml, D-03).
 // Decimal luôn là chuỗi; mã định danh luôn là chuỗi (giữ số 0 đầu); null giữ nguyên null (DG-10).
+/** Vai trò hệ thống, luôn tồn tại. */
 export const USER_ROLES = ['administrator', 'manager', 'operator', 'viewer'] as const;
-export type UserRole = (typeof USER_ROLES)[number];
+/** Vai trò hệ thống (USER_ROLES) hoặc vai trò tự tạo (id do backend cấp). */
+export type UserRole = string;
 export type UserStatus = 'active' | 'locked';
 
 export interface User {

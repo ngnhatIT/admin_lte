@@ -1,19 +1,134 @@
 import { http } from 'msw';
-import { accounts } from '../fixtures/accounts';
-import { guard, respond } from './common';
+import type { Role, RoleInput } from '@/modules/roles';
+import { record } from './auditLog';
+import { fail, guard, maybeNoReply, respond } from './common';
+import { catalog, rolesDb } from './rolesDb';
+import { userCountByRole } from './users';
 
-/** Mỗi vai trò lấy quyền của tài khoản thử đầu tiên mang vai trò đó (mock: một tài khoản mỗi vai trò). */
+const withCount = (r: Role): Role => ({ ...r, userCount: userCountByRole(r.id) });
+
+/** Validate phía server: tên, danh mục quyền, ràng buộc `<resource>.read` (giả định mock). */
+function validate(input: Partial<RoleInput>, self?: Role) {
+  const e: Record<string, string> = {};
+  if (input.name !== undefined) {
+    const name = input.name.trim();
+    if (!name) e.name = 'Vui lòng nhập tên vai trò.';
+    else if (name.length > 60) e.name = 'Tên tối đa 60 ký tự.';
+    else if (rolesDb.some((r) => r.id !== self?.id && r.name.toLowerCase() === name.toLowerCase()))
+      e.name = 'Tên vai trò này đã tồn tại.';
+  }
+  if (input.permissions !== undefined) {
+    const known = catalog();
+    const perms = input.permissions;
+    if (perms.length === 0) e.permissions = 'Chọn ít nhất một quyền.';
+    else if (perms.some((p) => !known.includes(p))) e.permissions = 'Có quyền không hợp lệ.';
+    else {
+      const need = perms.find(
+        (p) =>
+          !p.endsWith('.read') &&
+          known.includes(`${p.split('.')[0]}.read`) &&
+          !perms.includes(`${p.split('.')[0]}.read`),
+      );
+      if (need) e.permissions = `Quyền ${need} cần kèm quyền xem của cùng đối tượng.`;
+    }
+  }
+  return e;
+}
+
 export const rolesHandlers = [
   http.get('*/api/roles', async ({ request }) => {
     const sim = await guard(request, 'roles.read');
     if (sim) return sim;
-    const all = [...new Set(accounts.flatMap((a) => a.permissions))];
-    const resources = [...new Set(all.map((p) => p.split('.')[0]))];
-    // Gom theo resource để ma trận dễ đọc; trong cùng resource giữ thứ tự xuất hiện.
-    const permissions = resources.flatMap((r) => all.filter((p) => p.startsWith(`${r}.`)));
     return respond(request, {
-      permissions,
-      roles: accounts.map((a) => ({ id: a.role, permissions: a.permissions })),
+      permissions: catalog(),
+      roles: rolesDb.map(({ id, name, system, permissions }) => ({
+        id,
+        name,
+        system,
+        permissions,
+      })),
     });
+  }),
+
+  // Danh sách tối thiểu để gán vai trò cho người dùng: ai có users.read/users.update đều cần, nên chỉ cần đăng nhập.
+  http.get('*/api/roles/options', async ({ request }) => {
+    const sim = await guard(request);
+    if (sim) return sim;
+    return respond(request, {
+      items: rolesDb.map(({ id, name, system }) => ({ id, name, system })),
+    });
+  }),
+
+  http.get('*/api/roles/:id', async ({ request, params }) => {
+    const sim = await guard(request, 'roles.read');
+    if (sim) return sim;
+    const r = rolesDb.find((x) => x.id === params.id);
+    return r
+      ? respond(request, { role: withCount(r), catalog: catalog() })
+      : fail(request, 404, 'NOT_FOUND');
+  }),
+
+  http.post('*/api/roles', async ({ request }) => {
+    const sim = await guard(request, 'roles.create');
+    if (sim) return sim;
+    const input = (await request.json()) as RoleInput;
+    const errors = validate(input);
+    if (input.name === undefined && !errors.name) errors.name = 'Trường này là bắt buộc.';
+    if (input.permissions === undefined && !errors.permissions)
+      errors.permissions = 'Chọn ít nhất một quyền.';
+    if (Object.keys(errors).length) return fail(request, 422, 'VALIDATION', errors);
+    const now = new Date().toISOString();
+    const n = Math.max(0, ...rolesDb.map((r) => Number(/^custom-(\d+)$/.exec(r.id)?.[1] ?? 0))) + 1;
+    const role: Role = {
+      id: `custom-${n}`,
+      name: input.name.trim(),
+      system: false,
+      description: input.description?.trim() || null,
+      permissions: [...input.permissions],
+      userCount: 0,
+      createdAt: now,
+      updatedAt: now,
+    };
+    rolesDb.push(role);
+    record('create', 'roles', role.name);
+    await maybeNoReply();
+    return respond(request, role, { status: 201 });
+  }),
+
+  http.patch('*/api/roles/:id', async ({ request, params }) => {
+    const sim = await guard(request, 'roles.update');
+    if (sim) return sim;
+    const r = rolesDb.find((x) => x.id === params.id);
+    if (!r) return fail(request, 404, 'NOT_FOUND');
+    if (r.system) return fail(request, 409, 'ROLE_SYSTEM');
+    const input = (await request.json()) as Partial<RoleInput>;
+    const errors = validate(input, r);
+    if (Object.keys(errors).length) return fail(request, 422, 'VALIDATION', errors);
+    const added = input.permissions?.filter((p) => !r.permissions.includes(p)).length ?? 0;
+    Object.assign(r, {
+      ...(input.name !== undefined && { name: input.name.trim() }),
+      ...(input.description !== undefined && { description: input.description?.trim() || null }),
+      ...(input.permissions !== undefined && { permissions: [...input.permissions] }),
+      updatedAt: new Date().toISOString(),
+    });
+    record('update', 'roles', r.name, {
+      change: added ? { field: 'permissions', from: '', to: `+${added}` } : null,
+    });
+    await maybeNoReply();
+    return respond(request, withCount(r));
+  }),
+
+  http.delete('*/api/roles/:id', async ({ request, params }) => {
+    const sim = await guard(request, 'roles.delete');
+    if (sim) return sim;
+    const i = rolesDb.findIndex((x) => x.id === params.id);
+    if (i < 0) return fail(request, 404, 'NOT_FOUND');
+    const r = rolesDb[i]!;
+    if (r.system) return fail(request, 409, 'ROLE_SYSTEM');
+    if (userCountByRole(r.id) > 0) return fail(request, 409, 'ROLE_IN_USE');
+    record('delete', 'roles', r.name);
+    rolesDb.splice(i, 1);
+    await maybeNoReply();
+    return respond(request, null, { status: 204 });
   }),
 ];

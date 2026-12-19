@@ -8,6 +8,7 @@ import { readPreferences, updatePreferences } from '../platform/preferences';
 import type { NavNode, NavSection } from '../platform/registry';
 import type { FixedTab } from '../platform/registry';
 import type { Tab } from './workspace/model';
+import { CommandPalette } from './CommandPalette';
 import { Header } from './Header';
 import { Sidebar } from './Sidebar';
 import { useBreakpoint } from './useBreakpoint';
@@ -79,6 +80,7 @@ export function AppShell({
       >
         {t('skip')}
       </a>
+      <CommandPalette navigation={nav} />
       {bp !== 'mobile' && (
         <div
           className={clsx(

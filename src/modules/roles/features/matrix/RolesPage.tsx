@@ -1,8 +1,10 @@
 // Ma trận vai trò × quyền (chỉ đọc). Backend là nguồn sự thật; trình soạn vai trò là P1 (spec §1.3).
-import { Check } from 'lucide-react';
+import { Check, Plus } from 'lucide-react';
+import { Link } from 'react-router';
 import { useQuery } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
-import { useSession } from '@/foundation/platform/auth';
+import { Authorized, useSession } from '@/foundation/platform/auth';
+import { buttonClasses } from '@/foundation/ui/action/buttonStyles';
 import { LoadState } from '@/foundation/templates';
 import { rolesService } from '../../api/roles.service';
 
@@ -14,7 +16,17 @@ export default function RolesPage() {
 
   return (
     <div className="flex min-w-0 flex-col gap-4">
-      <h1 className="text-text text-xl font-semibold">{t('title')}</h1>
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <h1 className="text-text text-xl font-semibold">{t('title')}</h1>
+        <Authorized permission="roles.create">
+          {() => (
+            <Link to="/roles/new" className={buttonClasses('primary', 'md', false)}>
+              <Plus aria-hidden className="size-4" />
+              {t('create')}
+            </Link>
+          )}
+        </Authorized>
+      </div>
       <LoadState ns="roles" loading={q.isPending} error={q.error} onRetry={() => void q.refetch()}>
         {q.data && (
           <div
@@ -39,7 +51,12 @@ export default function RolesPage() {
                       scope="col"
                       className="bg-surface-muted border-border text-text h-10 border-b px-4 text-center font-semibold"
                     >
-                      {t(`role.${r.id}`, { defaultValue: r.id })}
+                      <Link
+                        to={`/roles/${encodeURIComponent(r.id)}`}
+                        className="text-primary-text hover:underline"
+                      >
+                        {t(`role.${r.id}`, { defaultValue: r.name })}
+                      </Link>
                       {r.id === mine && (
                         <span className="text-primary-text ml-1 text-xs font-normal">
                           ({t('you')})

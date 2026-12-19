@@ -24,7 +24,8 @@
     "create": "Tạo",
     "update": "Sửa",
     "delete": "Xóa",
-    "lock": "Khóa"
+    "lock": "Khóa",
+    "export": "Xuất dữ liệu"
   },
   "load": {
     "loading": "Đang tải dữ liệu",
@@ -35,5 +36,54 @@
     "errorHint": "Hãy thử lại. Nếu lỗi vẫn còn, gửi mã tham chiếu cho quản trị viên.",
     "retry": "Thử lại",
     "reference": "Mã tham chiếu"
+  },
+  "create": "Tạo vai trò",
+  "crumb": {
+    "detail": "Chi tiết",
+    "new": "Tạo vai trò"
+  },
+  "form": {
+    "title": {
+      "create": "Tạo vai trò",
+      "edit": "Quyền của vai trò"
+    },
+    "requiredNote": "Trường có dấu * là bắt buộc.",
+    "name": "Tên vai trò",
+    "description": "Mô tả",
+    "permissions": "Quyền",
+    "permissionsHelp": "Chọn quyền theo từng đối tượng. Quyền khác \"Xem\" luôn đi kèm quyền \"Xem\" của cùng đối tượng.",
+    "save": "Lưu",
+    "saving": "Đang lưu",
+    "cancel": "Hủy"
+  },
+  "v": {
+    "required": "Vui lòng nhập thông tin này.",
+    "nameLength": "Tên tối đa 60 ký tự.",
+    "permissions": "Chọn ít nhất một quyền."
+  },
+  "detail": {
+    "back": "Về danh sách vai trò",
+    "delete": "Xóa vai trò",
+    "system": "Vai trò hệ thống",
+    "custom": "Vai trò tự tạo",
+    "userCount_one": "{{count}} người dùng đang giữ vai trò này",
+    "userCount_other": "{{count}} người dùng đang giữ vai trò này",
+    "systemNote": "Vai trò hệ thống luôn tồn tại và không thể sửa hay xóa.",
+    "notice": {
+      "created": "Đã tạo vai trò.",
+      "updated": "Đã lưu thay đổi."
+    },
+    "deleteTitle": "Xóa vai trò {{name}}?",
+    "deleteDescription": "Thao tác này không thể hoàn tác.",
+    "deleteConfirm": "Xóa vai trò",
+    "deleteType": "Nhập tên vai trò \"{{name}}\" để xác nhận",
+    "cancel": "Hủy",
+    "inUseTitle": "Chưa xóa được vai trò",
+    "inUseBody": "Còn {{count}} người dùng giữ vai trò này. Hãy chuyển họ sang vai trò khác rồi xóa lại.",
+    "deleteFailedTitle": "Không xóa được vai trò",
+    "deleteFailedBody": "Vai trò chưa bị xóa. Hãy thử lại.",
+    "unknownTitle": "Chưa xác định được kết quả",
+    "unknownBody": "Hệ thống chưa phản hồi nên chưa rõ vai trò đã bị xóa hay chưa. Đừng xóa lại; hãy kiểm tra lại kết quả.",
+    "check": "Kiểm tra lại"
   }
 }
