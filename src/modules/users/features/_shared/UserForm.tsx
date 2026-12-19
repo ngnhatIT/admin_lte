@@ -4,7 +4,12 @@ import { Link, useNavigate } from 'react-router';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
 import { Controller } from 'react-hook-form';
-import { ErrorSummary, FormOutcome, useEntityForm } from '@/foundation/enterprise/form';
+import {
+  ErrorSummary,
+  FormOutcome,
+  useEntityForm,
+  useSubmitHotkeys,
+} from '@/foundation/enterprise/form';
 import { Button } from '@/foundation/ui/action/Button';
 import { buttonClasses } from '@/foundation/ui/action/buttonStyles';
 import { useDirtyGuard } from '@/foundation/shell';
@@ -88,6 +93,8 @@ export function UserForm({ mode, initial, user, source, onSaved, onCancel }: Pro
     },
   });
   const { form } = f;
+  const formRef = useRef<HTMLFormElement>(null);
+  useSubmitHotkeys(formRef);
   // FM-19, WS-09: đăng ký dirty/pending cho tab (hoặc drawer) chứa form này.
   const { confirmLeave } = useDirtyGuard({
     dirty: f.isDirty,
@@ -134,6 +141,7 @@ export function UserForm({ mode, initial, user, source, onSaved, onCancel }: Pro
 
   return (
     <form
+      ref={formRef}
       onSubmit={f.onSubmit}
       noValidate
       className="flex flex-col gap-4"

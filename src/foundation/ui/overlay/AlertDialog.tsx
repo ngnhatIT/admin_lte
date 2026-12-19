@@ -1,6 +1,7 @@
 import * as RA from '@radix-ui/react-alert-dialog';
 import { useState, type ReactNode } from 'react';
 import { btnDanger, btnPrimary, btnSecondary, overlayCls } from './styles';
+import { useReturnFocus } from './useReturnFocus';
 import { useGuardedOpen, type GuardedOpenProps } from './useGuardedOpen';
 
 export interface AlertDialogProps extends GuardedOpenProps {
@@ -52,6 +53,7 @@ export function AlertDialog({
   ...guard
 }: AlertDialogProps) {
   const [open, setOpen] = useGuardedOpen(guard);
+  const returnFocus = useReturnFocus(open, !!trigger);
   const [typed, setTyped] = useState('');
   const blocked = confirmText !== undefined && typed !== confirmText;
   return (
@@ -65,7 +67,10 @@ export function AlertDialog({
       {trigger && <RA.Trigger asChild>{trigger}</RA.Trigger>}
       <RA.Portal>
         <RA.Overlay className={overlayCls} />
-        <RA.Content className="fixed top-1/2 left-1/2 z-50 flex w-[calc(100%-2rem)] max-w-md -translate-x-1/2 -translate-y-1/2 flex-col gap-4 rounded-xl border border-border bg-surface p-6 text-text shadow-lg">
+        <RA.Content
+          onCloseAutoFocus={returnFocus}
+          className="fixed top-1/2 left-1/2 z-50 flex w-[calc(100%-2rem)] max-w-md -translate-x-1/2 -translate-y-1/2 flex-col gap-4 rounded-xl border border-border bg-surface p-6 text-text shadow-lg"
+        >
           <RA.Title className="text-lg font-semibold">{title}</RA.Title>
           {description ? (
             <RA.Description className="text-sm text-text-secondary">{description}</RA.Description>

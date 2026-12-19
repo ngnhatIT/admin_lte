@@ -9,3 +9,4 @@ export {
 } from './useEntityForm';
 export { ErrorSummary, FormOutcome } from './FormFeedback';
 export { formLocales } from './locales';
+export { useSubmitHotkeys } from './useSubmitHotkeys';

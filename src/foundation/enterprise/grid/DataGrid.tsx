@@ -24,6 +24,7 @@ import { useDelayedVisible } from '../../ui/display/useDelayedVisible';
 import { ErrorState } from '../../ui/feedback/ErrorState';
 import { isApiError } from '../../platform/api';
 import { EMPTY, useFormat } from '../../platform/i18n';
+import { useHotkey } from '../../platform/hotkeys';
 import { readPreferences } from '../../platform/preferences';
 import { readGridPrefs, resetGridPrefs, writeGridPrefs, type GridPrefs } from './prefs';
 import {
@@ -171,6 +172,17 @@ export function DataGrid<Row>({
     }
   };
 
+  // §2.2.4: `/` đưa focus vào ô search của trang list đang hiển thị (tab ẩn không nhận).
+  const searchRef = useRef<HTMLInputElement>(null);
+  useHotkey(
+    '/',
+    () => {
+      searchRef.current?.focus();
+      return true;
+    },
+    { when: () => !!searchRef.current?.offsetParent },
+  );
+
   const noRows = !grid.initialLoading && !grid.error && grid.rows.length === 0 && !grid.loading;
   const forbidden = isApiError(grid.error) && grid.error.category === 'forbidden';
 
@@ -183,6 +195,7 @@ export function DataGrid<Row>({
             {t('search')}
           </label>
           <input
+            ref={searchRef}
             id={`${gridId}-search`}
             type="search"
             autoComplete="off"

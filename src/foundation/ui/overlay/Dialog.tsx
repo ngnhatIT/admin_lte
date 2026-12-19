@@ -3,6 +3,7 @@ import { X } from 'lucide-react';
 import clsx from 'clsx';
 import type { ReactNode } from 'react';
 import { closeBtnCls, overlayCls } from './styles';
+import { useReturnFocus } from './useReturnFocus';
 import { useGuardedOpen, type GuardedOpenProps } from './useGuardedOpen';
 
 export interface DialogProps extends GuardedOpenProps {
@@ -30,12 +31,14 @@ export function Dialog({
   ...guard
 }: DialogProps) {
   const [open, setOpen] = useGuardedOpen(guard);
+  const returnFocus = useReturnFocus(open, !!trigger);
   return (
     <RD.Root open={open} onOpenChange={setOpen}>
       {trigger && <RD.Trigger asChild>{trigger}</RD.Trigger>}
       <RD.Portal>
         <RD.Overlay className={overlayCls} />
         <RD.Content
+          onCloseAutoFocus={returnFocus}
           {...(description ? {} : { 'aria-describedby': undefined })}
           className={clsx(
             'fixed top-1/2 left-1/2 z-50 flex max-h-[calc(100dvh-2rem)] w-[calc(100%-2rem)] max-w-lg -translate-x-1/2 -translate-y-1/2 flex-col gap-4 rounded-xl border border-border bg-surface p-6 text-text shadow-lg',
