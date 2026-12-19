@@ -1,4 +1,4 @@
-import { http } from 'msw';
+import { delay, http } from 'msw';
 import { USER_ROLES, type User, type UserInput } from '@/modules/users';
 import { buildUsers, DEPTS } from '../fixtures/users';
 import { fail, guard, maybeNoReply, respond } from './common';
@@ -63,6 +63,8 @@ export const usersHandlers = [
     const sim = await guard(request, 'users.read');
     if (sim) return sim;
     const q = new URL(request.url).searchParams;
+    // Kiểm race (REL-01, AC-04): tìm kiếm chứa `~slow` trả muộn 1,5 giây.
+    if (q.get('search')?.includes('~slow')) await delay(1500);
     const search = (q.get('search') ?? '').trim().toLowerCase();
     const pageSize = Math.min(100, Math.max(1, Number(q.get('pageSize')) || 25));
     const page = Math.max(1, Number(q.get('page')) || 1);

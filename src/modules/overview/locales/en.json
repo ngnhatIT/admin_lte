@@ -13,5 +13,6 @@
   "error": "Could not load the figures.",
   "errorHint": "Try again. If it keeps failing, send the reference code to an administrator.",
   "retry": "Retry",
-  "reference": "Reference code"
+  "reference": "Reference code",
+  "widgetError": "Couldn't show this block."
 }

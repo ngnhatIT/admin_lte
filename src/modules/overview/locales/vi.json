@@ -13,5 +13,6 @@
   "error": "Không tải được số liệu.",
   "errorHint": "Hãy thử lại. Nếu lỗi vẫn còn, gửi mã tham chiếu cho quản trị viên.",
   "retry": "Thử lại",
-  "reference": "Mã tham chiếu"
+  "reference": "Mã tham chiếu",
+  "widgetError": "Không hiển thị được khối này."
 }

@@ -1,7 +1,9 @@
 // Công tắc mô phỏng: trễ, lỗi HTTP, mất phản hồi sau commit (unknown outcome).
 // Bật bằng query `?mock.latency=800&mock.error=503&mock.errorOn=write&mock.unknown=1&mock.timeoutMs=500`
+// `&mock.fault=overview.users` (tiêm lỗi render một khối)
 // (lưu sessionStorage để giữ khi điều hướng trong app); `?mock.reset=1` để xóa.
 import { setDefaultTimeoutMs } from '@/foundation/platform/api';
+import { setFaults } from '@/foundation/platform/faults';
 
 export interface Simulation {
   latencyMs: number;
@@ -13,6 +15,8 @@ export interface Simulation {
   unknown: boolean;
   /** Timeout phía client (ms) để thử unknown outcome nhanh. */
   timeoutMs: number | null;
+  /** REL-02: id các khối bị tiêm lỗi render (vd. `overview.users`). */
+  faults: string[];
 }
 
 const KEY = 'eaf.mock.sim';
@@ -22,6 +26,7 @@ const OFF: Simulation = {
   errorOn: 'all',
   unknown: false,
   timeoutMs: null,
+  faults: [],
 };
 let current: Simulation = { ...OFF };
 
@@ -30,6 +35,7 @@ const hasWindow = typeof window !== 'undefined';
 function apply(s: Simulation) {
   current = s;
   if (s.timeoutMs) setDefaultTimeoutMs(s.timeoutMs);
+  setFaults(s.faults);
   if (hasWindow) {
     try {
       sessionStorage.setItem(KEY, JSON.stringify(s));
@@ -65,6 +71,7 @@ export function initSimulationFromUrl() {
     next.errorOn = v === 'read' || v === 'write' ? v : 'all';
   }
   if (q.has('mock.unknown')) next.unknown = q.get('mock.unknown') === '1';
+  if (q.has('mock.fault')) next.faults = (q.get('mock.fault') ?? '').split(',').filter(Boolean);
   if (q.has('mock.timeoutMs')) next.timeoutMs = int(q.get('mock.timeoutMs'));
   apply(next);
 }

@@ -3,6 +3,13 @@ import type { Locale } from '../platform/preferences';
 /** Namespace `shell`. Composition root gọi `addModuleResources('shell', shellLocales)`. */
 export const shellLocales: Record<Locale, Record<string, unknown>> = {
   vi: {
+    tabError: {
+      title: 'Không hiển thị được trang này.',
+      description:
+        'Các tab khác vẫn dùng được. Hãy thử lại; nếu lỗi vẫn còn, gửi mã tham chiếu cho quản trị viên.',
+      retry: 'Thử lại',
+      reference: 'Mã tham chiếu',
+    },
     skip: 'Bỏ qua điều hướng',
     forbidden: {
       crumb: 'Không có quyền',
@@ -60,6 +67,13 @@ export const shellLocales: Record<Locale, Record<string, unknown>> = {
     },
   },
   ja: {
+    tabError: {
+      title: 'このページを表示できません。',
+      description:
+        '他のタブは引き続き使えます。再度お試しください。解決しない場合は参照コードを管理者に連絡してください。',
+      retry: '再試行',
+      reference: '参照コード',
+    },
     skip: 'ナビゲーションをスキップ',
     forbidden: {
       crumb: '権限なし',
@@ -113,6 +127,13 @@ export const shellLocales: Record<Locale, Record<string, unknown>> = {
     },
   },
   en: {
+    tabError: {
+      title: "Couldn't show this page.",
+      description:
+        'Other tabs still work. Try again; if it keeps failing, send the reference code to an administrator.',
+      retry: 'Try again',
+      reference: 'Reference',
+    },
     skip: 'Skip navigation',
     forbidden: {
       crumb: 'No access',

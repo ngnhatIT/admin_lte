@@ -1,4 +1,5 @@
 import { useState, type ReactElement } from 'react';
+import { useTranslation } from 'react-i18next';
 import {
   Outlet,
   NavigationType,
@@ -8,6 +9,7 @@ import {
   useOutlet,
 } from 'react-router';
 import type { Location } from 'react-router';
+import { ErrorBoundary } from '../../ui/feedback/ErrorBoundary';
 import { TabScope } from './dirty';
 import type { useWorkspace } from './useWorkspace';
 
@@ -19,6 +21,7 @@ type Entry = { element: ReactElement; location: Location };
  * tab dirty hoặc pending thì không bao giờ. Dựng lại từ URL khi mở lại.
  */
 export function KeepAlive({ ws }: { ws: ReturnType<typeof useWorkspace> }) {
+  const { t } = useTranslation('shell');
   const outlet = useOutlet();
   const location = useLocation();
   const navType = useNavigationType();
@@ -57,7 +60,15 @@ export function KeepAlive({ ws }: { ws: ReturnType<typeof useWorkspace> }) {
                 navigationType: id === active ? navType : NavigationType.Pop,
               }}
             >
-              {e.element}
+              {/* REL-02: trang một tab lỗi không kéo sập shell và các tab khác. */}
+              <ErrorBoundary
+                title={t('tabError.title')}
+                description={t('tabError.description')}
+                retryLabel={t('tabError.retry')}
+                referenceLabel={t('tabError.reference')}
+              >
+                {e.element}
+              </ErrorBoundary>
             </LocationContext>
           </TabScope>
         </div>
