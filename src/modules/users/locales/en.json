@@ -113,7 +113,15 @@
     "unknownTitle": "Outcome unknown",
     "unknownBody": "The system did not respond, so it is unclear whether the user was deleted. Do not delete again; check the result instead.",
     "check": "Check again",
-    "meta": "Created {{created}} · Updated {{updated}}"
+    "back": "Users",
+    "created": "Created",
+    "updated": "Last updated",
+    "sections": {
+      "account": "Account",
+      "work": "Work",
+      "personal": "Personal",
+      "history": "History"
+    }
   },
   "conflict": {
     "title": "The record was changed by someone else",

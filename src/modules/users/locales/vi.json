@@ -113,7 +113,15 @@
     "unknownTitle": "Chưa xác định được kết quả",
     "unknownBody": "Hệ thống chưa phản hồi nên chưa rõ người dùng đã bị xóa hay chưa. Đừng xóa lại; hãy kiểm tra lại kết quả.",
     "check": "Kiểm tra lại",
-    "meta": "Tạo {{created}} · Cập nhật {{updated}}"
+    "back": "Người dùng",
+    "created": "Tạo lúc",
+    "updated": "Cập nhật lúc",
+    "sections": {
+      "account": "Tài khoản",
+      "work": "Công việc",
+      "personal": "Cá nhân",
+      "history": "Lịch sử"
+    }
   },
   "conflict": {
     "title": "Bản ghi đã được người khác thay đổi",

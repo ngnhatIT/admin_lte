@@ -3,6 +3,7 @@ import { useState, type ReactNode } from 'react';
 import { Link, useLocation, useNavigate, useParams } from 'react-router';
 import { useQueryClient } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
+import { ArrowLeft } from 'lucide-react';
 import { Authorized } from '@/foundation/platform/auth';
 import { isApiError } from '@/foundation/platform/api';
 import { EMPTY, useFormat } from '@/foundation/platform/i18n';
@@ -61,7 +62,7 @@ export default function UserDetailPage() {
   };
 
   const row = (label: string, value: ReactNode) => (
-    <div className="border-border grid gap-1 border-b py-3 sm:grid-cols-[12rem_1fr]">
+    <div className="border-border grid gap-1 border-b py-2.5 last:border-b-0 sm:grid-cols-[9rem_1fr]">
       <dt className="text-text-secondary text-sm">{label}</dt>
       <dd className="text-text text-sm break-words">
         {value === null || value === '' ? EMPTY : value}
@@ -69,22 +70,36 @@ export default function UserDetailPage() {
     </div>
   );
 
+  const section = (title: string, rows: ReactNode) => (
+    <section className="border-border bg-surface rounded-md border">
+      <h2 className="border-border text-text border-b px-4 py-2.5 text-sm font-semibold">
+        {title}
+      </h2>
+      <dl className="px-4">{rows}</dl>
+    </section>
+  );
+
   return (
-    <div className="flex max-w-4xl flex-col gap-4">
+    <div className="flex flex-col gap-5">
       <LoadState loading={q.isPending} error={q.error} onRetry={() => void q.refetch()}>
         {u && (
           <>
             <div className="flex flex-wrap items-start justify-between gap-3">
-              <div className="min-w-0">
+              <div className="min-w-0 flex-1">
+                <Link
+                  to="/users"
+                  className="text-text-secondary hover:text-text mb-2 inline-flex items-center gap-1 text-sm"
+                >
+                  <ArrowLeft aria-hidden className="size-4" />
+                  {t('detail.back')}
+                </Link>
                 <h1 className="text-text text-xl font-semibold break-words">{u.name}</h1>
-                <p className="text-text-secondary font-mono text-sm">{u.code}</p>
-                {/* R-02: ngày tạo/cập nhật là metadata, gom thành một dòng phụ dưới tiêu đề. */}
-                <p className="text-text-secondary text-sm">
-                  {t('detail.meta', {
-                    created: fmt.dateTime(u.createdAt),
-                    updated: fmt.dateTime(u.updatedAt),
-                  })}
-                </p>
+                <p className="text-text-secondary mt-1 font-mono text-sm">{u.code}</p>
+                <div className="mt-1 text-sm">
+                  <StatusBadge tone={u.status === 'active' ? 'success' : 'neutral'}>
+                    {t(`status.${u.status}`)}
+                  </StatusBadge>
+                </div>
               </div>
               <div className="flex flex-wrap items-center gap-2">
                 <Authorized permission="users.update">
@@ -143,19 +158,33 @@ export default function UserDetailPage() {
               />
             )}
 
-            <dl>
-              {row(t('columns.email'), u.email)}
-              {row(t('columns.role'), t(`role.${u.role}`))}
-              {row(
-                t('columns.status'),
-                <StatusBadge tone={u.status === 'active' ? 'success' : 'neutral'}>
-                  {t(`status.${u.status}`)}
-                </StatusBadge>,
+            <div className="grid items-start gap-5 lg:grid-cols-2">
+              {section(
+                t('detail.sections.account'),
+                <>
+                  {row(t('columns.email'), u.email)}
+                  {row(t('columns.role'), t(`role.${u.role}`))}
+                </>,
               )}
-              {row(t('columns.department'), u.department)}
-              {row(t('columns.creditLimit'), u.creditLimit)}
-              {row(t('columns.birthDate'), u.birthDate ? fmt.date(u.birthDate) : null)}
-            </dl>
+              {section(
+                t('detail.sections.work'),
+                <>
+                  {row(t('columns.department'), u.department)}
+                  {row(t('columns.creditLimit'), u.creditLimit)}
+                </>,
+              )}
+              {section(
+                t('detail.sections.personal'),
+                row(t('columns.birthDate'), u.birthDate ? fmt.date(u.birthDate) : null),
+              )}
+              {section(
+                t('detail.sections.history'),
+                <>
+                  {row(t('detail.created'), fmt.dateTime(u.createdAt))}
+                  {row(t('detail.updated'), fmt.dateTime(u.updatedAt))}
+                </>,
+              )}
+            </div>
 
             <AlertDialog
               open={confirmOpen}

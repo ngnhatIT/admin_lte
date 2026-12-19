@@ -23,32 +23,34 @@ export default function SettingsPage() {
   const language = getLanguage();
 
   return (
-    <div className="flex max-w-xl flex-col gap-6">
+    <div className="flex flex-col gap-5">
       <h1 className="text-text text-xl font-semibold">{t('title')}</h1>
-      <RadioGroup
-        label={t('theme.label')}
-        value={theme}
-        onValueChange={(v) => {
-          setTheme(v as ThemePreference);
-          setThemeState(v as ThemePreference);
-        }}
-        options={THEMES.map((v) => ({ value: v, label: t(`theme.${v}`) }))}
-      />
-      <RadioGroup
-        label={t('language.label')}
-        value={language}
-        onValueChange={(v) => void setLanguage(v as Locale)}
-        options={LOCALES.map((v) => ({ value: v, label: LANGUAGE_NAMES[v] }))}
-      />
-      <RadioGroup
-        label={t('density.label')}
-        value={density}
-        onValueChange={(v) => {
-          updatePreferences({ density: v as DensityPreference });
-          setDensityState(v as DensityPreference);
-        }}
-        options={DENSITIES.map((v) => ({ value: v, label: t(`density.${v}`) }))}
-      />
+      <div className="grid items-start gap-5 md:grid-cols-3 [&>*]:border-border [&>*]:bg-surface [&>*]:rounded-md [&>*]:border [&>*]:p-4">
+        <RadioGroup
+          label={t('theme.label')}
+          value={theme}
+          onValueChange={(v) => {
+            setTheme(v as ThemePreference);
+            setThemeState(v as ThemePreference);
+          }}
+          options={THEMES.map((v) => ({ value: v, label: t(`theme.${v}`) }))}
+        />
+        <RadioGroup
+          label={t('language.label')}
+          value={language}
+          onValueChange={(v) => void setLanguage(v as Locale)}
+          options={LOCALES.map((v) => ({ value: v, label: LANGUAGE_NAMES[v] }))}
+        />
+        <RadioGroup
+          label={t('density.label')}
+          value={density}
+          onValueChange={(v) => {
+            updatePreferences({ density: v as DensityPreference });
+            setDensityState(v as DensityPreference);
+          }}
+          options={DENSITIES.map((v) => ({ value: v, label: t(`density.${v}`) }))}
+        />
+      </div>
     </div>
   );
 }
