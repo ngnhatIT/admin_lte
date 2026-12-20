@@ -10,7 +10,8 @@
   "type": {
     "users": "ユーザー",
     "products": "商品",
-    "roles": "ロール"
+    "roles": "ロール",
+    "purchaseOrders": "発注書"
   },
   "load": {
     "loading": "検索中",

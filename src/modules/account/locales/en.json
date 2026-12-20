@@ -27,7 +27,8 @@
     "settings": "Settings",
     "roles": "Roles and permissions",
     "audit": "Activity log",
-    "reports": "Reports"
+    "reports": "Reports",
+    "purchaseOrders": "Purchase orders"
   },
   "action": {
     "read": "View",

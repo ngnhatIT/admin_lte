@@ -18,7 +18,8 @@
     "settings": "Cài đặt",
     "roles": "Vai trò và quyền",
     "audit": "Nhật ký hoạt động",
-    "reports": "Báo cáo"
+    "reports": "Báo cáo",
+    "purchaseOrders": "Đơn mua hàng"
   },
   "action": {
     "read": "Xem",

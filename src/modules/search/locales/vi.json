@@ -10,7 +10,8 @@
   "type": {
     "users": "Người dùng",
     "products": "Sản phẩm",
-    "roles": "Vai trò"
+    "roles": "Vai trò",
+    "purchaseOrders": "Đơn mua hàng"
   },
   "load": {
     "loading": "Đang tìm",

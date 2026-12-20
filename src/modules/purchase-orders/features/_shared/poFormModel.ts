@@ -1,0 +1,55 @@
+// View model form Đơn mua hàng: số lượng nhập dạng chuỗi, gửi lên là số nguyên; '' ngày/ghi chú → null.
+import { z } from 'zod';
+import { MAX_LINES, type PurchaseOrder, type PurchaseOrderInput } from '../../api/types';
+
+type T = (key: string, o?: Record<string, unknown>) => string;
+
+export const makePoSchema = (t: T) =>
+  z.object({
+    supplier: z
+      .string()
+      .refine((s) => s.trim().length > 0, t('v.required'))
+      .refine((s) => s.length <= 200, t('v.max', { count: 200 })),
+    expectedDate: z.string().regex(/^(\d{4}-\d{2}-\d{2})?$/, t('v.date')),
+    note: z.string().max(1000, t('v.max', { count: 1000 })),
+    lines: z
+      .array(
+        z.object({
+          sku: z.string().regex(/^\d{4,12}$/, t('v.sku')),
+          quantity: z.string().regex(/^[1-9]\d{0,6}$/, t('v.quantity')),
+        }),
+      )
+      .min(1, t('v.linesMin'))
+      .max(MAX_LINES, t('v.linesMax', { count: MAX_LINES }))
+      .superRefine((lines, ctx) => {
+        const seen = new Set<string>();
+        lines.forEach((l, i) => {
+          if (l.sku && seen.has(l.sku))
+            ctx.addIssue({ code: 'custom', path: [i, 'sku'], message: t('v.duplicate') });
+          seen.add(l.sku);
+        });
+      }),
+  });
+export type PoFormValues = z.infer<ReturnType<typeof makePoSchema>>;
+
+export const emptyLine = { sku: '', quantity: '1' };
+export const emptyPoForm: PoFormValues = {
+  supplier: '',
+  expectedDate: '',
+  note: '',
+  lines: [emptyLine],
+};
+
+export const toForm = (o: PurchaseOrder): PoFormValues => ({
+  supplier: o.supplier,
+  expectedDate: o.expectedDate ?? '',
+  note: o.note ?? '',
+  lines: o.lines.map((l) => ({ sku: l.sku, quantity: String(l.quantity) })),
+});
+
+export const toRequest = (v: PoFormValues): PurchaseOrderInput => ({
+  supplier: v.supplier.trim(),
+  expectedDate: v.expectedDate || null,
+  note: v.note.trim() || null,
+  lines: v.lines.map((l) => ({ sku: l.sku, quantity: Number(l.quantity) })),
+});

@@ -14,12 +14,14 @@ const DETAIL: Record<SearchType, (id: string) => string> = {
   users: (id) => `/users/${encodeURIComponent(id)}`,
   products: (id) => `/products/${encodeURIComponent(id)}`,
   roles: (id) => `/roles/${encodeURIComponent(id)}`,
+  purchaseOrders: (id) => `/purchase-orders/${encodeURIComponent(id)}`,
 };
 // Danh sách Users/Products đọc `q` từ URL; Roles là ma trận, không có ô tìm kiếm.
 const LIST: Record<SearchType, (q: string) => string> = {
   users: (q) => `/users?q=${encodeURIComponent(q)}`,
   products: (q) => `/products?q=${encodeURIComponent(q)}`,
   roles: () => '/roles',
+  purchaseOrders: (q) => `/purchase-orders?q=${encodeURIComponent(q)}`,
 };
 
 /** /search?q=: kết quả nhóm theo loại. q chỉ nằm trên URL, không lưu storage (SEC-01). */

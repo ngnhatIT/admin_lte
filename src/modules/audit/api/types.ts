@@ -3,7 +3,8 @@ export const AUDIT_ACTIONS = ['sign-in', 'sign-out', 'create', 'update', 'delete
 export type AuditAction = (typeof AUDIT_ACTIONS)[number];
 export const AUDIT_RESULTS = ['success', 'denied', 'failed'] as const;
 export type AuditResult = (typeof AUDIT_RESULTS)[number];
-export type AuditResource = 'session' | 'users' | 'products' | 'roles' | 'settings';
+export type AuditResource =
+  'session' | 'users' | 'products' | 'roles' | 'settings' | 'purchaseOrders';
 
 export interface AuditEvent {
   id: string;

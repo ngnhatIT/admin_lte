@@ -6,6 +6,7 @@ import { usersService, type UserInput } from '@/modules/users';
 import { requestPasswordReset } from '@/adapters/cookie-auth';
 import { mockSession } from './handlers/common';
 import { resetUsers } from './handlers/users';
+import { resetPurchaseOrders } from './handlers/purchaseOrders';
 import { server } from './server';
 import { resetSimulation, setSimulation } from './simulation';
 
@@ -26,6 +27,7 @@ beforeAll(() => {
 });
 beforeEach(() => {
   resetUsers();
+  resetPurchaseOrders();
   resetSimulation();
   mockSession.set('a1');
   setDefaultTimeoutMs(10_000);
@@ -292,4 +294,55 @@ test('hoạt động của tôi: chỉ sự kiện của chính mình, không c�
     query: { limit: 50 },
   });
   expect(rows.every((e) => e.actor === 'Lê Chỉ Xem')).toBe(true);
+});
+
+// ---- Bước 38 (phần Nháp): Đơn mua hàng ----
+test('đơn mua hàng: tạo nháp cấp mã có số 0 đầu, tra tên sản phẩm từ SKU, ghi nhật ký', async () => {
+  const o = await api.post<{
+    id: string;
+    code: string;
+    status: string;
+    lines: { productName: string | null }[];
+  }>('/purchase-orders', {
+    supplier: 'NCC',
+    expectedDate: null,
+    note: null,
+    lines: [{ sku: '00000007', quantity: 2 }],
+  });
+  expect(o.code).toMatch(/^PO-0+\d+$/);
+  expect(o.status).toBe('draft');
+  expect(o.lines[0]!.productName).not.toBeNull();
+  const { rows } = await api.get<{ rows: { resourceRef: string }[] }>('/audit', {
+    query: { resourceType: 'purchaseOrders', resourceRef: o.code },
+  });
+  expect(rows).toHaveLength(1);
+});
+
+test('đơn mua hàng: server từ chối SKU không tồn tại, SKU trùng, số lượng không nguyên, đơn rỗng', async () => {
+  const bad = (lines: unknown[]) =>
+    api.post('/purchase-orders', { supplier: 'NCC', expectedDate: null, note: null, lines });
+  await expect(bad([])).rejects.toMatchObject({ fieldErrors: { lines: expect.any(String) } });
+  await expect(bad([{ sku: '99999999', quantity: 1 }])).rejects.toMatchObject({
+    fieldErrors: { 'lines.0.sku': expect.any(String) },
+  });
+  await expect(
+    bad([
+      { sku: '00000007', quantity: 1 },
+      { sku: '00000007', quantity: 1 },
+    ]),
+  ).rejects.toMatchObject({ fieldErrors: { 'lines.1.sku': expect.any(String) } });
+  await expect(bad([{ sku: '00000007', quantity: 1.5 }])).rejects.toMatchObject({
+    fieldErrors: { 'lines.0.quantity': expect.any(String) },
+  });
+});
+
+test('đơn mua hàng: Operator và Viewer không đọc được; dòng trỏ sản phẩm đã xóa trả productName null', async () => {
+  const o = await api.get<{ lines: { sku: string; productName: string | null }[] }>(
+    '/purchase-orders/po7',
+  );
+  expect(o.lines.find((l) => l.sku === '99999999')?.productName).toBeNull();
+  for (const acct of ['a3', 'a4']) {
+    mockSession.set(acct);
+    await expect(api.get('/purchase-orders')).rejects.toMatchObject({ category: 'forbidden' });
+  }
 });

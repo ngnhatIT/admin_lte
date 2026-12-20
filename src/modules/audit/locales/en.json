@@ -27,7 +27,8 @@
     "users": "User",
     "products": "Product",
     "settings": "Settings",
-    "roles": "Roles"
+    "roles": "Roles",
+    "purchaseOrders": "Purchase orders"
   },
   "field": {
     "role": "Role",

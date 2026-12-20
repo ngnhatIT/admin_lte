@@ -137,5 +137,8 @@
 - Đã chọn: Yêu thích/Gần đây lưu localStorage `eaf.shortcuts.<userId>` chỉ `{type,id}`, nhãn tra qua `/lookup` vì design §5.5 cấm lưu tên (WS-11/SEC-01) (đổi được sau).
 - Đã chọn: shell nhận chuông/tìm kiếm/shortcut qua prop do `src/app` ghép vì foundation không được import module (đổi được sau).
 - Đã chọn: Tabs tự viết theo mẫu WAI-ARIA thay vì thêm `@radix-ui/react-tabs` vì chỉ ~80 dòng và không thêm dependency (đổi được sau).
-- Đã chọn: số liệu sản phẩm trong Báo cáo là ảnh chụp hiện tại vì sản phẩm chưa có ngày tạo (đổi được sau).
+- Đã chọn: số liệu sản phẩm trong Báo cáo là ảnh chụp hiện tại vì người xem cần cơ cấu danh mục đang có, không phải số sản phẩm tạo mới (đổi được sau; sản phẩm có `createdAt` nên lọc theo kỳ được).
 - Đã chọn: ảnh đại diện gửi dạng data URL, server mock kiểm chữ ký PNG/JPEG và ≤ 1 MB, giữ trong bộ nhớ vì design §5.5 "chỉ giữ ở mock DB" (đổi được sau).
+- Đã chọn: Đơn mua hàng chỉ có trạng thái Nháp và không có thành tiền cho tới khi chốt quy tắc (spec D-09) vì không được tự bịa quy tắc nghiệp vụ (đổi được sau).
+- Đã chọn: dòng hàng lưu SKU, tên/đơn vị tra lúc đọc vì chưa có quy tắc chụp giá/tên lúc lập đơn (đổi được sau).
+- Đã chọn: sửa đơn gửi nguyên đơn (PATCH toàn bộ) vì dòng hàng là một khối, diff từng dòng chưa cần (đổi được sau).

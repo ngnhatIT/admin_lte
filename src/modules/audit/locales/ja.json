@@ -27,7 +27,8 @@
     "users": "ユーザー",
     "products": "製品",
     "settings": "設定",
-    "roles": "ロール"
+    "roles": "ロール",
+    "purchaseOrders": "発注書"
   },
   "field": {
     "role": "役割",

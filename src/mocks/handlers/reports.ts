@@ -1,5 +1,5 @@
 // Báo cáo (design §5.5): số liệu gộp phía server theo kỳ hiện tại (tháng/quý/năm tới hôm nay).
-// Sản phẩm là ảnh chụp hiện tại (sản phẩm không có ngày tạo); thao tác lấy từ nhật ký trong kỳ.
+// Sản phẩm là ảnh chụp hiện tại (danh mục đang có, không phải số tạo mới trong kỳ); thao tác lấy từ nhật ký trong kỳ.
 import { http } from 'msw';
 import { AUDIT_ACTIONS } from '@/modules/audit';
 import { PRODUCT_CATEGORIES } from '@/modules/products';

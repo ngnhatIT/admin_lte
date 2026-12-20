@@ -1,0 +1,81 @@
+{
+  "title": "Đơn mua hàng",
+  "create": "Tạo đơn mua hàng",
+  "grid": {
+    "caption": "Danh sách đơn mua hàng"
+  },
+  "crumb": {
+    "new": "Tạo mới",
+    "detail": "Chi tiết",
+    "edit": "Sửa"
+  },
+  "status": {
+    "draft": "Nháp"
+  },
+  "fields": {
+    "code": "Mã đơn",
+    "supplier": "Nhà cung cấp",
+    "expectedDate": "Ngày giao dự kiến",
+    "note": "Ghi chú",
+    "status": "Trạng thái",
+    "lineCount": "Số dòng",
+    "createdBy": "Người lập",
+    "createdAt": "Ngày lập",
+    "updatedAt": "Cập nhật lần cuối"
+  },
+  "lines": {
+    "title": "Dòng hàng",
+    "hint": "Nhập SKU sản phẩm và số lượng. Mỗi SKU một dòng. Thành tiền sẽ có khi chốt quy tắc thuế và làm tròn.",
+    "skuOf": "SKU dòng {{n}}",
+    "quantityOf": "Số lượng dòng {{n}}",
+    "remove": "Xóa dòng {{n}}",
+    "add": "Thêm dòng",
+    "sku": "SKU",
+    "product": "Sản phẩm",
+    "quantity": "Số lượng",
+    "unit": "Đơn vị",
+    "missing": "Sản phẩm không còn tồn tại"
+  },
+  "form": {
+    "title": {
+      "create": "Tạo đơn mua hàng",
+      "edit": "Sửa đơn mua hàng"
+    },
+    "requiredNote": "Trường có dấu * là bắt buộc.",
+    "save": "Lưu nháp",
+    "saving": "Đang lưu",
+    "cancel": "Hủy"
+  },
+  "detail": {
+    "back": "Đơn mua hàng",
+    "edit": "Sửa",
+    "info": "Thông tin đơn",
+    "activity": "Hoạt động",
+    "totalQuantity": "Tổng số lượng",
+    "none": "Chưa có",
+    "notice": {
+      "created": "Đã tạo đơn mua hàng (nháp).",
+      "updated": "Đã lưu thay đổi."
+    }
+  },
+  "v": {
+    "required": "Vui lòng nhập trường này.",
+    "max": "Tối đa {{count}} ký tự.",
+    "date": "Ngày không hợp lệ.",
+    "sku": "SKU gồm 4–12 chữ số.",
+    "quantity": "Số lượng là số nguyên từ 1.",
+    "linesMin": "Cần ít nhất một dòng hàng.",
+    "linesMax": "Tối đa {{count}} dòng.",
+    "duplicate": "SKU đã có ở dòng khác."
+  },
+  "load": {
+    "loading": "Đang tải đơn mua hàng",
+    "notFound": "Không tìm thấy đơn mua hàng.",
+    "notFoundHint": "Đơn có thể đã bị xóa hoặc đường dẫn sai.",
+    "forbidden": "Bạn không có quyền xem đơn mua hàng.",
+    "error": "Không tải được đơn mua hàng.",
+    "errorHint": "Vui lòng thử lại sau.",
+    "retry": "Thử lại",
+    "reference": "Mã tham chiếu"
+  }
+}

@@ -1,0 +1,81 @@
+{
+  "title": "Purchase orders",
+  "create": "Create purchase order",
+  "grid": {
+    "caption": "Purchase orders"
+  },
+  "crumb": {
+    "new": "New",
+    "detail": "Details",
+    "edit": "Edit"
+  },
+  "status": {
+    "draft": "Draft"
+  },
+  "fields": {
+    "code": "PO number",
+    "supplier": "Supplier",
+    "expectedDate": "Expected delivery",
+    "note": "Note",
+    "status": "Status",
+    "lineCount": "Lines",
+    "createdBy": "Created by",
+    "createdAt": "Created",
+    "updatedAt": "Last updated"
+  },
+  "lines": {
+    "title": "Line items",
+    "hint": "Enter the product SKU and quantity, one SKU per line. Amounts will appear once tax and rounding rules are decided.",
+    "skuOf": "Line {{n}} SKU",
+    "quantityOf": "Line {{n}} quantity",
+    "remove": "Remove line {{n}}",
+    "add": "Add line",
+    "sku": "SKU",
+    "product": "Product",
+    "quantity": "Quantity",
+    "unit": "Unit",
+    "missing": "Product no longer exists"
+  },
+  "form": {
+    "title": {
+      "create": "Create purchase order",
+      "edit": "Edit purchase order"
+    },
+    "requiredNote": "Fields marked * are required.",
+    "save": "Save draft",
+    "saving": "Saving",
+    "cancel": "Cancel"
+  },
+  "detail": {
+    "back": "Purchase orders",
+    "edit": "Edit",
+    "info": "Order information",
+    "activity": "Activity",
+    "totalQuantity": "Total quantity",
+    "none": "Not set",
+    "notice": {
+      "created": "Purchase order created (draft).",
+      "updated": "Changes saved."
+    }
+  },
+  "v": {
+    "required": "Please fill in this field.",
+    "max": "Up to {{count}} characters.",
+    "date": "Invalid date.",
+    "sku": "SKU is 4–12 digits.",
+    "quantity": "Quantity is a whole number from 1.",
+    "linesMin": "Add at least one line.",
+    "linesMax": "Up to {{count}} lines.",
+    "duplicate": "This SKU is already on another line."
+  },
+  "load": {
+    "loading": "Loading purchase order",
+    "notFound": "Purchase order not found.",
+    "notFoundHint": "It may have been deleted or the link is wrong.",
+    "forbidden": "You do not have permission to view purchase orders.",
+    "error": "Could not load the purchase order.",
+    "errorHint": "Please try again later.",
+    "retry": "Retry",
+    "reference": "Reference"
+  }
+}

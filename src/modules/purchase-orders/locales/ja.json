@@ -1,0 +1,81 @@
+{
+  "title": "発注書",
+  "create": "発注書を作成",
+  "grid": {
+    "caption": "発注書一覧"
+  },
+  "crumb": {
+    "new": "新規作成",
+    "detail": "詳細",
+    "edit": "編集"
+  },
+  "status": {
+    "draft": "下書き"
+  },
+  "fields": {
+    "code": "発注番号",
+    "supplier": "仕入先",
+    "expectedDate": "納品予定日",
+    "note": "備考",
+    "status": "ステータス",
+    "lineCount": "明細数",
+    "createdBy": "作成者",
+    "createdAt": "作成日",
+    "updatedAt": "最終更新"
+  },
+  "lines": {
+    "title": "明細",
+    "hint": "商品の SKU と数量を入力してください。SKU ごとに 1 行です。金額は税・端数処理のルール確定後に表示されます。",
+    "skuOf": "明細 {{n}} の SKU",
+    "quantityOf": "明細 {{n}} の数量",
+    "remove": "明細 {{n}} を削除",
+    "add": "明細を追加",
+    "sku": "SKU",
+    "product": "商品",
+    "quantity": "数量",
+    "unit": "単位",
+    "missing": "商品が存在しません"
+  },
+  "form": {
+    "title": {
+      "create": "発注書を作成",
+      "edit": "発注書を編集"
+    },
+    "requiredNote": "必須項目には「必須」が付いています。",
+    "save": "下書き保存",
+    "saving": "保存中",
+    "cancel": "キャンセル"
+  },
+  "detail": {
+    "back": "発注書",
+    "edit": "編集",
+    "info": "発注情報",
+    "activity": "アクティビティ",
+    "totalQuantity": "合計数量",
+    "none": "未設定",
+    "notice": {
+      "created": "発注書（下書き）を作成しました。",
+      "updated": "変更を保存しました。"
+    }
+  },
+  "v": {
+    "required": "入力してください。",
+    "max": "{{count}} 文字以内で入力してください。",
+    "date": "日付が正しくありません。",
+    "sku": "SKU は 4〜12 桁の数字です。",
+    "quantity": "数量は 1 以上の整数です。",
+    "linesMin": "明細が 1 行以上必要です。",
+    "linesMax": "明細は {{count}} 行までです。",
+    "duplicate": "この SKU は別の行にあります。"
+  },
+  "load": {
+    "loading": "発注書を読み込み中",
+    "notFound": "発注書が見つかりません。",
+    "notFoundHint": "削除されたか、URL が正しくありません。",
+    "forbidden": "発注書を表示する権限がありません。",
+    "error": "発注書を読み込めませんでした。",
+    "errorHint": "しばらくしてから再度お試しください。",
+    "retry": "再試行",
+    "reference": "参照コード"
+  }
+}

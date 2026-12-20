@@ -10,7 +10,8 @@
   "type": {
     "users": "Users",
     "products": "Products",
-    "roles": "Roles"
+    "roles": "Roles",
+    "purchaseOrders": "Purchase orders"
   },
   "load": {
     "loading": "Searching",

@@ -3,6 +3,7 @@ import { http } from 'msw';
 import type { MockAccount } from '../fixtures/accounts';
 import { currentAccount, guard, respond } from './common';
 import { productsDb } from './products';
+import { purchaseOrdersDb } from './purchaseOrders';
 import { rolesDb } from './rolesDb';
 import { usersDb } from './users';
 
@@ -20,7 +21,7 @@ interface Hit {
   secondary: string | null;
 }
 type Source = {
-  type: 'users' | 'products' | 'roles';
+  type: 'users' | 'products' | 'roles' | 'purchaseOrders';
   permission: string;
   all: () => { hit: Hit; text: string[] }[];
 };
@@ -51,6 +52,15 @@ const SOURCES: Source[] = [
       rolesDb.map((r) => ({
         hit: { id: r.id, label: r.name, secondary: null },
         text: [r.name],
+      })),
+  },
+  {
+    type: 'purchaseOrders',
+    permission: 'purchaseOrders.read',
+    all: () =>
+      purchaseOrdersDb().map((o) => ({
+        hit: { id: o.id, label: o.code, secondary: o.supplier },
+        text: [o.code, o.supplier],
       })),
   },
 ];

@@ -27,7 +27,8 @@
     "users": "Người dùng",
     "products": "Sản phẩm",
     "settings": "Cài đặt",
-    "roles": "Vai trò"
+    "roles": "Vai trò",
+    "purchaseOrders": "Đơn mua hàng"
   },
   "field": {
     "role": "Vai trò",
