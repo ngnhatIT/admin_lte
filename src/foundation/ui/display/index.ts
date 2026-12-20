@@ -5,3 +5,8 @@ export { Spinner, type SpinnerProps } from './Spinner';
 export { EmptyState, type EmptyStateProps } from './EmptyState';
 export { useDelayedVisible } from './useDelayedVisible';
 export type { Tone, StatusTone } from './tones';
+export { Card, type CardProps } from './Card';
+export { Avatar, initials, type AvatarProps } from './Avatar';
+export { StatBox, type StatBoxProps } from './StatBox';
+export { Timeline, type TimelineItem } from './Timeline';
+export type { StatBoxTone } from './solidTones';
