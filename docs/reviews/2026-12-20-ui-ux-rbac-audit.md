@@ -1,0 +1,98 @@
+# Rà soát toàn diện UI/UX, thao tác người dùng và RBAC — EAF v2
+
+- Ngày: 2026-12-20 · Nhánh `eaf-v2` @ `1a5e425` · Worktree `/Users/bi/Documents/eaf-wt-v2`
+- Cách làm: 5 reviewer độc lập đọc code song song (RBAC; luồng & trạng thái; trợ năng & bàn phím; khung ứng dụng; toàn vẹn dữ liệu & bảo mật). **Không chạy** test/build/trình duyệt (CLAUDE.md §6). Phát hiện nặng đã được agent chính đọc lại code để xác nhận; mục đánh dấu *(cần E2E)* là suy luận từ hành vi thư viện, cần chạy để chắc.
+- Đối chiếu: spec `docs/EAF-Specification-v1.3.md`, design `docs/superpowers/specs/2026-12-20-eaf-v2-adminlte-redesign-design.md`, quy tắc PO `docs/superpowers/plans/2026-12-20-eaf-v2-step-38.md`.
+- Ghi chú: mock MSW đóng vai backend, nên lỗ hổng phía mock = hợp đồng backend còn thiếu.
+
+## Tổng quan
+
+| Mức | Số mục | Ý nghĩa |
+|---|---|---|
+| P0 | 8 | Bảo mật, thành công giả, mất dữ liệu — sửa trước khi demo/nghiệm thu |
+| P1 | 22 | Sai luồng hoặc vi phạm requirement Class M, người dùng gặp thường xuyên |
+| P2 | 30+ | Chất lượng, nhất quán, a11y mức thấp |
+
+Điểm mạnh nổi bật: form core thống nhất (khóa gửi trùng, phase unknown, map lỗi theo field), API client không retry mutation, Đơn mua hàng có `actions` do server tính + tách nhiệm vụ + hạn mức + 409, tiền BigInt, focus ring toàn cục, đồng bộ phiên nhiều cửa sổ không mang dữ liệu, storage không chứa token/draft.
+
+---
+
+## P0 — Sửa ngay
+
+| # | Vấn đề | Vị trí | Tình huống | Hướng sửa |
+|---|---|---|---|---|
+| P0-1 | **Leo thang đặc quyền qua gán vai trò.** PATCH/POST Users chỉ kiểm vai trò tồn tại; ô Vai trò liệt kê mọi vai trò | `mocks/handlers/users.ts:52,171,188`; `UserForm.tsx:248-258` | Operator (có `users.update`) sửa chính mình/người khác thành Quản trị viên → server chấp nhận | Quyền riêng cho đổi vai trò (vd `users.assign-role`); chỉ gán vai trò có tập quyền ⊆ quyền người gán; ẩn/khóa ô khi thiếu quyền (PC-10) |
+| P0-2 | **Khóa/mở khóa vượt `users.lock`** qua ô Trạng thái của form sửa và nút Mở khóa (gated `users.update`) | `users.ts:178-191`; `UserForm.tsx:260-273`; `UserDetailPage.tsx:149-171` | Operator mở khóa tài khoản Admin vừa khóa vì sự cố | PATCH đổi `status` cần `users.lock` (403); ẩn ô Trạng thái; Mở khóa cần `users.lock` |
+| P0-3 | **"Kiểm tra lại" báo đã lưu sai (thành công giả, AC-09/PC-26)** — Users chỉ so `version`; Roles tìm theo tên, so mỗi quyền | `UserForm.tsx:77-81`; `RoleForm.tsx:50-58` | PATCH đổi email bị timeout, chưa commit; người khác sửa bản ghi → version đổi → form báo "Đã lưu", email mới mất | So các field đã gửi (`toRequestPatch(baseline, submitted)`) với bản server; Roles lấy theo `id`, so name+description+permissions (đã sort) |
+| P0-4 | **Thao tác ở trang chi tiết và bulk gửi lại được khi đang chạy / chưa rõ kết quả** (PC-25, FM-18) | `UserDetailPage.tsx:66-179`; `ProductDetailPage.tsx:108`; `RoleDetailPage.tsx:97`; `UsersListPage.tsx:179-232` | Bấm Khóa → timeout → banner "chưa rõ" nhưng nút Khóa vẫn bật → gửi lần hai | `busy` + `disabled={busy \|\| unknown}` như `TransitionBar`; "Kiểm tra lại" thay câu "tải lại trang"; bulk unknown thì khóa thanh bulk |
+| P0-5 | **Đổi quyền dựng lại router → có thể unmount shell, mất mọi draft** *(cần E2E)*; `permKey` không sort nên đổi thứ tự cũng dựng lại | `App.tsx:45-93` | Đang sửa dở; chu kỳ revalidate 15' hoặc admin đổi quyền → shell nháy trắng, draft mất | Router cố định trong phiên, kiểm quyền bằng guard trong route; ít nhất sort `permKey` và hỏi dirty guard trước khi dựng lại |
+| P0-6 | **Không có `errorElement`** — lỗi tải chunk/lỗi render ngoài tab làm sập cả shell, hiện màn lỗi mặc định của React Router (không mã tham chiếu) | `App.tsx:72-88`; `registry/build.ts:65`; `KeepAlive.tsx:77` | Deploy bản mới, bấm sang module chưa tải → mất header, tab, draft | `errorElement` ở route gốc + từng route; bọc `<Outlet/>` bằng `ErrorBoundary`; `StatusPage` có mã tham chiếu và nút tải lại |
+| P0-7 | **Ctrl/Cmd+S vượt nút Lưu đang khóa** (`requestSubmit` bỏ qua `disabled`) | `useSubmitHotkeys.ts:6-8`; `useEntityForm.ts:84` | Mở sửa đơn PO "Bị từ chối", không đổi gì, Ctrl+S → đơn về Nháp, mất lý do từ chối; Users gửi `{}` làm tăng version → 412 giả cho người khác | `run` bỏ qua khi edit && !dirty; hotkey bỏ qua khi nút submit disabled |
+| P0-8 | **Server mock ghi mọi field client gửi (mass assignment), không kiểm enum** | `users.ts:171,181-191`; `products.ts:59,72-75` | `PATCH /api/users/u5 {"id":"u1","status":"x","version":"999"}` → 200, id trùng, vô hiệu If-Match | Allowlist field như `clean()` của PO; kiểm `status`, ngày, kiểu dữ liệu |
+
+## P1 — Quan trọng
+
+### RBAC
+| # | Vấn đề | Vị trí | Hướng sửa |
+|---|---|---|---|
+| R1 | Trình soạn vai trò cho cấp quyền mà người sửa không có; nhật ký chỉ ghi `+N` | `roles.ts:11-121` | 403 khi thêm quyền ngoài tập quyền người gọi; ghi danh sách quyền thêm/bỏ |
+| R2 | Không bảo vệ Administrator cuối cùng (xóa/khóa/đổi vai trò) | `users.ts:122-203` | 409 `LAST_ADMIN`; chặn tự khóa/tự hạ quyền |
+| R3 | `users.export` chỉ chặn ở client; ai có `users.read` gom được toàn bộ, không có nhật ký xuất (PC-11) | `UsersListPage.tsx:259`; `DataGrid.tsx:283` | Endpoint export riêng guard `users.export` + audit; hoặc ghi giả định vào decisions |
+| R4 | Mục "Cài đặt" trong menu người dùng luôn hiện; Operator/Viewer bấm → Forbidden | `Header.tsx:103-108` | Chỉ hiện khi có quyền |
+| R5 | Route `/` không khai báo `overview.read` nhưng server đòi → vai trò tự tạo thiếu quyền gặp 403 ở tab cố định | `overview/manifest.ts`; `handlers/overview.ts:10` | Khai báo quyền cho route/nav hoặc bỏ guard server |
+
+### Luồng, form, dữ liệu
+| # | Vấn đề | Vị trí | Hướng sửa |
+|---|---|---|---|
+| U1 | Products, Roles, PO không có version/ETag → ghi đè im lặng (FM-25, AC-21); PO 409 `PO_NOT_EDITABLE` hiện như xung đột nhưng không có lối ra | `ProductForm.tsx`; `roles.ts:100-121`; `purchaseOrders.ts:241-263` | Thêm `version` + If-Match + 412; dùng lại khối xung đột của Users |
+| U2 | Grid giữ dòng cũ khi truy vấn mới lỗi; vẫn chọn và thao tác hàng loạt trên dòng cũ được | `useGridData.ts:94-107`; `DataGrid.tsx:391-474` | Ẩn/khóa dòng và range khi `error` |
+| U3 | Khi chưa rõ kết quả form vẫn sửa được (UX-05b); PO tạo mới không có "Kiểm tra lại" hay link đối chiếu (UX-05c) | `useEntityForm.ts:175`; `PurchaseOrderForm.tsx:64-74` | `<fieldset disabled>` khi unknown; Idempotency-Key/clientRef cho PO; link danh sách |
+| U4 | Kiểm tra lại xong mà chưa lưu → banner biến mất, không có thông báo; prop `notSaved` có sẵn nhưng không dùng; lỗi kiểm tra bị nuốt bằng catch rỗng | `FormFeedback.tsx:79`; `useEntityForm.ts:131-141`; `TransitionBar.tsx:97-100` | Trả cờ `notSaved`/`checkFailed`, hiện Alert |
+| U5 | Products sửa: "Kiểm tra lại" báo chưa lưu sai khi tồn kho `007` → `7` | `ProductForm.tsx:62-63` | So `toRequest(toForm(cur))` với `toRequest(v)` |
+| U6 | Trang chi tiết Vai trò remount form khi refetch (`key` gồm `updatedAt`) → mất draft không cảnh báo | `RoleDetailPage.tsx:31-35,157` | Không đổi key khi dirty; báo "có bản mới hơn" |
+| U7 | CSV: Excel mất số 0 đầu (`0000021813`), đọc sai `128.450` ở vùng vi-VN, cột enum xuất mã thô, watermark khác câu UX-15 | `grid/csv.ts:7-23`; `UsersListPage.tsx:263` | `="…"` cho cột mã; `exportValue` dịch nhãn; chốt chính sách decimal; câu watermark đúng spec |
+| U8 | Dòng thời gian ở Tổng quan nhóm ngày theo UTC (lỗi đã sửa ở AuditTimeline nhưng sót ở đây) | `OverviewPage.tsx:82-90,323` | Dùng ngày theo `DEFAULT_TIME_ZONE` |
+| U9 | Chưa có chính sách CSRF cho chế độ cookie (PC-04, Class M) — đang ngầm dựa vào preflight JSON | `api/client.ts:65-76`; `adapters/cookie-auth.ts` | Ghi giả định vào D-02; chỗ chèn header CSRF |
+| U10 | Client hiện nguyên `message` server trả (UX-12) | `client.ts:93` | Chỉ map `code` → i18n |
+
+### Khung ứng dụng
+| # | Vấn đề | Vị trí | Hướng sửa |
+|---|---|---|---|
+| S1 | Back khi form dirty → "Lưu và đóng" → hộp thoại guard mở lại trong lúc đang lưu; lưu lần hai gây điều hướng sai *(cần E2E)* | `useWorkspace.ts:145-153,205-210` | Cờ `saving`, không tạo guard khi đang lưu |
+| S2 | Ctrl+K mở bảng lệnh đè lên hộp thoại đăng nhập lại / guard → điều hướng khi UI đang khóa | `hotkeys.ts:50-66`; `CommandPalette.tsx:41` | Bỏ qua hotkey toàn cục khi có modal |
+| S3 | Đăng nhập lại xong, các query lỗi 401 vẫn ở trạng thái lỗi | `session.tsx:208-211` | Refetch query lỗi sau reauth (không replay mutation) |
+| S4 | Đăng xuất không hỏi khi còn form dirty / mutation chưa rõ kết quả (WS-05, WS-09) | `Header.tsx:110`; `session.tsx:184-194` | Xác nhận; chặn khi có pending |
+| S5 | API client coi 2xx thân rỗng là lỗi mạng → mutation thành "chưa rõ kết quả" dù đã commit | `client.ts:77-78,104` | `res.text()` rỗng → undefined |
+| S6 | Không khôi phục/reset vị trí cuộn khi chuyển tab, mở chi tiết | `AppShell.tsx:153-157` | Lưu `scrollTop` theo tab; tab mới về 0 |
+
+### Trợ năng (WCAG 2.2 AA)
+| # | Vấn đề | Vị trí | Hướng sửa |
+|---|---|---|---|
+| A1 | Focus rơi về `<body>` khi phần tử vừa bấm biến mất: đóng tab, xóa dòng PO, Khóa↔Mở khóa, bulk, chuyển trạng thái PO, nút phân trang bị `disabled` khi đang focus (2.4.3, UX-01) | `TabBar.tsx:54`; `PurchaseOrderForm.tsx:278`; `UserDetailPage.tsx:148`; `UsersListPage.tsx:189`; `TransitionBar.tsx`; `DataGrid.tsx:500-525` | Chuyển focus sang phần tử kế/heading; một nút đổi nhãn; `aria-disabled` cho phân trang |
+| A2 | Overlay mở bằng state không có Trigger → đóng xong mất focus | `CommandPalette.tsx:65`; `GuardDialog.tsx:20`; `TabBar.tsx:68` | `useReturnFocus` + `onCloseAutoFocus` như `Dialog.tsx` |
+| A3 | Select dùng `Controller` không nhận `ref` và `error` → link trong tóm tắt lỗi không focus, lỗi server cho role/category/taxRate không hiện ở field; PermissionPicker tương tự (FM-11) | `UserForm.tsx:246-287`; `ProductForm.tsx:134-160`; `PurchaseOrderForm.tsx:254`; `RoleForm.tsx:133` | Truyền `ref={field.ref}`, `error={…}`; nhóm quyền có `role=group` + `aria-describedby` |
+| A4 | Ô lọc menu ở sidebar tắt outline, không có focus ring (2.4.7, DS-12) | `Sidebar.tsx:229-242` | `focus-within:outline-*` cho label |
+
+## P2 — Nên sửa (tóm tắt)
+
+- **RBAC:** người gửi duyệt PO chưa bị tính vào tách nhiệm vụ (cần chủ sản phẩm chốt); Báo cáo lộ số đếm nhật ký cho người không có `audit.read` (lệch chính sách với Tổng quan); guard chạy sau đọc body (401/403 thành 400/422); Cài đặt cá nhân bị gate bằng `settings.read`, `settings.update` không dùng.
+- **Lưu trữ:** chế độ xem đã lưu và tùy chọn grid dùng chung giữa mọi người trên cùng trình duyệt (WS-11) — thêm `userId` vào key; `q` lên URL/sessionStorage mâu thuẫn với chính sách không lưu từ khóa ở saved views.
+- **Luồng:** ID nội bộ (`u17`) trong kết quả bulk (UX-12); xóa từ trang chi tiết không có thông báo thành công; hộp thoại Hủy đơn có "Hủy" và "Hủy đơn" cạnh nhau; PO thiếu ngày giao chỉ biết khi gửi duyệt; notice "Đã lưu" hiện lại sau F5/Back; trang Thông báo kẹt ở trang rỗng và không giữ bộ lọc trên URL; saved view ghi đè/xóa không xác nhận; Hủy khi sửa Vai trò không làm gì; Products thiếu khối Hoạt động; lỗi từ chối/hủy làm mất lý do đã gõ; câu "trường bắt buộc" tiếng Nhật không khớp badge 必須; tab Quyền hiện chữ thô `export`; hủy hộp thoại "workspace đầy" nhảy sang tab cuối; breadcrumb làm mất bộ lọc list.
+- **Dữ liệu:** mock so sánh datetime bằng chuỗi khi trộn `+07:00` và `Z`; sort tiền/decimal bằng `Number()`; tồn kho không giới hạn chữ số; ngày không tồn tại (`2027-02-31`) được nhận; PO-R03 tính "hôm nay" theo giờ trình duyệt; ảnh đại diện báo "lỗi hệ thống" khi thực ra chưa rõ kết quả; sửa/xóa sản phẩm không kiểm đơn mua hàng đang tham chiếu.
+- **Khung:** GET treo ~30s mới báo lỗi, backoff không hủy được; đăng xuất lỗi mạng gây unhandled rejection; hotkey bỏ qua Shift và `e.repeat`; theme/ngôn ngữ không đồng bộ giữa cửa sổ; drawer mobile tự mở lại khi xoay máy; dưới 640px không có tìm kiếm toàn cục và bảng lệnh.
+- **Trợ năng:** đổi route không chuyển focus/thông báo; popover Chế độ xem tràn mép trái ở 390px; trạng thái lỗi trong chuông thông báo là item disabled (không đọc được, tương phản ~2.8:1); `aria-rowcount` sai; ô grid bị cắt "…" không có cách xem đủ; live region mount cùng nội dung nên không được đọc; lỗi lý do từ chối không nhận focus; phím tắt một ký tự `?` `/` không tắt được (2.1.4); chữ cắt ở breadcrumb/tab/StatBox; Toast viewport tắt outline; trang không có `h1` khi loading/lỗi; tổng PO đọc lại sau mỗi phím; skeleton thay câu "Đang tải"; `aria-controls` trỏ panel chưa render; màu chart chỉ phân biệt bằng màu (chart-4 ~2:1); `bg-black/10` ngoài token; grid có ba tên truy cập trùng.
+
+## Thứ tự sửa đề xuất
+
+1. **Đợt 1 — bảo mật & thành công giả:** P0-1, P0-2, P0-8, R1, R2, P0-3, U5, U4.
+2. **Đợt 2 — chống gửi trùng & mất dữ liệu:** P0-4, P0-7, P0-6, P0-5 (kèm E2E xác nhận), U1, U6, S1, S4.
+3. **Đợt 3 — trợ năng P1:** A1–A4, rồi các mục a11y P2 có WCAG.
+4. **Đợt 4 — còn lại:** R3–R5, U2, U3, U7–U10, S2, S3, S5, S6, P2.
+
+Mỗi đợt viết test tái hiện lỗi trước (TDD), chạy khi người dùng cho phép (CLAUDE.md §6).
+
+## Chưa kiểm
+- Chưa chạy app/test/axe/trình duyệt; các mục *(cần E2E)* là suy luận.
+- Chưa tính đủ tương phản mọi cặp token; chưa rà dependency (SEC-05) và CSP.
+- Đọc lướt: Login/Forgot/Reauth, Settings, ma trận Vai trò, phần widget Tổng quan.
+- Thông điệp lỗi mock hard-code tiếng Việt (giới hạn của mock, không đánh giá).
