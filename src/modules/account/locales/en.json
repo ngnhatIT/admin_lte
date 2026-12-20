@@ -28,14 +28,15 @@
     "roles": "Roles and permissions",
     "audit": "Activity log",
     "reports": "Reports",
-    "purchaseOrders": "Purchase orders"
+    "purchase-orders": "Purchase orders"
   },
   "action": {
     "read": "View",
     "create": "Create",
     "update": "Edit",
     "delete": "Delete",
-    "lock": "Lock"
+    "lock": "Lock",
+    "approve": "Approve"
   },
   "language": {
     "vi": "Tiếng Việt",

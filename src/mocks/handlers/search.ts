@@ -56,7 +56,7 @@ const SOURCES: Source[] = [
   },
   {
     type: 'purchaseOrders',
-    permission: 'purchaseOrders.read',
+    permission: 'purchase-orders.read',
     all: () =>
       purchaseOrdersDb().map((o) => ({
         hit: { id: o.id, label: o.code, secondary: o.supplier },

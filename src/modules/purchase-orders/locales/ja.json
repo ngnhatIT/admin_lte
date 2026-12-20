@@ -2,7 +2,8 @@
   "title": "発注書",
   "create": "発注書を作成",
   "grid": {
-    "caption": "発注書一覧"
+    "caption": "発注書一覧",
+    "filterStatus": "ステータス"
   },
   "crumb": {
     "new": "新規作成",
@@ -10,7 +11,11 @@
     "edit": "編集"
   },
   "status": {
-    "draft": "下書き"
+    "draft": "下書き",
+    "submitted": "承認待ち",
+    "approved": "承認済み",
+    "rejected": "却下",
+    "cancelled": "取消"
   },
   "fields": {
     "code": "発注番号",
@@ -21,11 +26,15 @@
     "lineCount": "明細数",
     "createdBy": "作成者",
     "createdAt": "作成日",
-    "updatedAt": "最終更新"
+    "updatedAt": "最終更新",
+    "submittedAt": "申請日",
+    "decidedBy": "承認/却下者",
+    "decidedAt": "承認/却下日",
+    "cancelReason": "取消理由"
   },
   "lines": {
     "title": "明細",
-    "hint": "商品の SKU と数量を入力してください。SKU ごとに 1 行です。金額は税・端数処理のルール確定後に表示されます。",
+    "hint": "SKU・数量・単価・税率を入力してください。単価が空欄の場合は商品価格が自動入力されます。SKU ごとに 1 行です。",
     "skuOf": "明細 {{n}} の SKU",
     "quantityOf": "明細 {{n}} の数量",
     "remove": "明細 {{n}} を削除",
@@ -34,7 +43,14 @@
     "product": "商品",
     "quantity": "数量",
     "unit": "単位",
-    "missing": "商品が存在しません"
+    "missing": "商品が存在しません",
+    "unitPriceOf": "明細 {{n}} の単価",
+    "taxRateOf": "明細 {{n}} の税率",
+    "amountOf": "明細 {{n}} の金額",
+    "unitPrice": "単価",
+    "taxRate": "税率",
+    "tax": "税額",
+    "amount": "金額"
   },
   "form": {
     "title": {
@@ -44,7 +60,8 @@
     "requiredNote": "必須項目には「必須」が付いています。",
     "save": "下書き保存",
     "saving": "保存中",
-    "cancel": "キャンセル"
+    "cancel": "キャンセル",
+    "rejectedNote": "この発注書は却下されています。保存すると下書きに戻り、却下理由は削除されます。"
   },
   "detail": {
     "back": "発注書",
@@ -55,8 +72,13 @@
     "none": "未設定",
     "notice": {
       "created": "発注書（下書き）を作成しました。",
-      "updated": "変更を保存しました。"
-    }
+      "updated": "変更を保存しました。",
+      "submit": "承認申請しました。",
+      "approve": "承認しました。",
+      "reject": "却下しました。",
+      "cancel": "取消しました。"
+    },
+    "rejectedTitle": "{{name}} により却下"
   },
   "v": {
     "required": "入力してください。",
@@ -66,7 +88,8 @@
     "quantity": "数量は 1 以上の整数です。",
     "linesMin": "明細が 1 行以上必要です。",
     "linesMax": "明細は {{count}} 行までです。",
-    "duplicate": "この SKU は別の行にあります。"
+    "duplicate": "この SKU は別の行にあります。",
+    "price": "単価は 0 以上、小数点以下 3 桁までです。"
   },
   "load": {
     "loading": "発注書を読み込み中",
@@ -77,5 +100,43 @@
     "errorHint": "しばらくしてから再度お試しください。",
     "retry": "再試行",
     "reference": "参照コード"
+  },
+  "totals": {
+    "subtotal": "小計",
+    "tax": "税",
+    "total": "合計",
+    "previewNote": "プレビューです。正式な金額は保存時にシステムが計算します（明細ごとに四捨五入）。"
+  },
+  "transition": {
+    "submit": "承認申請",
+    "approve": "承認",
+    "reject": "却下",
+    "cancel": "取消",
+    "submitTitle": "{{code}} を承認申請しますか？",
+    "submitDescription": "申請後は却下されるまで編集できません。",
+    "approveTitle": "{{code}} を承認しますか？",
+    "approveDescription": "合計 {{total}} {{currency}}。承認は取り消せません。",
+    "rejectTitle": "{{code}} を却下",
+    "rejectConfirm": "却下する",
+    "rejectReason": "却下理由",
+    "cancelTitle": "{{code}} を取消",
+    "cancelConfirm": "取消する",
+    "cancelReason": "取消理由（任意）",
+    "reasonRequired": "却下理由を入力してください。",
+    "failed": "実行できませんでした。",
+    "failedTitle": "操作を実行できませんでした",
+    "unknownTitle": "操作が記録されたか不明です",
+    "unknownBody": "接続が中断されました。再操作せず、「再確認」で現在のステータスを確認してください。",
+    "check": "再確認",
+    "block": {
+      "own": "自分が作成した発注書は承認・却下できません。他の承認者が処理します。",
+      "limit": "合計が承認限度額（{{limit}} USD）を超えています。却下は可能です。上位の承認者が承認する必要があります。"
+    },
+    "error": {
+      "PO_STATUS_CHANGED": "他のユーザーがステータスを変更しました。再読み込みしてください。",
+      "PO_OWN_ORDER": "自分が作成した発注書は承認できません。",
+      "PO_OVER_LIMIT": "合計が承認限度額を超えています。",
+      "PO_INVALID_TRANSITION": "現在のステータスではこの操作はできません。"
+    }
   }
 }

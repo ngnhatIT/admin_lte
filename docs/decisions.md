@@ -139,6 +139,8 @@
 - Đã chọn: Tabs tự viết theo mẫu WAI-ARIA thay vì thêm `@radix-ui/react-tabs` vì chỉ ~80 dòng và không thêm dependency (đổi được sau).
 - Đã chọn: số liệu sản phẩm trong Báo cáo là ảnh chụp hiện tại vì người xem cần cơ cấu danh mục đang có, không phải số sản phẩm tạo mới (đổi được sau; sản phẩm có `createdAt` nên lọc theo kỳ được).
 - Đã chọn: ảnh đại diện gửi dạng data URL, server mock kiểm chữ ký PNG/JPEG và ≤ 1 MB, giữ trong bộ nhớ vì design §5.5 "chỉ giữ ở mock DB" (đổi được sau).
-- Đã chọn: Đơn mua hàng chỉ có trạng thái Nháp và không có thành tiền cho tới khi chốt quy tắc (spec D-09) vì không được tự bịa quy tắc nghiệp vụ (đổi được sau).
-- Đã chọn: dòng hàng lưu SKU, tên/đơn vị tra lúc đọc vì chưa có quy tắc chụp giá/tên lúc lập đơn (đổi được sau).
 - Đã chọn: sửa đơn gửi nguyên đơn (PATCH toàn bộ) vì dòng hàng là một khối, diff từng dòng chưa cần (đổi được sau).
+- Đã chọn (Claude chốt theo ủy quyền người dùng 2026-12-20, chờ Product Owner xác nhận D-09): quy tắc Đơn mua hàng PO-R01…R12 trong `docs/superpowers/plans/2026-12-20-eaf-v2-step-38.md` vì người dùng yêu cầu chốt giúp để làm tiếp (đổi được sau).
+- Đã chọn: tiền Đơn mua hàng tính bằng BigInt, làm tròn half-up từng dòng, server là nguồn đúng vì tránh sai số float và lệch giữa client/server (đổi được sau).
+- Đã chọn: quyền Đơn mua hàng dạng `purchase-orders.*` vì trùng ví dụ của spec PC-09 (`purchase-orders.approve`).
+- Đã chọn: dòng hàng lưu SKU và đơn giá; tên/đơn vị tra lúc đọc vì tên sản phẩm đổi thì đơn hiện tên mới, còn giá đã chốt trên đơn (đổi được sau).

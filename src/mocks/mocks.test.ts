@@ -298,43 +298,49 @@ test('hoạt động của tôi: chỉ sự kiện của chính mình, không c�
   expect(rows.every((e) => e.actor === 'Lê Chỉ Xem')).toBe(true);
 });
 
-// ---- Bước 38 (phần Nháp): Đơn mua hàng ----
-test('đơn mua hàng: tạo nháp cấp mã có số 0 đầu, tra tên sản phẩm từ SKU, ghi nhật ký', async () => {
-  const o = await api.post<{
+// ---- Bước 38: Đơn mua hàng (quy tắc PO-R01…R12) ----
+const L = (sku: string, quantity = 1) => ({ sku, quantity, unitPrice: '10.005', taxRate: 10 });
+const createPo = (lines = [L('00000014', 3)], expectedDate: string | null = '2099-01-01') =>
+  api.post<{
     id: string;
     code: string;
     status: string;
-    lines: { productName: string | null }[];
-  }>('/purchase-orders', {
-    supplier: 'NCC',
-    expectedDate: null,
-    note: null,
-    lines: [{ sku: '00000014', quantity: 2 }],
-  });
+    total: string;
+    lines: { productName: string | null; amount: string; tax: string }[];
+  }>('/purchase-orders', { supplier: 'NCC', expectedDate, note: null, lines });
+type Po = { status: string; actions: string[]; approvalBlock: { reason: string } | null };
+const act = (id: string, action: string, expectedStatus: string, reason?: string) =>
+  api.post<Po>(`/purchase-orders/${id}/transition`, { action, expectedStatus, reason });
+
+test('đơn mua hàng: tạo nháp cấp mã có số 0 đầu, server tính tiền half-up theo dòng, ghi nhật ký', async () => {
+  const o = await createPo();
   expect(o.code).toMatch(/^PO-0+\d+$/);
   expect(o.status).toBe('draft');
+  // 10.005 × 3 = 30.015 → 30.02; thuế 10% = 3.002 → 3.00; tổng 33.02
+  expect(o.lines[0]).toMatchObject({ amount: '30.02', tax: '3.00' });
+  expect(o.total).toBe('33.02');
   expect(o.lines[0]!.productName).not.toBeNull();
-  const { rows } = await api.get<{ rows: { resourceRef: string }[] }>('/audit', {
+  const { rows } = await api.get<{ rows: unknown[] }>('/audit', {
     query: { resourceType: 'purchaseOrders', resourceRef: o.code },
   });
   expect(rows).toHaveLength(1);
 });
 
-test('đơn mua hàng: server từ chối SKU không tồn tại, SKU trùng, số lượng không nguyên, đơn rỗng', async () => {
+test('đơn mua hàng: server từ chối SKU không tồn tại, SKU trùng, số lượng không nguyên, đơn giá/thuế sai, đơn rỗng', async () => {
   const bad = (lines: unknown[]) =>
     api.post('/purchase-orders', { supplier: 'NCC', expectedDate: null, note: null, lines });
   await expect(bad([])).rejects.toMatchObject({ fieldErrors: { lines: expect.any(String) } });
-  await expect(bad([{ sku: '99999999', quantity: 1 }])).rejects.toMatchObject({
+  await expect(bad([L('99999999')])).rejects.toMatchObject({
     fieldErrors: { 'lines.0.sku': expect.any(String) },
   });
-  await expect(
-    bad([
-      { sku: '00000014', quantity: 1 },
-      { sku: '00000014', quantity: 1 },
-    ]),
-  ).rejects.toMatchObject({ fieldErrors: { 'lines.1.sku': expect.any(String) } });
-  await expect(bad([{ sku: '00000014', quantity: 1.5 }])).rejects.toMatchObject({
+  await expect(bad([L('00000014'), L('00000014')])).rejects.toMatchObject({
+    fieldErrors: { 'lines.1.sku': expect.any(String) },
+  });
+  await expect(bad([L('00000014', 1.5)])).rejects.toMatchObject({
     fieldErrors: { 'lines.0.quantity': expect.any(String) },
+  });
+  await expect(bad([{ ...L('00000014'), unitPrice: '1.2345', taxRate: 7 }])).rejects.toMatchObject({
+    fieldErrors: { 'lines.0.unitPrice': expect.any(String), 'lines.0.taxRate': expect.any(String) },
   });
 });
 
@@ -347,4 +353,72 @@ test('đơn mua hàng: Operator và Viewer không đọc được; dòng trỏ s
     mockSession.set(acct);
     await expect(api.get('/purchase-orders')).rejects.toMatchObject({ category: 'forbidden' });
   }
+});
+
+test('PO-R03: gửi duyệt cần ngày giao dự kiến không trước hôm nay', async () => {
+  const noDate = await createPo(undefined, null);
+  await expect(act(noDate.id, 'submit', 'draft')).rejects.toMatchObject({
+    fieldErrors: { expectedDate: expect.any(String) },
+  });
+  const past = await createPo(undefined, '2000-01-01');
+  await expect(act(past.id, 'submit', 'draft')).rejects.toMatchObject({
+    fieldErrors: { expectedDate: expect.any(String) },
+  });
+  expect((await act((await createPo()).id, 'submit', 'draft')).status).toBe('submitted');
+});
+
+test('PO-R05: người lập không tự duyệt; người khác duyệt được và đơn thành chỉ đọc', async () => {
+  const o = await createPo(); // a1 lập
+  await act(o.id, 'submit', 'draft');
+  const mine = await api.get<Po>(`/purchase-orders/${o.id}`);
+  expect(mine.approvalBlock).toEqual({ reason: 'own' });
+  expect(mine.actions).not.toContain('approve');
+  await expect(act(o.id, 'approve', 'submitted')).rejects.toMatchObject({ code: 'PO_OWN_ORDER' });
+  mockSession.set('a2');
+  const approved = await act(o.id, 'approve', 'submitted');
+  expect(approved.status).toBe('approved');
+  expect(approved.actions).toEqual([]);
+  await expect(api.patch(`/purchase-orders/${o.id}`, {})).rejects.toMatchObject({
+    code: 'PO_NOT_EDITABLE',
+  });
+});
+
+test('PO-R06: Manager vượt hạn mức 10.000 USD không duyệt được nhưng từ chối được; Admin không giới hạn', async () => {
+  mockSession.set('a2');
+  const po3 = await api.get<Po & { total: string }>('/purchase-orders/po3');
+  expect(Number(po3.total)).toBeGreaterThan(10_000);
+  expect(po3.approvalBlock).toMatchObject({ reason: 'limit', limit: '10000.00' });
+  expect(po3.actions).toContain('reject');
+  await expect(act('po3', 'approve', 'submitted')).rejects.toMatchObject({ code: 'PO_OVER_LIMIT' });
+  // Admin không giới hạn: đơn lớn do Manager lập (po3 do Admin lập nên Admin vướng tách nhiệm vụ)
+  const big = await createPo([{ sku: '00000014', quantity: 1000, unitPrice: '50', taxRate: 0 }]);
+  await act(big.id, 'submit', 'draft');
+  mockSession.set('a1');
+  expect((await act(big.id, 'approve', 'submitted')).status).toBe('approved');
+});
+
+test('PO-R07, R02, R11: từ chối bắt buộc lý do; sửa đơn bị từ chối đưa về Nháp; trạng thái lệch → 409', async () => {
+  mockSession.set('a2');
+  const o = await createPo();
+  await act(o.id, 'submit', 'draft');
+  mockSession.set('a1');
+  await expect(act(o.id, 'reject', 'submitted', '   ')).rejects.toMatchObject({
+    fieldErrors: { reason: expect.any(String) },
+  });
+  await expect(act(o.id, 'approve', 'draft')).rejects.toMatchObject({ code: 'PO_STATUS_CHANGED' });
+  const rejected = await act(o.id, 'reject', 'submitted', 'Sai giá');
+  expect(rejected).toMatchObject({ status: 'rejected', rejectionReason: 'Sai giá' });
+  mockSession.set('a2');
+  const edited = await api.patch<Po & { rejectionReason: string | null }>(
+    `/purchase-orders/${o.id}`,
+    {
+      supplier: 'NCC 2',
+      expectedDate: '2099-01-01',
+      note: null,
+      lines: [L('00000014', 2)],
+    },
+  );
+  expect(edited).toMatchObject({ status: 'draft', rejectionReason: null });
+  const cancelled = await act(o.id, 'cancel', 'draft');
+  expect(cancelled).toMatchObject({ status: 'cancelled', actions: [] });
 });

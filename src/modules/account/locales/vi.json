@@ -28,14 +28,15 @@
     "roles": "Vai trò và quyền",
     "audit": "Nhật ký hoạt động",
     "reports": "Báo cáo",
-    "purchaseOrders": "Đơn mua hàng"
+    "purchase-orders": "Đơn mua hàng"
   },
   "action": {
     "read": "Xem",
     "create": "Tạo",
     "update": "Sửa",
     "delete": "Xóa",
-    "lock": "Khóa"
+    "lock": "Khóa",
+    "approve": "Duyệt"
   },
   "language": {
     "vi": "Tiếng Việt",

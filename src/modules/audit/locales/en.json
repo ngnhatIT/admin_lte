@@ -15,7 +15,11 @@
     "create": "Create",
     "update": "Edit",
     "delete": "Delete",
-    "lock": "Lock"
+    "lock": "Lock",
+    "submit": "Submit",
+    "approve": "Approve",
+    "reject": "Reject",
+    "cancel": "Cancel"
   },
   "result": {
     "success": "Succeeded",

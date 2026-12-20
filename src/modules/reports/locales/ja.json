@@ -36,7 +36,11 @@
     "create": "作成",
     "update": "更新",
     "delete": "削除",
-    "lock": "ロック"
+    "lock": "ロック",
+    "submit": "承認申請",
+    "approve": "承認",
+    "reject": "却下",
+    "cancel": "取消"
   },
   "load": {
     "loading": "レポートを読み込み中",

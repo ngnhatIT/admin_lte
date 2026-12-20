@@ -1,8 +1,9 @@
-// Chi tiết Đơn mua hàng: đầu đơn + bảng dòng hàng (không thành tiền, chờ D-09).
-import { useQuery } from '@tanstack/react-query';
+// Chi tiết Đơn mua hàng: đầu đơn, thao tác theo trạng thái, bảng dòng hàng có tiền (PO-R01…R12).
+import { useState } from 'react';
+import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { Link, useLocation, useParams } from 'react-router';
 import { useTranslation } from 'react-i18next';
-import { Authorized, useAuthorization } from '@/foundation/platform/auth';
+import { useAuthorization } from '@/foundation/platform/auth';
 import { useFormat } from '@/foundation/platform/i18n';
 import { useTabLabel } from '@/foundation/shell';
 import {
@@ -19,13 +20,20 @@ import { StatusBadge } from '@/foundation/ui/display/StatusBadge';
 import { Alert } from '@/foundation/ui/feedback/Alert';
 import { AuditTimeline } from '@/modules/audit';
 import { purchaseOrdersService } from '../../api/purchaseOrders.service';
+import type { PurchaseOrder, TransitionAction } from '../../api/types';
+import { STATUS_TONE } from '../_shared/statusTone';
+import { TransitionBar } from './TransitionBar';
+
+type Notice = 'created' | 'updated' | TransitionAction;
 
 export default function PurchaseOrderDetailPage() {
   const { t } = useTranslation('purchaseOrders');
   const fmt = useFormat();
   const { can } = useAuthorization();
+  const qc = useQueryClient();
   const { id = '' } = useParams();
-  const notice = (useLocation().state as { notice?: 'created' | 'updated' } | null)?.notice;
+  const navNotice = (useLocation().state as { notice?: Notice } | null)?.notice;
+  const [notice, setNotice] = useState<Notice | null>(null);
   const q = useQuery({
     queryKey: ['purchaseOrders', id],
     queryFn: ({ signal }) => purchaseOrdersService.get(id, signal),
@@ -34,7 +42,14 @@ export default function PurchaseOrderDetailPage() {
   });
   const o = q.data;
   useTabLabel(o?.code);
-  const totalQty = o?.lines.reduce((n, l) => n + l.quantity, 0) ?? 0;
+  const money = (v: string) => fmt.currency(v, o?.currency ?? 'USD');
+  const shown = notice ?? navNotice;
+
+  const done = (saved: PurchaseOrder, action: TransitionAction) => {
+    qc.setQueryData(['purchaseOrders', id], saved);
+    void qc.invalidateQueries({ queryKey: ['purchaseOrders'], exact: false, refetchType: 'none' });
+    setNotice(action);
+  };
 
   return (
     <div className="flex flex-col gap-5">
@@ -51,27 +66,39 @@ export default function PurchaseOrderDetailPage() {
               title={o.supplier}
               code={o.code}
               actions={
-                <Authorized permission="purchaseOrders.update">
-                  {() => (
-                    <Link
-                      to={`/purchase-orders/${encodeURIComponent(o.id)}/edit`}
-                      className={buttonClasses('secondary', 'md', false)}
-                    >
-                      {t('detail.edit')}
-                    </Link>
-                  )}
-                </Authorized>
+                o.actions.includes('edit') && (
+                  <Link
+                    to={`/purchase-orders/${encodeURIComponent(o.id)}/edit`}
+                    className={buttonClasses('secondary', 'md', false)}
+                  >
+                    {t('detail.edit')}
+                  </Link>
+                )
               }
             />
-            {notice && <Alert tone="success">{t(`detail.notice.${notice}`)}</Alert>}
+            {shown && <Alert tone="success">{t(`detail.notice.${shown}`)}</Alert>}
+            {o.status === 'rejected' && o.rejectionReason && (
+              <Alert tone="danger" title={t('detail.rejectedTitle', { name: o.decidedBy ?? '' })}>
+                {o.rejectionReason}
+              </Alert>
+            )}
+            <TransitionBar
+              order={o}
+              onDone={done}
+              reload={async () => (await q.refetch({ throwOnError: true })).data}
+            />
             <FactStrip
               facts={[
                 {
                   label: t('fields.status'),
-                  value: <StatusBadge tone="neutral">{t(`status.${o.status}`)}</StatusBadge>,
+                  value: (
+                    <StatusBadge tone={STATUS_TONE[o.status]}>
+                      {t(`status.${o.status}`)}
+                    </StatusBadge>
+                  ),
                 },
+                { label: t('totals.total'), value: money(o.total) },
                 { label: t('fields.lineCount'), value: fmt.number(o.lines.length) },
-                { label: t('detail.totalQuantity'), value: fmt.number(totalQty) },
                 {
                   label: t('fields.expectedDate'),
                   value: o.expectedDate ? fmt.date(o.expectedDate) : t('detail.none'),
@@ -113,11 +140,23 @@ export default function PurchaseOrderDetailPage() {
                             <th scope="col" className="px-4 py-2 font-semibold">
                               {t('lines.unit')}
                             </th>
+                            <th scope="col" className="px-4 py-2 text-right font-semibold">
+                              {t('lines.unitPrice')}
+                            </th>
+                            <th scope="col" className="px-4 py-2 text-right font-semibold">
+                              {t('lines.taxRate')}
+                            </th>
+                            <th scope="col" className="px-4 py-2 text-right font-semibold">
+                              {t('lines.tax')}
+                            </th>
+                            <th scope="col" className="px-4 py-2 text-right font-semibold">
+                              {t('lines.amount')}
+                            </th>
                           </tr>
                         </thead>
                         <tbody>
                           {o.lines.map((l, i) => (
-                            <tr key={l.sku} className="border-border border-b last:border-b-0">
+                            <tr key={l.sku} className="border-border border-b">
                               <td className="text-text-secondary px-4 py-2 tabular-nums">
                                 {i + 1}
                               </td>
@@ -131,9 +170,37 @@ export default function PurchaseOrderDetailPage() {
                                 {fmt.number(l.quantity)}
                               </td>
                               <td className="px-4 py-2">{l.unit ?? '—'}</td>
+                              <td className="px-4 py-2 text-right tabular-nums">
+                                {fmt.number(l.unitPrice)}
+                              </td>
+                              <td className="px-4 py-2 text-right tabular-nums">{l.taxRate}%</td>
+                              <td className="px-4 py-2 text-right tabular-nums">{money(l.tax)}</td>
+                              <td className="px-4 py-2 text-right tabular-nums">
+                                {money(l.amount)}
+                              </td>
                             </tr>
                           ))}
                         </tbody>
+                        <tfoot>
+                          {(
+                            [
+                              ['subtotal', o.subtotal],
+                              ['tax', o.taxTotal],
+                              ['total', o.total],
+                            ] as const
+                          ).map(([k, v]) => (
+                            <tr key={k} className={k === 'total' ? 'font-semibold' : undefined}>
+                              <th
+                                scope="row"
+                                colSpan={8}
+                                className="px-4 py-2 text-right font-normal"
+                              >
+                                {t(`totals.${k}`)}
+                              </th>
+                              <td className="px-4 py-2 text-right tabular-nums">{money(v)}</td>
+                            </tr>
+                          ))}
+                        </tfoot>
                       </table>
                     </div>
                   </section>
@@ -143,6 +210,18 @@ export default function PurchaseOrderDetailPage() {
                         { label: t('fields.note'), value: o.note },
                         { label: t('fields.createdBy'), value: o.createdBy },
                         { label: t('fields.createdAt'), value: fmt.dateTime(o.createdAt) },
+                        {
+                          label: t('fields.submittedAt'),
+                          value: o.submittedAt ? fmt.dateTime(o.submittedAt) : null,
+                        },
+                        { label: t('fields.decidedBy'), value: o.decidedBy },
+                        {
+                          label: t('fields.decidedAt'),
+                          value: o.decidedAt ? fmt.dateTime(o.decidedAt) : null,
+                        },
+                        ...(o.status === 'cancelled'
+                          ? [{ label: t('fields.cancelReason'), value: o.cancelReason }]
+                          : []),
                         { label: t('fields.updatedAt'), value: fmt.dateTime(o.updatedAt) },
                       ]}
                     />
@@ -150,6 +229,7 @@ export default function PurchaseOrderDetailPage() {
                   {can('audit.read') && (
                     <DetailSection title={t('detail.activity')}>
                       <AuditTimeline
+                        key={o.updatedAt}
                         source={{
                           kind: 'record',
                           resourceType: 'purchaseOrders',

@@ -4,6 +4,7 @@ import type {
   PurchaseOrderInput,
   PurchaseOrderListQuery,
   PurchaseOrderPage,
+  TransitionInput,
 } from './types';
 
 const path = (id: string) => `/purchase-orders/${encodeURIComponent(id)}`;
@@ -16,4 +17,7 @@ export const purchaseOrdersService = {
   create: (input: PurchaseOrderInput) => api.post<PurchaseOrder>('/purchase-orders', input),
   /** Gửi nguyên đơn (đầu đơn + toàn bộ dòng) vì dòng hàng là một khối. */
   update: (id: string, input: PurchaseOrderInput) => api.patch<PurchaseOrder>(path(id), input),
+  /** Mutation chuyển trạng thái (PO-R01, R11): không retry. */
+  transition: (id: string, input: TransitionInput) =>
+    api.post<PurchaseOrder>(`${path(id)}/transition`, input),
 };

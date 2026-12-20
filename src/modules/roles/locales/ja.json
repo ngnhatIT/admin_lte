@@ -19,7 +19,7 @@
     "roles": "役割と権限",
     "audit": "操作履歴",
     "reports": "レポート",
-    "purchaseOrders": "発注書"
+    "purchase-orders": "発注書"
   },
   "action": {
     "read": "閲覧",
@@ -27,7 +27,8 @@
     "update": "編集",
     "delete": "削除",
     "lock": "ロック",
-    "export": "エクスポート"
+    "export": "エクスポート",
+    "approve": "承認"
   },
   "load": {
     "loading": "データを読み込み中",

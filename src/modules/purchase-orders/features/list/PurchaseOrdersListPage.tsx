@@ -8,12 +8,15 @@ import { Authorized } from '@/foundation/platform/auth';
 import { buttonClasses } from '@/foundation/ui/action/buttonStyles';
 import { StatusBadge } from '@/foundation/ui/display/StatusBadge';
 import { purchaseOrdersService } from '../../api/purchaseOrders.service';
-import type { PurchaseOrder } from '../../api/types';
+import { useFormat } from '@/foundation/platform/i18n';
+import { PO_STATUSES, type PurchaseOrder, type PurchaseOrderStatus } from '../../api/types';
+import { STATUS_TONE } from '../_shared/statusTone';
 
 const fetcher: GridFetcher<PurchaseOrder> = async (q, signal) => {
   const page = await purchaseOrdersService.list(
     {
       search: q.search,
+      status: (q.filters.status as PurchaseOrderStatus | undefined) || undefined,
       sort: q.sort.map((s) => `${s.id}:${s.desc ? 'desc' : 'asc'}`).join(',') || undefined,
       page: q.page,
       pageSize: q.pageSize,
@@ -25,6 +28,7 @@ const fetcher: GridFetcher<PurchaseOrder> = async (q, signal) => {
 
 export default function PurchaseOrdersListPage() {
   const { t, i18n } = useTranslation('purchaseOrders');
+  const fmt = useFormat();
   const columns = useMemo<GridColumn<PurchaseOrder>[]>(
     () => [
       {
@@ -60,6 +64,15 @@ export default function PurchaseOrdersListPage() {
         accessor: (o) => o.lines.length,
       },
       {
+        id: 'total',
+        header: t('totals.total'),
+        type: 'decimal',
+        accessor: (o) => o.total,
+        sortable: true,
+        align: 'right',
+        cell: (o) => fmt.currency(o.total, o.currency),
+      },
+      {
         id: 'expectedDate',
         header: t('fields.expectedDate'),
         type: 'date',
@@ -71,7 +84,10 @@ export default function PurchaseOrdersListPage() {
         header: t('fields.status'),
         type: 'enum',
         accessor: (o) => o.status,
-        cell: (o) => <StatusBadge tone="neutral">{t(`status.${o.status}`)}</StatusBadge>,
+        sortable: true,
+        cell: (o) => (
+          <StatusBadge tone={STATUS_TONE[o.status]}>{t(`status.${o.status}`)}</StatusBadge>
+        ),
       },
       {
         id: 'createdAt',
@@ -79,6 +95,18 @@ export default function PurchaseOrdersListPage() {
         type: 'datetime',
         accessor: (o) => o.createdAt,
         sortable: true,
+      },
+    ],
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [t, i18n.language],
+  );
+
+  const filters = useMemo(
+    () => [
+      {
+        id: 'status',
+        label: t('grid.filterStatus'),
+        options: PO_STATUSES.map((s) => ({ value: s, label: t(`status.${s}`) })),
       },
     ],
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -96,8 +124,9 @@ export default function PurchaseOrdersListPage() {
         fetcher={fetcher}
         getRowId={(o) => o.id}
         getRowLabel={(o) => o.code}
+        filters={filters}
         toolbarActions={
-          <Authorized permission="purchaseOrders.create">
+          <Authorized permission="purchase-orders.create">
             {() => (
               <Link to="/purchase-orders/new" className={buttonClasses('primary', 'md', false)}>
                 <Plus aria-hidden className="size-4" />

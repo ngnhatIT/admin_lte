@@ -19,7 +19,7 @@
     "roles": "Roles and permissions",
     "audit": "Activity log",
     "reports": "Reports",
-    "purchaseOrders": "Purchase orders"
+    "purchase-orders": "Purchase orders"
   },
   "action": {
     "read": "View",
@@ -27,7 +27,8 @@
     "update": "Edit",
     "delete": "Delete",
     "lock": "Lock",
-    "export": "Export"
+    "export": "Export",
+    "approve": "Approve"
   },
   "load": {
     "loading": "Loading data",

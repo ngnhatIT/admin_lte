@@ -1,5 +1,18 @@
 import { useQuery } from '@tanstack/react-query';
-import { History, Lock, LogIn, LogOut, Pencil, Plus, Trash2, type LucideIcon } from 'lucide-react';
+import {
+  Ban,
+  Check,
+  History,
+  Lock,
+  LogIn,
+  LogOut,
+  Pencil,
+  Plus,
+  Send,
+  Trash2,
+  X,
+  type LucideIcon,
+} from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { DEFAULT_TIME_ZONE, useFormat } from '@/foundation/platform/i18n';
 import { LoadState } from '@/foundation/templates';
@@ -16,6 +29,10 @@ const ACTION: Record<string, { icon: LucideIcon; tone: StatBoxTone }> = {
   update: { icon: Pencil, tone: 'info' },
   delete: { icon: Trash2, tone: 'danger' },
   lock: { icon: Lock, tone: 'warning' },
+  submit: { icon: Send, tone: 'info' },
+  approve: { icon: Check, tone: 'success' },
+  reject: { icon: X, tone: 'danger' },
+  cancel: { icon: Ban, tone: 'warning' },
 };
 const LIMIT = 20;
 

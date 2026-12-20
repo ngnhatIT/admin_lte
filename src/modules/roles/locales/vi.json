@@ -19,7 +19,7 @@
     "roles": "Vai trò và quyền",
     "audit": "Nhật ký hoạt động",
     "reports": "Báo cáo",
-    "purchaseOrders": "Đơn mua hàng"
+    "purchase-orders": "Đơn mua hàng"
   },
   "action": {
     "read": "Xem",
@@ -27,7 +27,8 @@
     "update": "Sửa",
     "delete": "Xóa",
     "lock": "Khóa",
-    "export": "Xuất dữ liệu"
+    "export": "Xuất dữ liệu",
+    "approve": "Duyệt"
   },
   "load": {
     "loading": "Đang tải dữ liệu",

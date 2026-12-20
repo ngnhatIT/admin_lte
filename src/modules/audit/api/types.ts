@@ -1,5 +1,16 @@
 // Hợp đồng API Audit (chỉ đọc) — giả định theo PC-31, chưa có openapi.yaml (D-03). Backend là nguồn tin cậy.
-export const AUDIT_ACTIONS = ['sign-in', 'sign-out', 'create', 'update', 'delete', 'lock'] as const;
+export const AUDIT_ACTIONS = [
+  'sign-in',
+  'sign-out',
+  'create',
+  'update',
+  'delete',
+  'lock',
+  'submit',
+  'approve',
+  'reject',
+  'cancel',
+] as const;
 export type AuditAction = (typeof AUDIT_ACTIONS)[number];
 export const AUDIT_RESULTS = ['success', 'denied', 'failed'] as const;
 export type AuditResult = (typeof AUDIT_RESULTS)[number];

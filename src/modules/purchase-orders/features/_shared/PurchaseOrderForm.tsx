@@ -1,8 +1,8 @@
-// Form master-detail: đầu đơn + dòng hàng (SKU, số lượng). Chưa có thành tiền vì thuế/làm tròn chưa chốt (D-09).
+// Form master-detail: đầu đơn + dòng hàng (SKU, số lượng, đơn giá, thuế suất). Tiền chỉ xem trước, server tính lại (PO-R10).
 import { useMemo, useRef, useState } from 'react';
 import { Link, useNavigate } from 'react-router';
 import { useQueryClient } from '@tanstack/react-query';
-import { useFieldArray } from 'react-hook-form';
+import { Controller, useFieldArray, useWatch } from 'react-hook-form';
 import { useTranslation } from 'react-i18next';
 import { Plus, Trash2 } from 'lucide-react';
 import {
@@ -16,9 +16,21 @@ import { Button } from '@/foundation/ui/action/Button';
 import { IconButton } from '@/foundation/ui/action/IconButton';
 import { buttonClasses } from '@/foundation/ui/action/buttonStyles';
 import { cardCls } from '@/foundation/ui/display/cardStyles';
+import { useFormat } from '@/foundation/platform/i18n';
+import { Alert } from '@/foundation/ui/feedback/Alert';
 import { Input } from '@/foundation/ui/input/Input';
+import { Select } from '@/foundation/ui/input/Select';
+import { productsService } from '@/modules/products';
 import { Textarea } from '@/foundation/ui/input/Textarea';
 import { purchaseOrdersService } from '../../api/purchaseOrders.service';
+import {
+  CURRENCY,
+  PRICE_RE,
+  TAX_RATES,
+  computeTotals,
+  lineCents,
+  fromCents,
+} from '../../api/money';
 import { MAX_LINES, type PurchaseOrder } from '../../api/types';
 import { emptyLine, makePoSchema, toForm, toRequest, type PoFormValues } from './poFormModel';
 
@@ -72,6 +84,48 @@ export function PurchaseOrderForm({ mode, initial, order }: Props) {
   });
   const { form } = f;
   const lines = useFieldArray({ control: form.control, name: 'lines' });
+  const fmt = useFormat();
+  const money = (v: string | null) => (v === null ? '—' : fmt.currency(v, CURRENCY));
+  // Xem trước tiền chỉ với dòng đã hợp lệ; tổng chỉ hiện khi mọi dòng hợp lệ.
+  const watched = useWatch({ control: form.control, name: 'lines' });
+  const ok = (l: { quantity: string; unitPrice: string }) =>
+    /^[1-9]\d{0,6}$/.test(l.quantity) && PRICE_RE.test(l.unitPrice);
+  const preview = watched.map((l) =>
+    ok(l)
+      ? fromCents(
+          lineCents({
+            unitPrice: l.unitPrice,
+            quantity: Number(l.quantity),
+            taxRate: Number(l.taxRate),
+          }).amount,
+        )
+      : null,
+  );
+  const totals =
+    watched.length > 0 && watched.every(ok)
+      ? computeTotals(
+          watched.map((l) => ({
+            unitPrice: l.unitPrice,
+            quantity: Number(l.quantity),
+            taxRate: Number(l.taxRate),
+          })),
+        )
+      : null;
+  // Gợi ý đơn giá từ giá sản phẩm khi nhập SKU và ô đơn giá còn trống (PO-R08).
+  const suggestPrice = (i: number, sku: string) => {
+    if (!/^\d{4,12}$/.test(sku) || form.getValues(`lines.${i}.unitPrice`)) return;
+    productsService
+      .list({ search: sku, pageSize: 25 })
+      .then((page) => {
+        const p = page.rows.find((r) => r.sku === sku);
+        if (p && !form.getValues(`lines.${i}.unitPrice`))
+          form.setValue(`lines.${i}.unitPrice`, p.price, {
+            shouldDirty: true,
+            shouldValidate: true,
+          });
+      })
+      .catch(() => undefined); // chỉ là gợi ý: lỗi thì người dùng tự nhập, server vẫn kiểm
+  };
   const formRef = useRef<HTMLFormElement>(null);
   useSubmitHotkeys(formRef);
   const { confirmLeave } = useDirtyGuard({
@@ -96,6 +150,8 @@ export function PurchaseOrderForm({ mode, initial, order }: Props) {
   lines.fields.forEach((_, i) => {
     labels[`lines.${i}.sku`] = t('lines.skuOf', { n: i + 1 });
     labels[`lines.${i}.quantity`] = t('lines.quantityOf', { n: i + 1 });
+    labels[`lines.${i}.unitPrice`] = t('lines.unitPriceOf', { n: i + 1 });
+    labels[`lines.${i}.taxRate`] = t('lines.taxRateOf', { n: i + 1 });
   });
   const linesError = errors.lines?.message ?? errors.lines?.root?.message;
   const cancelTo = order ? `/purchase-orders/${encodeURIComponent(order.id)}` : '/purchase-orders';
@@ -109,6 +165,7 @@ export function PurchaseOrderForm({ mode, initial, order }: Props) {
       aria-label={t(`form.title.${mode}`)}
     >
       <p className="text-text-secondary text-sm">{t('form.requiredNote')}</p>
+      {order?.status === 'rejected' && <Alert tone="info">{t('form.rejectedNote')}</Alert>}
       <ErrorSummary
         items={f.summary}
         labels={labels}
@@ -156,9 +213,9 @@ export function PurchaseOrderForm({ mode, initial, order }: Props) {
           {lines.fields.map((field, i) => (
             <li
               key={field.id}
-              className="border-border grid items-start gap-3 rounded-md border p-3 sm:grid-cols-[2rem_1fr_10rem_auto]"
+              className="border-border grid items-start gap-3 rounded-md border p-3 sm:grid-cols-2 lg:grid-cols-[1.5rem_minmax(7rem,1fr)_6rem_8rem_7rem_8rem_auto]"
             >
-              <span aria-hidden className="text-text-secondary pt-8 text-sm tabular-nums">
+              <span aria-hidden className="text-text-secondary text-sm tabular-nums lg:pt-8">
                 {i + 1}
               </span>
               <Input
@@ -167,7 +224,9 @@ export function PurchaseOrderForm({ mode, initial, order }: Props) {
                 autoComplete="off"
                 error={errors.lines?.[i]?.sku?.message}
                 {...req}
-                {...form.register(`lines.${i}.sku`)}
+                {...form.register(`lines.${i}.sku`, {
+                  onBlur: (e: { target: { value: string } }) => suggestPrice(i, e.target.value),
+                })}
               />
               <Input
                 label={t('lines.quantityOf', { n: i + 1 })}
@@ -177,8 +236,35 @@ export function PurchaseOrderForm({ mode, initial, order }: Props) {
                 {...req}
                 {...form.register(`lines.${i}.quantity`)}
               />
+              <Input
+                label={t('lines.unitPriceOf', { n: i + 1 })}
+                inputMode="decimal"
+                autoComplete="off"
+                error={errors.lines?.[i]?.unitPrice?.message}
+                {...req}
+                {...form.register(`lines.${i}.unitPrice`)}
+              />
+              <Controller
+                control={form.control}
+                name={`lines.${i}.taxRate`}
+                render={({ field: f2 }) => (
+                  <Select
+                    label={t('lines.taxRateOf', { n: i + 1 })}
+                    value={f2.value}
+                    onValueChange={f2.onChange}
+                    options={TAX_RATES.map((r) => ({ value: String(r), label: `${r}%` }))}
+                    {...req}
+                  />
+                )}
+              />
+              <div className="flex flex-col gap-1 text-sm">
+                <span className="text-text-secondary">{t('lines.amountOf', { n: i + 1 })}</span>
+                <output className="text-text py-2 text-right tabular-nums lg:text-left">
+                  {money(preview[i] ?? null)}
+                </output>
+              </div>
               <IconButton
-                className="sm:mt-6"
+                className="lg:mt-6"
                 label={t('lines.remove', { n: i + 1 })}
                 icon={<Trash2 aria-hidden className="size-4" />}
                 disabled={lines.fields.length === 1}
@@ -187,6 +273,19 @@ export function PurchaseOrderForm({ mode, initial, order }: Props) {
             </li>
           ))}
         </ol>
+        <div className="ml-auto w-full max-w-xs text-sm">
+          <dl aria-live="polite" className="grid grid-cols-2 gap-x-4 gap-y-1">
+            <dt className="text-text-secondary">{t('totals.subtotal')}</dt>
+            <dd className="text-right tabular-nums">{money(totals?.subtotal ?? null)}</dd>
+            <dt className="text-text-secondary">{t('totals.tax')}</dt>
+            <dd className="text-right tabular-nums">{money(totals?.taxTotal ?? null)}</dd>
+            <dt className="text-text font-semibold">{t('totals.total')}</dt>
+            <dd className="text-right font-semibold tabular-nums">
+              {money(totals?.total ?? null)}
+            </dd>
+          </dl>
+          <p className="text-text-secondary mt-1 text-xs">{t('totals.previewNote')}</p>
+        </div>
         <div>
           <Button
             variant="secondary"

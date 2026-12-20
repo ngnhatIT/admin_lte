@@ -1,0 +1,232 @@
+// Nút chuyển trạng thái theo `actions` server trả (PO-R01, R04–R07, R11). Không retry khi mất kết quả (PC-25).
+import { useState } from 'react';
+import { useTranslation } from 'react-i18next';
+import { isApiError } from '@/foundation/platform/api';
+import { Button } from '@/foundation/ui/action/Button';
+import { Alert } from '@/foundation/ui/feedback/Alert';
+import { OutcomeBanner } from '@/foundation/ui/feedback/OutcomeBanner';
+import { AlertDialog } from '@/foundation/ui/overlay/AlertDialog';
+import { Dialog } from '@/foundation/ui/overlay/Dialog';
+import { Textarea } from '@/foundation/ui/input/Textarea';
+import { purchaseOrdersService } from '../../api/purchaseOrders.service';
+import {
+  REASON_MAX,
+  TARGET_STATUS,
+  type PurchaseOrder,
+  type TransitionAction,
+} from '../../api/types';
+
+interface Props {
+  order: PurchaseOrder;
+  onDone: (o: PurchaseOrder, action: TransitionAction) => void;
+  /** Đọc lại đơn (Kiểm tra lại); trả bản mới nhất. */
+  reload: () => Promise<PurchaseOrder | undefined>;
+}
+
+type Outcome = {
+  kind: 'failed' | 'unknown';
+  action: TransitionAction;
+  message: string;
+  reference?: string;
+};
+
+export function TransitionBar({ order, onDone, reload }: Props) {
+  const { t } = useTranslation('purchaseOrders');
+  const [busy, setBusy] = useState<TransitionAction | null>(null);
+  const [dialog, setDialog] = useState<TransitionAction | null>(null);
+  const [reason, setReason] = useState('');
+  const [reasonError, setReasonError] = useState<string | null>(null);
+  const [outcome, setOutcome] = useState<Outcome | null>(null);
+  const [checking, setChecking] = useState(false);
+  const has = (a: TransitionAction) => order.actions.includes(a);
+
+  const run = async (action: TransitionAction, why?: string) => {
+    if (busy || outcome?.kind === 'unknown') return; // FM-18: không gửi trùng, không gửi lại khi chưa rõ kết quả
+    setBusy(action);
+    setOutcome(null);
+    try {
+      const saved = await purchaseOrdersService.transition(order.id, {
+        action,
+        expectedStatus: order.status,
+        reason: why,
+      });
+      setDialog(null);
+      setReason('');
+      onDone(saved, action);
+    } catch (e) {
+      const field = isApiError(e) ? e.fieldErrors : undefined;
+      if (field?.reason) {
+        setReasonError(field.reason);
+        return;
+      }
+      setDialog(null);
+      setOutcome({
+        kind: isApiError(e) && e.outcome === 'unknown' ? 'unknown' : 'failed',
+        action,
+        message:
+          (isApiError(e) && (field?.expectedDate ?? errorText(e.code))) ||
+          (isApiError(e) ? e.safeMessage : t('transition.failed')),
+        reference: isApiError(e) ? e.correlationId : undefined,
+      });
+    } finally {
+      setBusy(null);
+    }
+  };
+  const errorText = (code?: string) =>
+    code &&
+    ['PO_STATUS_CHANGED', 'PO_OWN_ORDER', 'PO_OVER_LIMIT', 'PO_INVALID_TRANSITION'].includes(code)
+      ? t(`transition.error.${code}`)
+      : null;
+
+  // Kiểm tra lại: chỉ đọc. Đã đúng trạng thái đích → coi như xong; chưa → cho làm lại.
+  const check = async () => {
+    if (!outcome) return;
+    setChecking(true);
+    try {
+      const cur = await reload();
+      if (cur && cur.status === TARGET_STATUS[outcome.action]) onDone(cur, outcome.action);
+      setOutcome(null);
+    } catch {
+      // Không đọc được: giữ banner, vẫn không cho gửi lại.
+    } finally {
+      setChecking(false);
+    }
+  };
+
+  const openReason = (a: 'reject' | 'cancel') => {
+    setReason('');
+    setReasonError(null);
+    setDialog(a);
+  };
+  const submitReason = () => {
+    const r = reason.trim();
+    if (dialog === 'reject' && !r) return setReasonError(t('transition.reasonRequired'));
+    if (r.length > REASON_MAX) return setReasonError(t('v.max', { count: REASON_MAX }));
+    void run(dialog!, r || undefined);
+  };
+
+  if (!order.actions.some((a) => a !== 'edit') && !outcome && !order.approvalBlock) return null;
+  return (
+    <div className="flex flex-col gap-3">
+      {order.approvalBlock && (
+        <Alert tone="info">
+          {order.approvalBlock.reason === 'own'
+            ? t('transition.block.own')
+            : t('transition.block.limit', { limit: order.approvalBlock.limit })}
+        </Alert>
+      )}
+      {outcome?.kind === 'failed' && (
+        <Alert tone="danger" title={t('transition.failedTitle')}>
+          {outcome.message}
+          {outcome.reference && (
+            <>
+              {' '}
+              {t('load.reference')}: <code className="font-mono">{outcome.reference}</code>
+            </>
+          )}
+        </Alert>
+      )}
+      {outcome?.kind === 'unknown' && (
+        <OutcomeBanner
+          title={t('transition.unknownTitle')}
+          message={t('transition.unknownBody')}
+          reference={outcome.reference ?? ''}
+          referenceLabel={t('load.reference')}
+          actions={
+            <Button size="sm" loading={checking} onClick={() => void check()}>
+              {t('transition.check')}
+            </Button>
+          }
+        />
+      )}
+      <div className="flex flex-wrap gap-2">
+        {has('submit') && (
+          <AlertDialog
+            title={t('transition.submitTitle', { code: order.code })}
+            description={t('transition.submitDescription')}
+            confirmLabel={t('transition.submit')}
+            cancelLabel={t('form.cancel')}
+            onConfirm={() => void run('submit')}
+            trigger={
+              <Button
+                variant="primary"
+                loading={busy === 'submit'}
+                disabled={outcome?.kind === 'unknown'}
+              >
+                {t('transition.submit')}
+              </Button>
+            }
+          />
+        )}
+        {has('approve') && (
+          <AlertDialog
+            title={t('transition.approveTitle', { code: order.code })}
+            description={t('transition.approveDescription', {
+              total: order.total,
+              currency: order.currency,
+            })}
+            confirmLabel={t('transition.approve')}
+            cancelLabel={t('form.cancel')}
+            onConfirm={() => void run('approve')}
+            trigger={
+              <Button
+                variant="primary"
+                loading={busy === 'approve'}
+                disabled={outcome?.kind === 'unknown'}
+              >
+                {t('transition.approve')}
+              </Button>
+            }
+          />
+        )}
+        {has('reject') && (
+          <Button
+            variant="danger"
+            disabled={outcome?.kind === 'unknown'}
+            onClick={() => openReason('reject')}
+          >
+            {t('transition.reject')}
+          </Button>
+        )}
+        {has('cancel') && (
+          <Button
+            variant="secondary"
+            disabled={outcome?.kind === 'unknown'}
+            onClick={() => openReason('cancel')}
+          >
+            {t('transition.cancel')}
+          </Button>
+        )}
+      </div>
+      <Dialog
+        open={dialog === 'reject' || dialog === 'cancel'}
+        onOpenChange={(o) => !o && !busy && setDialog(null)}
+        title={dialog ? t(`transition.${dialog}Title`, { code: order.code }) : ''}
+        closeLabel={t('form.cancel')}
+        footer={
+          <>
+            <Button variant="secondary" disabled={!!busy} onClick={() => setDialog(null)}>
+              {t('form.cancel')}
+            </Button>
+            <Button variant="danger" loading={!!busy} onClick={submitReason}>
+              {dialog ? t(`transition.${dialog}Confirm`) : ''}
+            </Button>
+          </>
+        }
+      >
+        <Textarea
+          label={dialog === 'reject' ? t('transition.rejectReason') : t('transition.cancelReason')}
+          required={dialog === 'reject'}
+          rows={3}
+          maxLength={REASON_MAX}
+          value={reason}
+          error={reasonError ?? undefined}
+          onChange={(e) => {
+            setReason(e.target.value);
+            setReasonError(null);
+          }}
+        />
+      </Dialog>
+    </div>
+  );
+}

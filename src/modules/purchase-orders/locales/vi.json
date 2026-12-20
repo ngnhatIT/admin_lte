@@ -2,7 +2,8 @@
   "title": "Đơn mua hàng",
   "create": "Tạo đơn mua hàng",
   "grid": {
-    "caption": "Danh sách đơn mua hàng"
+    "caption": "Danh sách đơn mua hàng",
+    "filterStatus": "Trạng thái"
   },
   "crumb": {
     "new": "Tạo mới",
@@ -10,7 +11,11 @@
     "edit": "Sửa"
   },
   "status": {
-    "draft": "Nháp"
+    "draft": "Nháp",
+    "submitted": "Chờ duyệt",
+    "approved": "Đã duyệt",
+    "rejected": "Bị từ chối",
+    "cancelled": "Đã hủy"
   },
   "fields": {
     "code": "Mã đơn",
@@ -21,11 +26,15 @@
     "lineCount": "Số dòng",
     "createdBy": "Người lập",
     "createdAt": "Ngày lập",
-    "updatedAt": "Cập nhật lần cuối"
+    "updatedAt": "Cập nhật lần cuối",
+    "submittedAt": "Ngày gửi duyệt",
+    "decidedBy": "Người duyệt/từ chối",
+    "decidedAt": "Ngày duyệt/từ chối",
+    "cancelReason": "Lý do hủy"
   },
   "lines": {
     "title": "Dòng hàng",
-    "hint": "Nhập SKU sản phẩm và số lượng. Mỗi SKU một dòng. Thành tiền sẽ có khi chốt quy tắc thuế và làm tròn.",
+    "hint": "Nhập SKU, số lượng, đơn giá và thuế suất. Đơn giá tự gợi ý theo giá sản phẩm khi ô còn trống. Mỗi SKU một dòng.",
     "skuOf": "SKU dòng {{n}}",
     "quantityOf": "Số lượng dòng {{n}}",
     "remove": "Xóa dòng {{n}}",
@@ -34,7 +43,14 @@
     "product": "Sản phẩm",
     "quantity": "Số lượng",
     "unit": "Đơn vị",
-    "missing": "Sản phẩm không còn tồn tại"
+    "missing": "Sản phẩm không còn tồn tại",
+    "unitPriceOf": "Đơn giá dòng {{n}}",
+    "taxRateOf": "Thuế suất dòng {{n}}",
+    "amountOf": "Thành tiền dòng {{n}}",
+    "unitPrice": "Đơn giá",
+    "taxRate": "Thuế suất",
+    "tax": "Tiền thuế",
+    "amount": "Thành tiền"
   },
   "form": {
     "title": {
@@ -44,7 +60,8 @@
     "requiredNote": "Trường có dấu * là bắt buộc.",
     "save": "Lưu nháp",
     "saving": "Đang lưu",
-    "cancel": "Hủy"
+    "cancel": "Hủy",
+    "rejectedNote": "Đơn đang bị từ chối. Lưu thay đổi sẽ đưa đơn về Nháp và xóa lý do từ chối."
   },
   "detail": {
     "back": "Đơn mua hàng",
@@ -55,8 +72,13 @@
     "none": "Chưa có",
     "notice": {
       "created": "Đã tạo đơn mua hàng (nháp).",
-      "updated": "Đã lưu thay đổi."
-    }
+      "updated": "Đã lưu thay đổi.",
+      "submit": "Đã gửi duyệt.",
+      "approve": "Đã duyệt đơn.",
+      "reject": "Đã từ chối đơn.",
+      "cancel": "Đã hủy đơn."
+    },
+    "rejectedTitle": "Bị từ chối bởi {{name}}"
   },
   "v": {
     "required": "Vui lòng nhập trường này.",
@@ -66,7 +88,8 @@
     "quantity": "Số lượng là số nguyên từ 1.",
     "linesMin": "Cần ít nhất một dòng hàng.",
     "linesMax": "Tối đa {{count}} dòng.",
-    "duplicate": "SKU đã có ở dòng khác."
+    "duplicate": "SKU đã có ở dòng khác.",
+    "price": "Đơn giá là số ≥ 0, tối đa 3 chữ số thập phân."
   },
   "load": {
     "loading": "Đang tải đơn mua hàng",
@@ -77,5 +100,43 @@
     "errorHint": "Vui lòng thử lại sau.",
     "retry": "Thử lại",
     "reference": "Mã tham chiếu"
+  },
+  "totals": {
+    "subtotal": "Tạm tính",
+    "tax": "Thuế",
+    "total": "Tổng cộng",
+    "previewNote": "Xem trước; số chính thức do hệ thống tính khi lưu (làm tròn half-up từng dòng)."
+  },
+  "transition": {
+    "submit": "Gửi duyệt",
+    "approve": "Duyệt",
+    "reject": "Từ chối",
+    "cancel": "Hủy đơn",
+    "submitTitle": "Gửi duyệt đơn {{code}}?",
+    "submitDescription": "Sau khi gửi, đơn không sửa được trừ khi bị từ chối.",
+    "approveTitle": "Duyệt đơn {{code}}?",
+    "approveDescription": "Tổng đơn {{total}} {{currency}}. Duyệt xong không hoàn tác được.",
+    "rejectTitle": "Từ chối đơn {{code}}",
+    "rejectConfirm": "Từ chối đơn",
+    "rejectReason": "Lý do từ chối",
+    "cancelTitle": "Hủy đơn {{code}}",
+    "cancelConfirm": "Hủy đơn",
+    "cancelReason": "Lý do hủy (không bắt buộc)",
+    "reasonRequired": "Vui lòng nhập lý do từ chối.",
+    "failed": "Không thực hiện được.",
+    "failedTitle": "Không thực hiện được thao tác",
+    "unknownTitle": "Chưa rõ thao tác đã được ghi nhận",
+    "unknownBody": "Kết nối bị gián đoạn. Đừng thao tác lại; bấm Kiểm tra lại để xem trạng thái hiện tại của đơn.",
+    "check": "Kiểm tra lại",
+    "block": {
+      "own": "Bạn lập đơn này nên không thể tự duyệt hoặc từ chối. Người khác có quyền duyệt sẽ xử lý.",
+      "limit": "Tổng đơn vượt hạn mức duyệt của bạn ({{limit}} USD). Bạn vẫn có thể từ chối; đơn cần người có hạn mức cao hơn duyệt."
+    },
+    "error": {
+      "PO_STATUS_CHANGED": "Đơn đã được người khác đổi trạng thái. Hãy tải lại để xem bản mới nhất.",
+      "PO_OWN_ORDER": "Bạn không thể duyệt đơn do chính mình lập.",
+      "PO_OVER_LIMIT": "Tổng đơn vượt hạn mức duyệt của bạn.",
+      "PO_INVALID_TRANSITION": "Thao tác này không còn hợp lệ với trạng thái hiện tại của đơn."
+    }
   }
 }

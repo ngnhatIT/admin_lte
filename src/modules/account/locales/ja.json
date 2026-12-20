@@ -28,14 +28,15 @@
     "roles": "役割と権限",
     "audit": "操作履歴",
     "reports": "レポート",
-    "purchaseOrders": "発注書"
+    "purchase-orders": "発注書"
   },
   "action": {
     "read": "閲覧",
     "create": "作成",
     "update": "編集",
     "delete": "削除",
-    "lock": "ロック"
+    "lock": "ロック",
+    "approve": "承認"
   },
   "language": {
     "vi": "Tiếng Việt",

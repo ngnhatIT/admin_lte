@@ -1,37 +1,118 @@
-// Đơn mua hàng (Roadmap 38, phần không phụ thuộc quy tắc nghiệp vụ): chỉ Nháp, không thành tiền.
+// Đơn mua hàng theo quy tắc PO-R01…R12 (docs/superpowers/plans/2026-12-20-eaf-v2-step-38.md).
+// Server tính tiền, quyết định thao tác được phép và chặn chuyển trạng thái sai; client không được tin.
 import { http } from 'msw';
-import { MAX_LINES, type PurchaseOrder, type PurchaseOrderInput } from '@/modules/purchase-orders';
+import {
+  CURRENCY,
+  MAX_LINES,
+  PRICE_RE,
+  REASON_MAX,
+  TAX_RATES,
+  computeTotals,
+  type PurchaseOrder,
+  type PurchaseOrderAction,
+  type PurchaseOrderInput,
+  type PurchaseOrderStatus,
+  type TaxRate,
+  type TransitionInput,
+} from '@/modules/purchase-orders';
+import type { MockAccount } from '../fixtures/accounts';
 import { buildPurchaseOrders } from '../fixtures/purchaseOrders';
 import { record } from './auditLog';
 import { currentAccount, fail, guard, maybeNoReply, respond } from './common';
 import { productsDb } from './products';
 
-interface Stored extends Omit<PurchaseOrder, 'lines'> {
-  lines: { sku: string; quantity: number }[];
+interface StoredLine {
+  sku: string;
+  quantity: number;
+  unitPrice: string;
+  taxRate: TaxRate;
+}
+interface Stored {
+  id: string;
+  code: string;
+  supplier: string;
+  expectedDate: string | null;
+  note: string | null;
+  status: PurchaseOrderStatus;
+  lines: StoredLine[];
+  rejectionReason: string | null;
+  cancelReason: string | null;
+  createdById: string;
+  createdBy: string;
+  createdAt: string;
+  updatedAt: string;
+  submittedAt: string | null;
+  decidedBy: string | null;
+  decidedAt: string | null;
 }
 
+/** PO-R06: hạn mức duyệt (cent) theo vai trò; null = không giới hạn. */
+export const APPROVAL_LIMIT_CENTS: Partial<Record<MockAccount['role'], bigint | null>> = {
+  administrator: null,
+  manager: 1_000_000n,
+};
+const EDITABLE: PurchaseOrderStatus[] = ['draft', 'rejected'];
+const CANCELLABLE: PurchaseOrderStatus[] = ['draft', 'submitted', 'rejected'];
+
 const code = (n: number) => `PO-${String(n).padStart(6, '0')}`;
+const pad = (n: number) => String(n).padStart(2, '0');
+const today = (d = new Date()) => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
+
 let db: Stored[] = [];
 export function resetPurchaseOrders() {
-  db = buildPurchaseOrders().map(({ n, ...s }) => ({
-    ...s,
-    id: `po${n}`,
-    code: code(n),
-    status: 'draft',
-    updatedAt: s.createdAt,
-  }));
+  db = buildPurchaseOrders().map(({ n, ...s }) => {
+    const decided = s.status === 'approved' || s.status === 'rejected';
+    return {
+      ...s,
+      id: `po${n}`,
+      code: code(n),
+      updatedAt: s.createdAt,
+      submittedAt: s.status === 'draft' ? null : s.createdAt,
+      decidedAt: decided ? s.createdAt : null,
+    };
+  });
 }
 resetPurchaseOrders();
 export const purchaseOrdersDb = () => db;
 
-/** Tên và đơn vị tra lúc đọc, để đổi tên sản phẩm thì đơn hiện tên mới. */
-const view = (o: Stored): PurchaseOrder => ({
-  ...o,
-  lines: o.lines.map((l) => {
-    const p = productsDb.find((x) => x.sku === l.sku);
-    return { ...l, productName: p?.name ?? null, unit: p?.unit ?? null };
-  }),
-});
+/** Thao tác được phép và lý do chặn duyệt, theo người đang đăng nhập (PO-R01, R04–R06). */
+function access(o: Stored, a: MockAccount | undefined, totalCents: bigint) {
+  const can = (p: string) => !!a?.permissions.includes(`purchase-orders.${p}`);
+  const actions: PurchaseOrderAction[] = [];
+  let approvalBlock: PurchaseOrder['approvalBlock'] = null;
+  if (can('update') && EDITABLE.includes(o.status)) actions.push('edit');
+  if (can('update') && o.status === 'draft') actions.push('submit');
+  if (can('approve') && o.status === 'submitted' && a) {
+    const limit = APPROVAL_LIMIT_CENTS[a.role];
+    if (o.createdById === a.id) approvalBlock = { reason: 'own' };
+    else {
+      if (limit != null && totalCents > limit)
+        approvalBlock = { reason: 'limit', limit: computeLimit(limit) };
+      else actions.push('approve');
+      actions.push('reject'); // vượt hạn mức vẫn từ chối được (PO-R06)
+    }
+  }
+  if (can('update') && CANCELLABLE.includes(o.status)) actions.push('cancel');
+  return { actions, approvalBlock };
+}
+const computeLimit = (c: bigint) => `${c / 100n}.${String(c % 100n).padStart(2, '0')}`;
+
+/** Tên và đơn vị tra lúc đọc; tiền luôn tính lại từ dòng (PO-R10). */
+function view(o: Stored): PurchaseOrder {
+  const t = computeTotals(o.lines);
+  return {
+    ...o,
+    currency: CURRENCY,
+    subtotal: t.subtotal,
+    taxTotal: t.taxTotal,
+    total: t.total,
+    lines: o.lines.map((l, i) => {
+      const p = productsDb.find((x) => x.sku === l.sku);
+      return { ...l, productName: p?.name ?? null, unit: p?.unit ?? null, ...t.lines[i]! };
+    }),
+    ...access(o, currentAccount(), t.totalCents),
+  };
+}
 
 /** Kiểm tra phía server: không tin client (trust boundary). */
 export function validatePo(input: unknown) {
@@ -56,6 +137,10 @@ export function validatePo(input: unknown) {
       seen.add(sku);
       if (!(Number.isInteger(l?.quantity) && l.quantity >= 1 && l.quantity <= 1_000_000))
         errors[`lines.${i}.quantity`] = 'Số lượng là số nguyên từ 1.';
+      if (typeof l?.unitPrice !== 'string' || !PRICE_RE.test(l.unitPrice))
+        errors[`lines.${i}.unitPrice`] = 'Đơn giá là số ≥ 0, tối đa 3 chữ số thập phân.';
+      if (!(TAX_RATES as readonly number[]).includes(l?.taxRate))
+        errors[`lines.${i}.taxRate`] = 'Thuế suất không hợp lệ.';
     });
   }
   return errors;
@@ -65,63 +150,80 @@ const clean = (v: PurchaseOrderInput) => ({
   supplier: v.supplier.trim(),
   expectedDate: v.expectedDate ?? null,
   note: v.note?.trim() || null,
-  lines: v.lines.map((l) => ({ sku: l.sku, quantity: l.quantity })),
+  lines: v.lines.map((l) => ({
+    sku: l.sku,
+    quantity: l.quantity,
+    unitPrice: l.unitPrice,
+    taxRate: l.taxRate,
+  })),
 });
 
 export const purchaseOrdersHandlers = [
   http.get('*/api/purchase-orders/:id', async ({ request, params }) => {
-    const sim = await guard(request, 'purchaseOrders.read');
+    const sim = await guard(request, 'purchase-orders.read');
     if (sim) return sim;
     const o = db.find((x) => x.id === params.id);
     return o ? respond(request, view(o)) : fail(request, 404, 'NOT_FOUND');
   }),
 
   http.get('*/api/purchase-orders', async ({ request }) => {
-    const sim = await guard(request, 'purchaseOrders.read');
+    const sim = await guard(request, 'purchase-orders.read');
     if (sim) return sim;
     const q = new URL(request.url).searchParams;
     const search = (q.get('search') ?? '').trim().toLowerCase();
+    const status = q.get('status');
     const pageSize = Math.min(100, Math.max(1, Number(q.get('pageSize')) || 25));
     const page = Math.max(1, Number(q.get('page')) || 1);
     const [key = 'createdAt', dir = 'desc'] = (q.get('sort') ?? 'createdAt:desc')
       .split(',')[0]!
       .split(':');
-    const SORTABLE = ['code', 'supplier', 'expectedDate', 'createdAt'] as const;
-    const k = (SORTABLE as readonly string[]).includes(key)
-      ? (key as (typeof SORTABLE)[number])
-      : 'createdAt';
-    const rows = db
+    const views = db
+      .filter((o) => !status || o.status === status)
       .filter((o) => !search || [o.code, o.supplier].some((s) => s.toLowerCase().includes(search)))
-      .sort((a, b) => {
-        const x = a[k];
-        const y = b[k];
-        if (x === y) return a.id < b.id ? -1 : 1;
-        if (x === null) return 1; // null xếp cuối
-        if (y === null) return -1;
-        return (x < y ? -1 : 1) * (dir === 'desc' ? -1 : 1);
-      });
+      .map(view);
+    const val = (o: PurchaseOrder): string | number | null =>
+      key === 'total'
+        ? Number(o.total)
+        : key === 'code' || key === 'supplier' || key === 'expectedDate' || key === 'status'
+          ? o[key]
+          : o.createdAt;
+    const rows = views.sort((a, b) => {
+      const x = val(a);
+      const y = val(b);
+      if (x === y) return a.id < b.id ? -1 : 1;
+      if (x === null) return 1; // null xếp cuối
+      if (y === null) return -1;
+      return (x < y ? -1 : 1) * (dir === 'desc' ? -1 : 1);
+    });
     return respond(request, {
-      rows: rows.slice((page - 1) * pageSize, page * pageSize).map(view),
+      rows: rows.slice((page - 1) * pageSize, page * pageSize),
       pageInfo: { page, pageSize, totalCount: rows.length },
     });
   }),
 
   http.post('*/api/purchase-orders', async ({ request }) => {
-    const sim = await guard(request, 'purchaseOrders.create');
+    const sim = await guard(request, 'purchase-orders.create');
     if (sim) return sim;
     const input = (await request.json()) as PurchaseOrderInput;
     const errors = validatePo(input);
     if (Object.keys(errors).length) return fail(request, 422, 'VALIDATION', errors);
     const n = Math.max(0, ...db.map((o) => Number(o.id.slice(2)))) + 1;
     const now = new Date().toISOString();
+    const me = currentAccount()!;
     const o: Stored = {
       ...clean(input),
       id: `po${n}`,
       code: code(n),
       status: 'draft',
-      createdBy: currentAccount()?.name ?? '',
+      rejectionReason: null,
+      cancelReason: null,
+      createdById: me.id,
+      createdBy: me.name,
       createdAt: now,
       updatedAt: now,
+      submittedAt: null,
+      decidedBy: null,
+      decidedAt: null,
     };
     db.push(o);
     record('create', 'purchaseOrders', o.code);
@@ -129,16 +231,72 @@ export const purchaseOrdersHandlers = [
     return respond(request, view(o), { status: 201 });
   }),
 
+  // PO-R02: sửa khi Nháp/Bị từ chối; lưu đơn bị từ chối đưa về Nháp.
   http.patch('*/api/purchase-orders/:id', async ({ request, params }) => {
-    const sim = await guard(request, 'purchaseOrders.update');
+    const sim = await guard(request, 'purchase-orders.update');
     if (sim) return sim;
     const o = db.find((x) => x.id === params.id);
     if (!o) return fail(request, 404, 'NOT_FOUND');
+    if (!EDITABLE.includes(o.status)) return fail(request, 409, 'PO_NOT_EDITABLE');
     const input = (await request.json()) as PurchaseOrderInput;
     const errors = validatePo(input);
     if (Object.keys(errors).length) return fail(request, 422, 'VALIDATION', errors);
-    Object.assign(o, clean(input), { updatedAt: new Date().toISOString() });
+    Object.assign(o, clean(input), {
+      status: 'draft',
+      rejectionReason: null,
+      updatedAt: new Date().toISOString(),
+    });
     record('update', 'purchaseOrders', o.code);
+    await maybeNoReply();
+    return respond(request, view(o));
+  }),
+
+  http.post('*/api/purchase-orders/:id/transition', async ({ request, params }) => {
+    const body = (await request.json()) as Partial<TransitionInput>;
+    const perm = body.action === 'approve' || body.action === 'reject' ? 'approve' : 'update';
+    const sim = await guard(request, `purchase-orders.${perm}`);
+    if (sim) return sim;
+    const o = db.find((x) => x.id === params.id);
+    if (!o) return fail(request, 404, 'NOT_FOUND');
+    // PO-R11: đơn đã đổi trạng thái so với lúc người dùng xem → không ghi đè.
+    if (body.expectedStatus !== o.status) return fail(request, 409, 'PO_STATUS_CHANGED');
+    const me = currentAccount()!;
+    const { actions, approvalBlock } = access(o, me, computeTotals(o.lines).totalCents);
+    const action = body.action;
+    if (!action || !actions.includes(action)) {
+      if (approvalBlock?.reason === 'own') return fail(request, 403, 'PO_OWN_ORDER');
+      if (approvalBlock?.reason === 'limit') return fail(request, 403, 'PO_OVER_LIMIT');
+      return fail(request, 409, 'PO_INVALID_TRANSITION');
+    }
+    const reason = typeof body.reason === 'string' ? body.reason.trim() : '';
+    if (reason.length > REASON_MAX)
+      return fail(request, 422, 'VALIDATION', { reason: `Tối đa ${REASON_MAX} ký tự.` });
+    const now = new Date().toISOString();
+    if (action === 'submit') {
+      // PO-R03
+      if (!o.expectedDate)
+        return fail(request, 422, 'VALIDATION', {
+          expectedDate: 'Cần ngày giao dự kiến trước khi gửi duyệt.',
+        });
+      if (o.expectedDate < today())
+        return fail(request, 422, 'VALIDATION', { expectedDate: 'Ngày giao dự kiến đã qua.' });
+      Object.assign(o, { status: 'submitted', submittedAt: now });
+    } else if (action === 'approve') {
+      Object.assign(o, { status: 'approved', decidedBy: me.name, decidedAt: now });
+    } else if (action === 'reject') {
+      if (!reason)
+        return fail(request, 422, 'VALIDATION', { reason: 'Vui lòng nhập lý do từ chối.' });
+      Object.assign(o, {
+        status: 'rejected',
+        rejectionReason: reason,
+        decidedBy: me.name,
+        decidedAt: now,
+      });
+    } else {
+      Object.assign(o, { status: 'cancelled', cancelReason: reason || null });
+    }
+    o.updatedAt = now;
+    record(action, 'purchaseOrders', o.code); // PO-R12
     await maybeNoReply();
     return respond(request, view(o));
   }),

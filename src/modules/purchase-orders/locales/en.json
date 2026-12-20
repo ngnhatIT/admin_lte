@@ -2,7 +2,8 @@
   "title": "Purchase orders",
   "create": "Create purchase order",
   "grid": {
-    "caption": "Purchase orders"
+    "caption": "Purchase orders",
+    "filterStatus": "Status"
   },
   "crumb": {
     "new": "New",
@@ -10,7 +11,11 @@
     "edit": "Edit"
   },
   "status": {
-    "draft": "Draft"
+    "draft": "Draft",
+    "submitted": "Pending approval",
+    "approved": "Approved",
+    "rejected": "Rejected",
+    "cancelled": "Cancelled"
   },
   "fields": {
     "code": "PO number",
@@ -21,11 +26,15 @@
     "lineCount": "Lines",
     "createdBy": "Created by",
     "createdAt": "Created",
-    "updatedAt": "Last updated"
+    "updatedAt": "Last updated",
+    "submittedAt": "Submitted",
+    "decidedBy": "Approved/rejected by",
+    "decidedAt": "Decided",
+    "cancelReason": "Cancellation reason"
   },
   "lines": {
     "title": "Line items",
-    "hint": "Enter the product SKU and quantity, one SKU per line. Amounts will appear once tax and rounding rules are decided.",
+    "hint": "Enter SKU, quantity, unit price and tax rate. The unit price is suggested from the product price when empty. One SKU per line.",
     "skuOf": "Line {{n}} SKU",
     "quantityOf": "Line {{n}} quantity",
     "remove": "Remove line {{n}}",
@@ -34,7 +43,14 @@
     "product": "Product",
     "quantity": "Quantity",
     "unit": "Unit",
-    "missing": "Product no longer exists"
+    "missing": "Product no longer exists",
+    "unitPriceOf": "Line {{n}} unit price",
+    "taxRateOf": "Line {{n}} tax rate",
+    "amountOf": "Line {{n}} amount",
+    "unitPrice": "Unit price",
+    "taxRate": "Tax rate",
+    "tax": "Tax",
+    "amount": "Amount"
   },
   "form": {
     "title": {
@@ -44,7 +60,8 @@
     "requiredNote": "Fields marked * are required.",
     "save": "Save draft",
     "saving": "Saving",
-    "cancel": "Cancel"
+    "cancel": "Cancel",
+    "rejectedNote": "This order was rejected. Saving changes returns it to Draft and clears the rejection reason."
   },
   "detail": {
     "back": "Purchase orders",
@@ -55,8 +72,13 @@
     "none": "Not set",
     "notice": {
       "created": "Purchase order created (draft).",
-      "updated": "Changes saved."
-    }
+      "updated": "Changes saved.",
+      "submit": "Submitted for approval.",
+      "approve": "Order approved.",
+      "reject": "Order rejected.",
+      "cancel": "Order cancelled."
+    },
+    "rejectedTitle": "Rejected by {{name}}"
   },
   "v": {
     "required": "Please fill in this field.",
@@ -66,7 +88,8 @@
     "quantity": "Quantity is a whole number from 1.",
     "linesMin": "Add at least one line.",
     "linesMax": "Up to {{count}} lines.",
-    "duplicate": "This SKU is already on another line."
+    "duplicate": "This SKU is already on another line.",
+    "price": "Unit price is a number ≥ 0 with up to 3 decimals."
   },
   "load": {
     "loading": "Loading purchase order",
@@ -77,5 +100,43 @@
     "errorHint": "Please try again later.",
     "retry": "Retry",
     "reference": "Reference"
+  },
+  "totals": {
+    "subtotal": "Subtotal",
+    "tax": "Tax",
+    "total": "Total",
+    "previewNote": "Preview; the official amounts are calculated by the system on save (rounded half-up per line)."
+  },
+  "transition": {
+    "submit": "Submit for approval",
+    "approve": "Approve",
+    "reject": "Reject",
+    "cancel": "Cancel order",
+    "submitTitle": "Submit {{code}} for approval?",
+    "submitDescription": "After submitting, the order cannot be edited unless it is rejected.",
+    "approveTitle": "Approve {{code}}?",
+    "approveDescription": "Order total {{total}} {{currency}}. Approval cannot be undone.",
+    "rejectTitle": "Reject {{code}}",
+    "rejectConfirm": "Reject order",
+    "rejectReason": "Rejection reason",
+    "cancelTitle": "Cancel {{code}}",
+    "cancelConfirm": "Cancel order",
+    "cancelReason": "Cancellation reason (optional)",
+    "reasonRequired": "Please enter a rejection reason.",
+    "failed": "Could not complete the action.",
+    "failedTitle": "Could not complete the action",
+    "unknownTitle": "Not sure the action was recorded",
+    "unknownBody": "The connection was interrupted. Do not repeat the action; use Check again to see the current status.",
+    "check": "Check again",
+    "block": {
+      "own": "You created this order, so you cannot approve or reject it. Another approver will handle it.",
+      "limit": "The order total exceeds your approval limit ({{limit}} USD). You can still reject it; an approver with a higher limit must approve."
+    },
+    "error": {
+      "PO_STATUS_CHANGED": "Someone else changed the order status. Reload to see the latest version.",
+      "PO_OWN_ORDER": "You cannot approve an order you created.",
+      "PO_OVER_LIMIT": "The order total exceeds your approval limit.",
+      "PO_INVALID_TRANSITION": "This action is no longer valid for the current status."
+    }
   }
 }

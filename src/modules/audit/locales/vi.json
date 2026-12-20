@@ -15,7 +15,11 @@
     "create": "Tạo",
     "update": "Sửa",
     "delete": "Xóa",
-    "lock": "Khóa"
+    "lock": "Khóa",
+    "submit": "Gửi duyệt",
+    "approve": "Duyệt",
+    "reject": "Từ chối",
+    "cancel": "Hủy"
   },
   "result": {
     "success": "Thành công",
