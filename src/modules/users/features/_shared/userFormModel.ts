@@ -80,6 +80,20 @@ export const toRequest = (v: UserFormValues): UserInput => ({
   birthDate: v.birthDate || null,
 });
 
+/**
+ * P0-3: bản server đã chứa mọi field mà lần gửi này định đổi chưa? Không dựa vào `version`
+ * (người khác sửa cũng làm version đổi).
+ */
+export function isPatchApplied(
+  baseline: UserFormValues,
+  submitted: UserFormValues,
+  current: User,
+): boolean {
+  const want = toRequestPatch(baseline, submitted);
+  const have = toRequest(toForm(current)) as unknown as Record<string, unknown>;
+  return Object.entries(want).every(([k, v]) => Object.is(have[k], v));
+}
+
 /** Partial update: chỉ field đổi so với baseline (FM-25). */
 export function toRequestPatch(
   baseline: UserFormValues,

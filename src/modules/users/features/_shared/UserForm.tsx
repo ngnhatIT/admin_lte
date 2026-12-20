@@ -12,6 +12,7 @@ import {
 } from '@/foundation/enterprise/form';
 import { Button } from '@/foundation/ui/action/Button';
 import { buttonClasses } from '@/foundation/ui/action/buttonStyles';
+import { useAuthorization } from '@/foundation/platform/auth';
 import { useDirtyGuard } from '@/foundation/shell';
 import { Alert } from '@/foundation/ui/feedback/Alert';
 import { Input } from '@/foundation/ui/input/Input';
@@ -21,6 +22,7 @@ import { useRoles } from './useRoles';
 import { departmentsService, usersService } from '../../api/users.service';
 import {
   FIELDS,
+  isPatchApplied,
   makeUserSchema,
   toForm,
   toRequest,
@@ -48,6 +50,7 @@ interface Props {
 export function UserForm({ mode, initial, user, source, onSaved, onCancel }: Props) {
   const { t, i18n } = useTranslation('users');
   const roles = useRoles();
+  const { can } = useAuthorization();
   const navigate = useNavigate();
   const qc = useQueryClient();
   const schema = useMemo(() => makeUserSchema(t), [t]);
@@ -77,7 +80,7 @@ export function UserForm({ mode, initial, user, source, onSaved, onCancel }: Pro
     verify: async (v) => {
       if (mode === 'edit' && user) {
         const cur = await usersService.get(user.id);
-        return cur.version !== version.current ? cur : null;
+        return isPatchApplied(baseline, v, cur) ? cur : null;
       }
       const page = await usersService.list({ search: v.code });
       return page.rows.find((u) => u.code === v.code) ?? null;
@@ -165,6 +168,8 @@ export function UserForm({ mode, initial, user, source, onSaved, onCancel }: Pro
         onCheck={() => void f.check()}
         checking={f.checking}
         canCheck
+        notSaved={f.notSaved}
+        checkFailed={f.checkFailed}
       />
 
       {f.phase === 'conflict' && latest && user && (
@@ -251,27 +256,32 @@ export function UserForm({ mode, initial, user, source, onSaved, onCancel }: Pro
               label={t('columns.role')}
               value={field.value}
               onValueChange={field.onChange}
-              options={roles.options}
+              options={roles.assignable}
+              // P0-1: đổi vai trò cần users.assign-role; tạo mới chỉ chọn trong vai trò gán được.
+              disabled={mode === 'edit' && !can('users.assign-role')}
               {...req}
             />
           )}
         />
-        <Controller
-          control={form.control}
-          name="status"
-          render={({ field }) => (
-            <Select
-              label={t('columns.status')}
-              value={field.value}
-              onValueChange={field.onChange}
-              options={(['active', 'locked'] as const).map((s) => ({
-                value: s,
-                label: t(`status.${s}`),
-              }))}
-              {...req}
-            />
-          )}
-        />
+        {/* P0-2: đổi trạng thái cần users.lock, không có thì ẩn ô (PC-10). */}
+        {can('users.lock') && (
+          <Controller
+            control={form.control}
+            name="status"
+            render={({ field }) => (
+              <Select
+                label={t('columns.status')}
+                value={field.value}
+                onValueChange={field.onChange}
+                options={(['active', 'locked'] as const).map((s) => ({
+                  value: s,
+                  label: t(`status.${s}`),
+                }))}
+                {...req}
+              />
+            )}
+          />
+        )}
         <Controller
           control={form.control}
           name="department"

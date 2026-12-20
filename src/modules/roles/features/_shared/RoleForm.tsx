@@ -10,6 +10,7 @@ import {
   useEntityForm,
   useSubmitHotkeys,
 } from '@/foundation/enterprise/form';
+import { useAuthorization } from '@/foundation/platform/auth';
 import { useDirtyGuard } from '@/foundation/shell';
 import { Button } from '@/foundation/ui/action/Button';
 import { buttonClasses } from '@/foundation/ui/action/buttonStyles';
@@ -17,7 +18,14 @@ import { Input } from '@/foundation/ui/input/Input';
 import { rolesService } from '../../api/roles.service';
 import type { Role } from '../../api/types';
 import { PermissionPicker } from './PermissionPicker';
-import { FIELDS, makeRoleSchema, toForm, toRequest, type RoleFormValues } from './roleFormModel';
+import {
+  FIELDS,
+  isRoleApplied,
+  makeRoleSchema,
+  toForm,
+  toRequest,
+  type RoleFormValues,
+} from './roleFormModel';
 import { cardCls } from '@/foundation/ui/display/cardStyles';
 
 interface Props {
@@ -33,6 +41,7 @@ export function RoleForm({ mode, initial, catalog, role, readOnly = false }: Pro
   const { t } = useTranslation('roles');
   const navigate = useNavigate();
   const qc = useQueryClient();
+  const { can } = useAuthorization();
   const schema = useMemo(() => makeRoleSchema(t), [t]);
   const [baseline, setBaseline] = useState(initial);
   const savedOk = useRef(false);
@@ -48,14 +57,15 @@ export function RoleForm({ mode, initial, catalog, role, readOnly = false }: Pro
     toFormValues: (saved: Role) => toForm(saved),
     // Chỉ đọc: hỏi lại xem vai trò đã được ghi chưa, không gửi lại mutation (UX-05, PC-25).
     verify: async (v) => {
-      const m = await rolesService.matrix();
-      const hit = m.roles.find((r) => !r.system && r.name === v.name.trim());
-      if (!hit) return null;
-      const cur = (await rolesService.get(hit.id)).role;
-      return JSON.stringify([...cur.permissions].sort()) ===
-        JSON.stringify([...v.permissions].sort())
-        ? cur
-        : null;
+      // Sửa: tìm theo id (tên có thể đang đổi); tạo: tìm theo tên. Rồi so name + mô tả + quyền.
+      let id = role?.id;
+      if (!id) {
+        const m = await rolesService.matrix();
+        id = m.roles.find((r) => !r.system && r.name === v.name.trim())?.id;
+      }
+      if (!id) return null;
+      const cur = (await rolesService.get(id)).role;
+      return isRoleApplied(cur, v) ? cur : null;
     },
     onSaved: (saved) => {
       setBaseline(toForm(saved));
@@ -105,6 +115,8 @@ export function RoleForm({ mode, initial, catalog, role, readOnly = false }: Pro
         onCheck={() => void f.check()}
         checking={f.checking}
         canCheck
+        notSaved={f.notSaved}
+        checkFailed={f.checkFailed}
       />
 
       <div className="grid max-w-3xl gap-4">
@@ -139,6 +151,7 @@ export function RoleForm({ mode, initial, catalog, role, readOnly = false }: Pro
               value={field.value}
               onChange={field.onChange}
               disabled={readOnly}
+              own={catalog.filter(can)}
               error={err('permissions')}
             />
           )}

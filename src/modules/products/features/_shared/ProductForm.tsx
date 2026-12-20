@@ -19,6 +19,7 @@ import { productsService } from '../../api/products.service';
 import { PRODUCT_CATEGORIES, type Product } from '../../api/types';
 import {
   FIELDS,
+  isPatchApplied,
   makeProductSchema,
   toForm,
   toRequest,
@@ -57,13 +58,12 @@ export function ProductForm({ mode, initial, product }: Props) {
     toFormValues: (saved: Product) => toForm(saved),
     // Chỉ đọc: hỏi lại xem SKU đã được ghi chưa, không gửi lại mutation (UX-05, PC-25).
     verify: async (v) => {
-      const page = await productsService.list({ search: v.sku });
-      const hit = page.rows.find((p) => p.sku === v.sku);
-      if (mode === 'edit' && product && hit) {
+      if (mode === 'edit' && product) {
         const cur = await productsService.get(product.id);
-        return JSON.stringify(toForm(cur)) === JSON.stringify(v) ? cur : null;
+        return isPatchApplied(baseline, v, cur) ? cur : null;
       }
-      return mode === 'create' ? (hit ?? null) : null;
+      const page = await productsService.list({ search: v.sku });
+      return page.rows.find((p) => p.sku === v.sku) ?? null;
     },
     onSaved: (saved) => {
       setBaseline(toForm(saved));
@@ -113,6 +113,8 @@ export function ProductForm({ mode, initial, product }: Props) {
         onCheck={() => void f.check()}
         checking={f.checking}
         canCheck
+        notSaved={f.notSaved}
+        checkFailed={f.checkFailed}
       />
 
       <div className="grid gap-4 sm:grid-cols-2">

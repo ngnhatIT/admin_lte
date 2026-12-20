@@ -184,6 +184,8 @@ export function PurchaseOrderForm({ mode, initial, order }: Props) {
         onCheck={() => void f.check()}
         checking={f.checking}
         canCheck={mode === 'edit'}
+        notSaved={f.notSaved}
+        checkFailed={f.checkFailed}
       />
 
       <div className="grid gap-4 sm:grid-cols-2">

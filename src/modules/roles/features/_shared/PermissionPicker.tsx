@@ -23,14 +23,18 @@ export function PermissionPicker({
   onChange,
   disabled,
   error,
+  own,
 }: {
   catalog: string[];
   value: string[];
   onChange: (next: string[]) => void;
   disabled?: boolean;
   error?: string;
+  /** Quyền của người đang sửa: chỉ được thêm quyền trong tập này (R1). Bỏ trống = không giới hạn. */
+  own?: string[];
 }) {
   const { t } = useTranslation('roles');
+  const addable = (p: string) => !own || own.includes(p) || value.includes(p);
   const groups = [...new Set(catalog.map(resourceOf))].map((res) => ({
     res,
     items: catalog.filter((p) => resourceOf(p) === res),
@@ -54,7 +58,7 @@ export function PermissionPicker({
                 onCheckedChange={(c) =>
                   onChange(
                     c === true
-                      ? [...new Set([...value, ...items])]
+                      ? [...new Set([...value, ...items.filter(addable)])]
                       : value.filter((v) => !items.includes(v)),
                   )
                 }
@@ -67,7 +71,7 @@ export function PermissionPicker({
                       defaultValue: p.split('.')[1] ?? p,
                     })}
                     checked={value.includes(p)}
-                    disabled={disabled}
+                    disabled={disabled || !addable(p)}
                     onCheckedChange={(c) => onChange(togglePermission(value, p, c === true))}
                   />
                 ))}

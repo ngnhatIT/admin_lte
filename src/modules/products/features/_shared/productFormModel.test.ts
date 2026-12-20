@@ -1,0 +1,32 @@
+import { describe, expect, it } from 'vitest';
+import type { Product } from '../../api/types';
+import { isPatchApplied, toForm } from './productFormModel';
+
+const product: Product = {
+  id: 'p1',
+  sku: '0000001234',
+  name: 'Bàn phím',
+  category: 'hardware',
+  price: '128.450',
+  stock: 7,
+  status: 'active',
+  unit: 'cái',
+  description: null,
+  createdAt: '2026-01-01T00:00:00+07:00',
+  updatedAt: '2026-01-01T00:00:00+07:00',
+};
+
+describe('Products: Kiểm tra lại (U5)', () => {
+  it('tồn kho nhập "007" đã lưu thành 7 vẫn được coi là đã lưu', () => {
+    const base = toForm({ ...product, stock: 3 });
+    expect(isPatchApplied(base, { ...base, stock: '007' }, product)).toBe(true);
+  });
+  it('chưa lưu khi bản server vẫn giữ giá trị cũ', () => {
+    const base = toForm({ ...product, stock: 3 });
+    expect(isPatchApplied(base, { ...base, stock: '007' }, { ...product, stock: 3 })).toBe(false);
+  });
+  it('xóa tồn kho ("") khớp stock null', () => {
+    const base = toForm(product);
+    expect(isPatchApplied(base, { ...base, stock: '' }, { ...product, stock: null })).toBe(true);
+  });
+});

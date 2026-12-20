@@ -13,5 +13,12 @@ export function useRoles() {
   const items = q.data?.items ?? [];
   const label = (id: string) =>
     t(`role.${id}`, { defaultValue: items.find((r) => r.id === id)?.name ?? id });
-  return { options: items.map((r) => ({ value: r.id, label: label(r.id) })), label };
+  const options = items.map((r) => ({ value: r.id, label: label(r.id) }));
+  // Ô Vai trò trong form: vai trò ngoài quyền của người gán bị khóa (P0-1).
+  const assignable = items.map((r) => ({
+    value: r.id,
+    label: label(r.id),
+    disabled: !r.grantable,
+  }));
+  return { options, assignable, label };
 }

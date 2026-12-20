@@ -40,12 +40,14 @@ export function TransitionBar({ order, onDone, reload }: Props) {
   const [reasonError, setReasonError] = useState<string | null>(null);
   const [outcome, setOutcome] = useState<Outcome | null>(null);
   const [checking, setChecking] = useState(false);
+  const [checkNote, setCheckNote] = useState<'notDone' | 'checkFailed' | null>(null);
   const has = (a: TransitionAction) => order.actions.includes(a);
 
   const run = async (action: TransitionAction, why?: string) => {
     if (busy || outcome?.kind === 'unknown') return; // FM-18: không gửi trùng, không gửi lại khi chưa rõ kết quả
     setBusy(action);
     setOutcome(null);
+    setCheckNote(null);
     try {
       const saved = await purchaseOrdersService.transition(order.id, {
         action,
@@ -93,12 +95,15 @@ export function TransitionBar({ order, onDone, reload }: Props) {
   const check = async () => {
     if (!outcome) return;
     setChecking(true);
+    setCheckNote(null);
     try {
       const cur = await reload();
       if (cur && cur.status === TARGET_STATUS[outcome.action]) onDone(cur, outcome.action);
+      else setCheckNote('notDone'); // chắc chắn chưa ghi nhận: báo và cho làm lại
       setOutcome(null);
     } catch {
-      // Không đọc được: giữ banner, vẫn không cho gửi lại.
+      // Không đọc được: giữ banner, vẫn không cho gửi lại, và báo cho người dùng.
+      setCheckNote('checkFailed');
     } finally {
       setChecking(false);
     }
@@ -116,7 +121,8 @@ export function TransitionBar({ order, onDone, reload }: Props) {
     void run(dialog!, r || undefined);
   };
 
-  if (!order.actions.some((a) => a !== 'edit') && !outcome && !order.approvalBlock) return null;
+  if (!order.actions.some((a) => a !== 'edit') && !outcome && !checkNote && !order.approvalBlock)
+    return null;
   return (
     <div className="flex flex-col gap-3">
       {order.approvalBlock && (
@@ -137,6 +143,11 @@ export function TransitionBar({ order, onDone, reload }: Props) {
               {t('load.reference')}: <code className="font-mono">{outcome.reference}</code>
             </>
           )}
+        </Alert>
+      )}
+      {checkNote && (
+        <Alert tone={checkNote === 'notDone' ? 'info' : 'warning'}>
+          {t(`transition.${checkNote}`)}
         </Alert>
       )}
       {outcome?.kind === 'unknown' && (

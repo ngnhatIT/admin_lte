@@ -48,7 +48,7 @@ export interface BulkItemResult {
   id: string;
   ok: boolean;
   /** Khi !ok: lý do máy đọc được; UI dịch ra câu cho người dùng. */
-  code?: 'NOT_FOUND' | 'ALREADY_LOCKED';
+  code?: 'NOT_FOUND' | 'ALREADY_LOCKED' | 'LAST_ADMIN' | 'SELF_PROTECT';
 }
 export interface BulkResult {
   results: BulkItemResult[];

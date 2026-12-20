@@ -9,6 +9,8 @@ export interface RoleOption {
   id: string;
   name: string;
   system: boolean;
+  /** Server tính: người gọi được gán vai trò này (tập quyền ⊆ quyền của họ). */
+  grantable: boolean;
 }
 export const rolesLookupService = {
   list: (signal?: AbortSignal) => api.get<{ items: RoleOption[] }>('/roles/options', { signal }),

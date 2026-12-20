@@ -2,6 +2,7 @@
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, test } from 'vitest';
 import { render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
+import { delay, http } from 'msw';
 import { z } from 'zod';
 import { formLocales } from '@/foundation/enterprise/form/locales';
 import { ErrorSummary, FormOutcome, useEntityForm } from '@/foundation/enterprise/form';
@@ -56,6 +57,8 @@ function TestForm() {
         onCheck={() => void f.check()}
         checking={f.checking}
         canCheck
+        notSaved={f.notSaved}
+        checkFailed={f.checkFailed}
       />
       <Input label="Code" error={formState.errors.code?.message} {...register('code')} />
       <Input label="Name" error={formState.errors.name?.message} {...register('name')} />
@@ -174,4 +177,37 @@ describe('form lifecycle trên mock', () => {
     const page = await usersService.list({ search: '0000777781' });
     expect(page.pageInfo.totalCount).toBe(1);
   });
+
+  // U4: "Kiểm tra lại" phải luôn để lại thông báo, không im lặng.
+  test('U4: kiểm tra xong mà bản ghi chưa lưu → hiện thông báo "chưa được lưu", cho lưu lại', async () => {
+    const u = userEvent.setup();
+    setDefaultTimeoutMs(200);
+    // Máy chủ không phản hồi và không commit: unknown nhưng thực tế chưa lưu.
+    server.use(http.post('*/api/users', () => delay('infinite')));
+    render(<TestForm />);
+    await fill(u, '0000777782');
+    await u.click(screen.getByRole('button', { name: 'Save' }));
+    expect(await screen.findByText('Outcome unknown', {}, { timeout: 3000 })).toBeInTheDocument();
+    await u.click(screen.getByRole('button', { name: 'Check again' }));
+    expect(await screen.findByText(/the record was not saved/i)).toBeInTheDocument();
+    expect(form()).toHaveAttribute('data-phase', 'ready');
+    expect(screen.getByRole('button', { name: 'Save' })).toBeEnabled();
+  });
+
+  test('U4: kiểm tra thất bại → giữ unknown và báo không kiểm tra được (không nuốt lỗi)', async () => {
+    const u = userEvent.setup();
+    setDefaultTimeoutMs(200);
+    server.use(http.post('*/api/users', () => delay('infinite')));
+    render(<TestForm />);
+    await fill(u, '0000777783');
+    await u.click(screen.getByRole('button', { name: 'Save' }));
+    expect(await screen.findByText('Outcome unknown', {}, { timeout: 3000 })).toBeInTheDocument();
+    setSimulation({ error: 500, errorOn: 'read' });
+    await u.click(screen.getByRole('button', { name: 'Check again' }));
+    expect(
+      await screen.findByText(/could not check/i, {}, { timeout: 15_000 }),
+    ).toBeInTheDocument();
+    expect(form()).toHaveAttribute('data-phase', 'unknown');
+    expect(screen.getByRole('button', { name: 'Save' })).toBeDisabled();
+  }, 20_000);
 });

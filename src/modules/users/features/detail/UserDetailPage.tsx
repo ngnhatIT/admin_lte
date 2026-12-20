@@ -29,7 +29,15 @@ import { usersService } from '../../api/users.service';
 import { LoadState } from '../_shared/LoadState';
 import { useUser } from '../_shared/useUser';
 
-type DeleteOutcome = { kind: 'failed' | 'unknown'; reference?: string } | null;
+type Protected = 'LAST_ADMIN' | 'SELF_PROTECT';
+type DeleteOutcome = {
+  kind: 'failed' | 'unknown';
+  reference?: string;
+  /** R2: lý do server từ chối vì bảo vệ quản trị viên cuối / chính mình. */
+  code?: Protected;
+} | null;
+const asProtected = (c?: string): Protected | undefined =>
+  c === 'LAST_ADMIN' || c === 'SELF_PROTECT' ? c : undefined;
 type StatusAction = 'lock' | 'unlock';
 
 export default function UserDetailPage() {
@@ -73,6 +81,7 @@ export default function UserDetailPage() {
       setOutcome({
         kind: isApiError(e) && e.outcome === 'unknown' ? 'unknown' : 'failed',
         reference: isApiError(e) ? e.correlationId : undefined,
+        code: isApiError(e) ? asProtected(e.code) : undefined,
       });
     }
   };
@@ -85,7 +94,10 @@ export default function UserDetailPage() {
     try {
       if (action === 'lock') {
         const { results } = await usersService.bulk('lock', [u.id]);
-        if (!results[0]?.ok) throw new Error('lock-rejected');
+        if (!results[0]?.ok) {
+          setStatusFail({ kind: 'failed', code: asProtected(results[0]?.code) });
+          return;
+        }
       } else {
         await usersService.update(u.id, { status: 'active' }, u.version);
       }
@@ -95,6 +107,7 @@ export default function UserDetailPage() {
       setStatusFail({
         kind: isApiError(e) && e.outcome === 'unknown' ? 'unknown' : 'failed',
         reference: isApiError(e) ? e.correlationId : undefined,
+        code: isApiError(e) ? asProtected(e.code) : undefined,
       });
     } finally {
       setStatusBusy(false);
@@ -158,7 +171,7 @@ export default function UserDetailPage() {
                       )}
                     </Authorized>
                   ) : (
-                    <Authorized permission="users.update">
+                    <Authorized permission="users.lock">
                       {() => (
                         <Button
                           variant="secondary"
@@ -185,7 +198,9 @@ export default function UserDetailPage() {
             {statusDone && <Alert tone="success">{t(`detail.status.${statusDone}`)}</Alert>}
             {statusFail && (
               <Alert tone="danger" title={t(`detail.status.${statusFail.kind}Title`)}>
-                {t(`detail.status.${statusFail.kind}Body`)}
+                {statusFail.code
+                  ? t(`detail.protected.${statusFail.code}`)
+                  : t(`detail.status.${statusFail.kind}Body`)}
                 {statusFail.reference && (
                   <>
                     {' '}
@@ -196,7 +211,9 @@ export default function UserDetailPage() {
             )}
             {outcome?.kind === 'failed' && (
               <Alert tone="danger" title={t('detail.deleteFailedTitle')}>
-                {t('detail.deleteFailedBody')}
+                {outcome.code
+                  ? t(`detail.protected.${outcome.code}`)
+                  : t('detail.deleteFailedBody')}
                 {outcome.reference && (
                   <>
                     {' '}

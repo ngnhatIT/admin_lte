@@ -61,6 +61,8 @@ export function useEntityForm<S extends z.ZodType<FieldValues, FieldValues>, Sav
   const [phase, setPhase] = useState<FormPhase>('ready');
   const [failure, setFailure] = useState<FormFailure | null>(null);
   const [checking, setChecking] = useState(false);
+  /** U4: kết quả lần "Kiểm tra lại" gần nhất mà người dùng phải được báo. */
+  const [checkNote, setCheckNote] = useState<'notSaved' | 'checkFailed' | null>(null);
   const inFlight = useRef(false);
   const submitted = useRef<V | null>(null);
   const opts = useRef(o);
@@ -73,6 +75,7 @@ export function useEntityForm<S extends z.ZodType<FieldValues, FieldValues>, Sav
       // FM-17: baseline lấy từ phản hồi chuẩn của server, không phải từ draft.
       form.reset(opts.current.toFormValues(saved) as never);
       setFailure(null);
+      setCheckNote(null);
       setPhase('saved');
       opts.current.onSaved?.(saved);
     },
@@ -86,6 +89,7 @@ export function useEntityForm<S extends z.ZodType<FieldValues, FieldValues>, Sav
     if (inFlight.current || phase === 'unknown') return;
     inFlight.current = true;
     submitted.current = values;
+    setCheckNote(null);
     setPhase('submitting');
     setFailure(null);
     try {
@@ -129,16 +133,19 @@ export function useEntityForm<S extends z.ZodType<FieldValues, FieldValues>, Sav
     const verify = opts.current.verify;
     if (!verify) return;
     setChecking(true);
+    setCheckNote(null);
     try {
       const saved = await verify(submitted.current as V);
       if (saved) settle(saved);
       else {
         // Chắc chắn chưa lưu: draft còn nguyên, cho phép gửi lại.
         setFailure(null);
+        setCheckNote('notSaved');
         setPhase('ready');
       }
     } catch {
-      // Không kiểm tra được: vẫn giữ trạng thái unknown, không cho gửi lại.
+      // Không kiểm tra được: giữ unknown (không cho gửi lại) và báo cho người dùng.
+      setCheckNote('checkFailed');
     } finally {
       setChecking(false);
     }
@@ -168,6 +175,10 @@ export function useEntityForm<S extends z.ZodType<FieldValues, FieldValues>, Sav
     check,
     resetTo,
     checking,
+    /** U4: vừa kiểm tra xong và bản ghi chưa được lưu. */
+    notSaved: checkNote === 'notSaved',
+    /** U4: lần kiểm tra vừa rồi không đọc được kết quả. */
+    checkFailed: checkNote === 'checkFailed',
     summary,
     /** FM-17: dẫn xuất từ so sánh với baseline. */
     isDirty: form.formState.isDirty,

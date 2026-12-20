@@ -26,6 +26,7 @@
     "create": "Create",
     "update": "Edit",
     "delete": "Delete",
+    "assign-role": "Assign role",
     "lock": "Lock",
     "export": "Export",
     "approve": "Approve"

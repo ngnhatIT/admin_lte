@@ -82,6 +82,23 @@
 - **Khung:** GET treo ~30s mới báo lỗi, backoff không hủy được; đăng xuất lỗi mạng gây unhandled rejection; hotkey bỏ qua Shift và `e.repeat`; theme/ngôn ngữ không đồng bộ giữa cửa sổ; drawer mobile tự mở lại khi xoay máy; dưới 640px không có tìm kiếm toàn cục và bảng lệnh.
 - **Trợ năng:** đổi route không chuyển focus/thông báo; popover Chế độ xem tràn mép trái ở 390px; trạng thái lỗi trong chuông thông báo là item disabled (không đọc được, tương phản ~2.8:1); `aria-rowcount` sai; ô grid bị cắt "…" không có cách xem đủ; live region mount cùng nội dung nên không được đọc; lỗi lý do từ chối không nhận focus; phím tắt một ký tự `?` `/` không tắt được (2.1.4); chữ cắt ở breadcrumb/tab/StatBox; Toast viewport tắt outline; trang không có `h1` khi loading/lỗi; tổng PO đọc lại sau mỗi phím; skeleton thay câu "Đang tải"; `aria-controls` trỏ panel chưa render; màu chart chỉ phân biệt bằng màu (chart-4 ~2:1); `bg-black/10` ngoài token; grid có ba tên truy cập trùng.
 
+## Trạng thái sửa
+
+### Đợt 1 (commit: COMMIT_HASH)
+
+| Mục | Trạng thái |
+|---|---|
+| P0-1 | Đã sửa (COMMIT_HASH): quyền `users.assign-role`; server chỉ cho gán vai trò ⊆ quyền người gán (cả vai trò cũ); form khóa ô Vai trò khi thiếu quyền và khóa các vai trò không gán được. **Cần chủ sản phẩm xác nhận** quyền này và chỉ Admin được cấp. |
+| P0-2 | Đã sửa (COMMIT_HASH): PATCH đổi `status` cần `users.lock` (403); ẩn ô Trạng thái; nút Mở khóa gated `users.lock`. **Cần xác nhận.** |
+| P0-8 | Đã sửa (COMMIT_HASH): allowlist field, kiểm kiểu/enum/ngày có thật ở Users và Products (mock). Roles/PO đã có allowlist riêng. |
+| R1 | Đã sửa (COMMIT_HASH): 403 `PERMISSION_NOT_GRANTABLE` khi thêm quyền ngoài quyền người gọi (tạo và sửa); UI khóa checkbox quyền không có; nhật ký ghi `+quyền, -quyền`. **Cần xác nhận.** |
+| R2 | Đã sửa (COMMIT_HASH): `LAST_ADMIN` / `SELF_PROTECT` cho xóa, khóa, đổi vai trò, cả bulk; trang chi tiết hiện câu giải thích (vi/ja/en). **Cần xác nhận.** |
+| P0-3 | Đã sửa (COMMIT_HASH): Users so field đã gửi (`isPatchApplied`); Roles lấy theo `id`, so name+mô tả+quyền sort (`isRoleApplied`). |
+| U5 | Đã sửa (COMMIT_HASH): Products so ở dạng request (`007` → `7`), sửa thì đọc theo `id`. |
+| U4 | Đã sửa (COMMIT_HASH): `useEntityForm` trả `notSaved`/`checkFailed`, `FormOutcome` hiện Alert, 4 form nối prop; TransitionBar có thông báo tương tự; bỏ catch nuốt lỗi. |
+
+Test viết trước, **chưa chạy** (CLAUDE.md §6): `src/mocks/mocks.test.ts`, `src/modules/users/features/_shared/userFormModel.test.ts`, `src/modules/products/features/_shared/productFormModel.test.ts`, `src/modules/roles/features/_shared/roleFormModel.test.ts`, `src/modules/purchase-orders/features/detail/TransitionBar.test.tsx`, `src/app/forms.integration.test.tsx`, `tests/e2e/users-rbac.spec.ts`.
+
 ## Thứ tự sửa đề xuất
 
 1. **Đợt 1 — bảo mật & thành công giả:** P0-1, P0-2, P0-8, R1, R2, P0-3, U5, U4.

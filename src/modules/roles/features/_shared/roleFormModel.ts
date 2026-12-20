@@ -32,3 +32,11 @@ export const toRequest = (v: RoleFormValues): RoleInput => ({
   description: v.description.trim() || null,
   permissions: v.permissions,
 });
+
+/** P0-3: bản server đã khớp name + description + permissions (đã sort) của lần gửi này chưa? */
+export function isRoleApplied(current: Role, submitted: RoleFormValues): boolean {
+  const a = toRequest(toForm(current));
+  const b = toRequest(submitted);
+  const key = (r: RoleInput) => JSON.stringify([r.name, r.description, [...r.permissions].sort()]);
+  return key(a) === key(b);
+}

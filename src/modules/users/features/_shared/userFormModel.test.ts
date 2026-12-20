@@ -1,6 +1,13 @@
 import { describe, expect, it } from 'vitest';
 import type { User } from '../../api/types';
-import { makeUserSchema, toDuplicate, toForm, toRequest, toRequestPatch } from './userFormModel';
+import {
+  isPatchApplied,
+  makeUserSchema,
+  toDuplicate,
+  toForm,
+  toRequest,
+  toRequestPatch,
+} from './userFormModel';
 
 const user: User = {
   id: 'u1',
@@ -53,5 +60,21 @@ describe('view model Users (FM-25, AC-06)', () => {
     expect(schema.safeParse({ ...ok, creditLimit: '1.2345' }).success).toBe(false);
     expect(schema.safeParse({ ...ok, creditLimit: '' }).success).toBe(true);
     expect(schema.safeParse({ ...ok, code: '123' }).success).toBe(false);
+  });
+
+  // P0-3: "Kiểm tra lại" không được báo đã lưu chỉ vì version đổi.
+  it('isPatchApplied: so field đã gửi với bản server, không so version', () => {
+    const base = toForm(user);
+    const sent = { ...base, email: 'moi@b.vn' };
+    // Người khác sửa tên (version đổi) nhưng email của tôi chưa được ghi.
+    expect(isPatchApplied(base, sent, { ...user, name: 'Người khác', version: '5' })).toBe(false);
+    // Email đã được ghi (người khác sửa thêm field khác cũng không sao).
+    expect(
+      isPatchApplied(base, sent, { ...user, email: 'moi@b.vn', name: 'X', version: '6' }),
+    ).toBe(true);
+    // Xóa hạn mức: null phải khớp với creditLimit null.
+    expect(isPatchApplied(base, { ...base, creditLimit: '' }, { ...user, creditLimit: null })).toBe(
+      true,
+    );
   });
 });

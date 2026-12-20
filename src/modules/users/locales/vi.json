@@ -45,7 +45,9 @@
     "failedItem": "{{id}}: {{reason}}",
     "reason": {
       "NOT_FOUND": "Không còn tồn tại",
-      "ALREADY_LOCKED": "Đã bị khóa trước đó"
+      "ALREADY_LOCKED": "Đã bị khóa trước đó",
+      "SELF_PROTECT": "Chính bạn",
+      "LAST_ADMIN": "Quản trị viên cuối cùng"
     },
     "done": {
       "lock": "khóa",
@@ -143,6 +145,10 @@
       "info": "Thông tin",
       "activity": "Hoạt động",
       "permissions": "Quyền"
+    },
+    "protected": {
+      "SELF_PROTECT": "Không thể tự khóa hoặc xóa chính mình.",
+      "LAST_ADMIN": "Không thể khóa hoặc xóa quản trị viên hoạt động cuối cùng."
     }
   },
   "conflict": {

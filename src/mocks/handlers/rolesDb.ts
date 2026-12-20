@@ -31,3 +31,7 @@ export function catalog(): string[] {
   const resources = [...new Set(all.map((p) => p.split('.')[0]))];
   return resources.flatMap((r) => all.filter((p) => p.startsWith(`${r}.`)));
 }
+
+/** Biên tin cậy (P0-1, R1): người gọi chỉ cấp được tập quyền nằm trong quyền của chính họ. */
+export const canGrant = (perms: readonly string[], caller: readonly string[]) =>
+  perms.every((p) => caller.includes(p));

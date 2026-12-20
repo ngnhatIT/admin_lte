@@ -20,6 +20,8 @@ export const formLocales: Record<Locale, Record<string, unknown>> = {
     copy: 'Sao chép mã',
     copied: 'Đã sao chép',
     notSaved: 'Kiểm tra xong: bản ghi chưa được lưu. Bạn có thể lưu lại.',
+    checkFailed:
+      'Không kiểm tra được lúc này nên vẫn chưa rõ kết quả. Hãy thử kiểm tra lại sau; đừng gửi lại.',
   },
   ja: {
     requiredNote: '* の付いた項目は必須です。',
@@ -38,6 +40,8 @@ export const formLocales: Record<Locale, Record<string, unknown>> = {
     copy: 'コードをコピー',
     copied: 'コピーしました',
     notSaved: '確認の結果、レコードは保存されていません。再度保存できます。',
+    checkFailed:
+      '今は確認できないため、結果は不明のままです。しばらくしてからもう一度確認してください。再送信はしないでください。',
   },
   en: {
     requiredNote: 'Fields marked * are required.',
@@ -56,5 +60,7 @@ export const formLocales: Record<Locale, Record<string, unknown>> = {
     copy: 'Copy code',
     copied: 'Copied',
     notSaved: 'Checked: the record was not saved. You can save again.',
+    checkFailed:
+      'Could not check right now, so the outcome is still unknown. Check again later; do not resubmit.',
   },
 };

@@ -26,6 +26,7 @@
     "create": "Tạo",
     "update": "Sửa",
     "delete": "Xóa",
+    "assign-role": "Đổi vai trò",
     "lock": "Khóa",
     "export": "Xuất dữ liệu",
     "approve": "Duyệt"

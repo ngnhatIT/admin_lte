@@ -21,9 +21,37 @@ function cmp(a: Product, b: Product, key: SortKey) {
   return x < y ? -1 : x > y ? 1 : 0;
 }
 
+/** P0-8: allowlist field ghi được; bỏ id/createdAt... do client gửi thừa. */
+const WRITABLE = [
+  'sku',
+  'name',
+  'category',
+  'price',
+  'stock',
+  'status',
+  'unit',
+  'description',
+] as const;
+const clean = (body: unknown): Partial<ProductInput> => {
+  const b = (body && typeof body === 'object' ? body : {}) as Record<string, unknown>;
+  return Object.fromEntries(WRITABLE.filter((k) => b[k] !== undefined).map((k) => [k, b[k]]));
+};
+
 /** Validate phía server (field nào gửi lên thì kiểm field đó). Decimal là chuỗi, stock null = không theo dõi. */
 function validate(input: Partial<ProductInput>, current?: Product) {
   const errors: Record<string, string> = {};
+  const v = input as Record<string, unknown>;
+  for (const k of ['sku', 'name', 'category', 'price', 'status', 'unit'])
+    if (v[k] !== undefined && typeof v[k] !== 'string') errors[k] = 'Giá trị không hợp lệ.';
+  if (v.description !== undefined && v.description !== null && typeof v.description !== 'string')
+    errors.description = 'Giá trị không hợp lệ.';
+  if (
+    input.status !== undefined &&
+    !errors.status &&
+    !['active', 'discontinued'].includes(input.status)
+  )
+    errors.status = 'Trạng thái không hợp lệ.';
+  if (Object.keys(errors).length) return errors;
   if (input.sku !== undefined) {
     if (!/^\d{4,12}$/.test(input.sku)) errors.sku = 'SKU gồm 4–12 chữ số.';
     else if (productsDb.some((p) => p.sku === input.sku && p.id !== current?.id))
@@ -48,7 +76,7 @@ export const productsHandlers = [
   http.post('*/api/products', async ({ request }) => {
     const sim = await guard(request, 'products.create');
     if (sim) return sim;
-    const input = (await request.json()) as ProductInput;
+    const input = clean(await request.json().catch(() => null)) as ProductInput;
     const errors = validate(input);
     for (const k of ['sku', 'name', 'category', 'price', 'unit'] as const) {
       if (input[k] === undefined && !errors[k]) errors[k] = 'Trường này là bắt buộc.';
@@ -56,7 +84,15 @@ export const productsHandlers = [
     if (Object.keys(errors).length) return fail(request, 422, 'VALIDATION', errors);
     const now = new Date().toISOString();
     const id = `p${Math.max(0, ...productsDb.map((p) => Number(p.id.slice(1)))) + 1}`;
-    const product: Product = { ...input, id, createdAt: now, updatedAt: now };
+    const product: Product = {
+      status: 'active',
+      description: null,
+      stock: null,
+      ...input,
+      id,
+      createdAt: now,
+      updatedAt: now,
+    };
     productsDb.push(product);
     record('create', 'products', product.sku);
     await maybeNoReply();
@@ -68,7 +104,7 @@ export const productsHandlers = [
     if (sim) return sim;
     const p = productsDb.find((x) => x.id === params.id);
     if (!p) return fail(request, 404, 'NOT_FOUND');
-    const patch = (await request.json()) as Partial<ProductInput>;
+    const patch = clean(await request.json().catch(() => null));
     const errors = validate(patch, p);
     if (Object.keys(errors).length) return fail(request, 422, 'VALIDATION', errors);
     const change = changeOf(p, patch);

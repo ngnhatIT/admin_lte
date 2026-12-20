@@ -5,7 +5,9 @@ import type { NotificationPage as NotifPage } from '@/modules/notifications';
 import { usersService, type UserInput } from '@/modules/users';
 import { requestPasswordReset } from '@/adapters/cookie-auth';
 import { mockSession } from './handlers/common';
-import { resetUsers } from './handlers/users';
+import { resetUsers, usersDb } from './handlers/users';
+import { resetRoles } from './handlers/rolesDb';
+import { auditDb } from './handlers/auditLog';
 import { resetPurchaseOrders } from './handlers/purchaseOrders';
 import { resetAudit } from './handlers/auditLog';
 import { server } from './server';
@@ -28,6 +30,8 @@ beforeAll(() => {
 });
 beforeEach(() => {
   resetUsers();
+  resetRoles();
+  localStorage.removeItem('eaf.mock.revoked');
   resetPurchaseOrders();
   resetAudit();
   resetSimulation();
@@ -439,4 +443,144 @@ test('PO-R05 + biên tin cậy: người sửa đơn không duyệt được; en
   await expect(act(o.id, 'approve', 'submitted')).rejects.toMatchObject({ code: 'PO_OWN_ORDER' });
   mockSession.set('a1'); // Admin cũng đã lập đơn → không ai trong hai người duyệt được
   await expect(act(o.id, 'approve', 'submitted')).rejects.toMatchObject({ code: 'PO_OWN_ORDER' });
+});
+
+// ---- Đợt 1 báo cáo rà soát: biên tin cậy của mock (P0-1, P0-2, P0-8, R1, R2) ----
+const OP = 'a3'; // Operator: users.create + users.update, không có users.lock/assign-role
+const MGR = 'a2'; // Manager: có users.lock, không có users.assign-role
+const patchUser = (id: string, body: object, version = '1') =>
+  api.patch<UserInputLike>(`/users/${id}`, body, { headers: { 'If-Match': version } });
+type UserInputLike = { id: string; version: string; role: string; status: string };
+
+test('P0-1: Operator không đổi được vai trò, kể cả sang vai trò thấp hơn hay chính mình thành Admin', async () => {
+  mockSession.set(OP);
+  for (const role of ['administrator', 'viewer']) {
+    const e = await catchErr(patchUser('u3', { role }));
+    expect(e).toMatchObject({ status: 403 });
+  }
+  expect(usersDb().find((u) => u.id === 'u3')!.role).toBe('operator');
+});
+
+test('P0-1: tạo người dùng chỉ gán được vai trò có tập quyền nằm trong quyền người gọi', async () => {
+  mockSession.set(OP);
+  const asAdmin = await catchErr(usersService.create({ ...valid, role: 'administrator' }));
+  expect(asAdmin).toMatchObject({ status: 403, fieldErrors: { role: expect.any(String) } });
+  const asViewer = await usersService.create({ ...valid, role: 'viewer' });
+  expect(asViewer.role).toBe('viewer');
+});
+
+test('P0-1: Quản trị viên (users.assign-role) đổi vai trò được; /roles/options báo grantable theo người gọi', async () => {
+  mockSession.set('a1');
+  expect((await patchUser('u3', { role: 'manager' })).role).toBe('manager');
+  mockSession.set(OP);
+  const opts = await api.get<{ items: { id: string; grantable: boolean }[] }>('/roles/options');
+  const g = Object.fromEntries(opts.items.map((r) => [r.id, r.grantable]));
+  expect(g).toMatchObject({ administrator: false, manager: false, operator: true, viewer: true });
+});
+
+test('P0-2: đổi trạng thái (khóa/mở khóa) qua PATCH cần users.lock', async () => {
+  mockSession.set(OP);
+  const unlock = await catchErr(patchUser('u4', { status: 'active' })); // u4 đang khóa
+  expect(unlock).toMatchObject({ status: 403 });
+  const lock = await catchErr(patchUser('u3', { status: 'locked' }));
+  expect(lock).toMatchObject({ status: 403 });
+  expect(usersDb().find((u) => u.id === 'u4')!.status).toBe('locked');
+  mockSession.set(MGR);
+  expect((await patchUser('u4', { status: 'active' })).status).toBe('active');
+  // Manager không có users.assign-role nên vẫn không đổi được vai trò.
+  expect(await catchErr(patchUser('u4', { role: 'manager' }, '2'))).toMatchObject({ status: 403 });
+});
+
+test('P0-8: PATCH Users chỉ ghi field trong allowlist, kiểm enum và kiểu', async () => {
+  const bad = await catchErr(patchUser('u3', { status: 'x' }));
+  expect(bad).toMatchObject({ status: 422, fieldErrors: { status: expect.any(String) } });
+  const badType = await catchErr(patchUser('u3', { name: 123 }));
+  expect(badType).toMatchObject({ status: 422 });
+  const badDate = await catchErr(patchUser('u3', { birthDate: '2027-02-31' }));
+  expect(badDate).toMatchObject({ status: 422 });
+  const ok = await patchUser('u3', {
+    id: 'u1',
+    version: '999',
+    createdAt: '2000-01-01',
+    name: 'Tên mới',
+  });
+  expect(ok).toMatchObject({ id: 'u3', version: '2' });
+  expect(usersDb().find((u) => u.id === 'u1')!.version).toBe('1');
+  expect(usersDb().find((u) => u.id === 'u3')!.createdAt).not.toBe('2000-01-01');
+});
+
+test('P0-8: POST/PATCH Products bỏ field thừa và từ chối status sai', async () => {
+  const bad = await catchErr(api.patch('/products/p1', { status: 'x' }));
+  expect(bad).toMatchObject({ status: 422 });
+  const ok = await api.patch<{ id: string; name: string }>('/products/p1', {
+    id: 'p999',
+    createdAt: '2000-01-01',
+    name: 'Tên mới',
+  });
+  expect(ok).toMatchObject({ id: 'p1', name: 'Tên mới' });
+  const made = await api.post<{ id: string; createdAt: string }>('/products', {
+    id: 'p1',
+    createdAt: '2000-01-01',
+    sku: '0000987654',
+    name: 'Mới',
+    category: 'hardware',
+    price: '1.000',
+    unit: 'cái',
+  });
+  expect(made.id).not.toBe('p1');
+  expect(made.createdAt).not.toBe('2000-01-01');
+});
+
+test('R2: không xóa/khóa/hạ vai trò quản trị viên hoạt động cuối cùng; không tự khóa/xóa mình', async () => {
+  for (const u of usersDb()) if (u.role === 'administrator' && u.id !== 'u5') u.role = 'viewer';
+  expect(usersDb().filter((u) => u.role === 'administrator')).toHaveLength(1);
+  expect(await catchErr(api.delete('/users/u5'))).toMatchObject({
+    status: 409,
+    code: 'LAST_ADMIN',
+  });
+  expect(await catchErr(patchUser('u5', { status: 'locked' }))).toMatchObject({
+    status: 422,
+    code: 'LAST_ADMIN',
+  });
+  expect(await catchErr(patchUser('u5', { role: 'viewer' }))).toMatchObject({
+    status: 422,
+    code: 'LAST_ADMIN',
+  });
+  const bulk = await usersService.bulk('lock', ['u5']);
+  expect(bulk.results[0]).toMatchObject({ ok: false, code: 'LAST_ADMIN' });
+  // Tự bảo vệ: bản ghi của chính người đang đăng nhập (khớp email).
+  usersDb().find((u) => u.id === 'u1')!.email = 'admin@eaf-demo.vn';
+  expect(await catchErr(api.delete('/users/u1'))).toMatchObject({
+    status: 409,
+    code: 'SELF_PROTECT',
+  });
+  expect(await catchErr(patchUser('u1', { status: 'locked' }))).toMatchObject({
+    code: 'SELF_PROTECT',
+  });
+});
+
+test('R1: không thêm vào vai trò quyền mà người sửa không có; nhật ký ghi danh sách quyền thêm/bỏ', async () => {
+  const role = await api.post<{ id: string }>('/roles', {
+    name: 'Kho',
+    description: null,
+    permissions: ['overview.read', 'reports.read'],
+  });
+  // Giả lập server thu hồi audit.read của người sửa (AC-28)
+  localStorage.setItem('eaf.mock.revoked', JSON.stringify(['audit.read']));
+  const e = await catchErr(
+    api.patch(`/roles/${role.id}`, { permissions: ['overview.read', 'audit.read'] }),
+  );
+  expect(e).toMatchObject({ status: 403, code: 'PERMISSION_NOT_GRANTABLE' });
+  const created = await catchErr(
+    api.post('/roles', {
+      name: 'X',
+      description: null,
+      permissions: ['overview.read', 'audit.read'],
+    }),
+  );
+  expect(created).toMatchObject({ status: 403 });
+  localStorage.removeItem('eaf.mock.revoked');
+  await api.patch(`/roles/${role.id}`, { permissions: ['overview.read', 'users.read'] });
+  const last = auditDb[auditDb.length - 1]!;
+  expect(last.change?.to).toBe('+users.read, -reports.read');
 });

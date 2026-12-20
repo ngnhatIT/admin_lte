@@ -4,7 +4,7 @@ import { FieldList, LoadState } from '@/foundation/templates';
 import { EmptyState } from '@/foundation/ui/display/EmptyState';
 import { rolesService } from '../../api/roles.service';
 
-const ORDER = ['read', 'create', 'update', 'delete', 'lock', 'export'];
+const ORDER = ['read', 'create', 'update', 'delete', 'lock', 'assign-role', 'export'];
 const rank = (a: string) => (ORDER.includes(a) ? ORDER.indexOf(a) : 99);
 
 /** Quyền của một vai trò, gom theo đối tượng (tab Quyền ở chi tiết Người dùng). Cần `roles.read`. */

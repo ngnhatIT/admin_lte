@@ -45,7 +45,9 @@
     "failedItem": "{{id}}: {{reason}}",
     "reason": {
       "NOT_FOUND": "既に存在しません",
-      "ALREADY_LOCKED": "既にロックされています"
+      "ALREADY_LOCKED": "既にロックされています",
+      "SELF_PROTECT": "自分自身",
+      "LAST_ADMIN": "最後の管理者"
     },
     "done": {
       "lock": "ロック",
@@ -143,6 +145,10 @@
       "info": "情報",
       "activity": "アクティビティ",
       "permissions": "権限"
+    },
+    "protected": {
+      "SELF_PROTECT": "自分自身をロックまたは削除することはできません。",
+      "LAST_ADMIN": "最後の有効な管理者はロックまたは削除できません。"
     }
   },
   "conflict": {

@@ -26,6 +26,7 @@
     "create": "作成",
     "update": "編集",
     "delete": "削除",
+    "assign-role": "ロール変更",
     "lock": "ロック",
     "export": "エクスポート",
     "approve": "承認"

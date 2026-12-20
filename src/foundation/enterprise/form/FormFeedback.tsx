@@ -45,6 +45,7 @@ export function FormOutcome({
   checking,
   canCheck,
   notSaved,
+  checkFailed,
 }: {
   phase: FormPhase;
   failure: FormFailure | null;
@@ -53,27 +54,32 @@ export function FormOutcome({
   canCheck?: boolean;
   /** Vừa kiểm tra xong và bản ghi chưa lưu. */
   notSaved?: boolean;
+  /** Lần kiểm tra vừa rồi thất bại (vẫn chưa rõ kết quả). */
+  checkFailed?: boolean;
 }) {
   const { t } = useTranslation('form');
   const ref = failure?.reference;
   if (phase === 'unknown') {
     return (
-      <OutcomeBanner
-        title={t('unknownTitle')}
-        message={t('unknownBody')}
-        reference={ref ?? ''}
-        referenceLabel={t('reference')}
-        copyLabel={t('copy')}
-        copiedLabel={t('copied')}
-        // UX-05d: không có "Gửi lại"; chỉ có kiểm tra lại (đọc).
-        actions={
-          canCheck && (
-            <Button size="sm" loading={checking} loadingLabel={t('checking')} onClick={onCheck}>
-              {t('check')}
-            </Button>
-          )
-        }
-      />
+      <div className="flex flex-col gap-2">
+        <OutcomeBanner
+          title={t('unknownTitle')}
+          message={t('unknownBody')}
+          reference={ref ?? ''}
+          referenceLabel={t('reference')}
+          copyLabel={t('copy')}
+          copiedLabel={t('copied')}
+          // UX-05d: không có "Gửi lại"; chỉ có kiểm tra lại (đọc).
+          actions={
+            canCheck && (
+              <Button size="sm" loading={checking} loadingLabel={t('checking')} onClick={onCheck}>
+                {t('check')}
+              </Button>
+            )
+          }
+        />
+        {checkFailed && <Alert tone="warning">{t('checkFailed')}</Alert>}
+      </div>
     );
   }
   if (notSaved && phase === 'ready') return <Alert tone="info">{t('notSaved')}</Alert>;

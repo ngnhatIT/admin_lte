@@ -58,6 +58,19 @@ const toField = <K extends keyof ProductFormValues>(k: K, v: ProductFormValues[K
 export const toRequest = (v: ProductFormValues): ProductInput =>
   Object.fromEntries(FIELDS.map((k) => [k, toField(k, v[k])])) as unknown as ProductInput;
 
+/**
+ * Bản server đã chứa mọi field lần gửi này định đổi chưa? So ở dạng request (U5: "007" → 7).
+ */
+export function isPatchApplied(
+  baseline: ProductFormValues,
+  submitted: ProductFormValues,
+  current: Product,
+): boolean {
+  const want = toRequestPatch(baseline, submitted);
+  const have = toRequest(toForm(current)) as unknown as Record<string, unknown>;
+  return Object.entries(want).every(([k, v]) => Object.is(have[k], v));
+}
+
 /** Partial update: chỉ field đổi so với baseline (FM-25). */
 export function toRequestPatch(
   baseline: ProductFormValues,

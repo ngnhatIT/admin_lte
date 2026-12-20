@@ -1,8 +1,8 @@
 import { http } from 'msw';
 import type { Role, RoleInput } from '@/modules/roles';
 import { record } from './auditLog';
-import { fail, guard, maybeNoReply, respond } from './common';
-import { catalog, rolesDb } from './rolesDb';
+import { currentAccount, fail, guard, maybeNoReply, respond } from './common';
+import { canGrant, catalog, rolesDb } from './rolesDb';
 import { userCountByRole } from './users';
 
 const withCount = (r: Role): Role => ({ ...r, userCount: userCountByRole(r.id) });
@@ -35,6 +35,12 @@ function validate(input: Partial<RoleInput>, self?: Role) {
   return e;
 }
 
+/** R1: chỉ được thêm quyền nằm trong quyền của chính người gọi. */
+const ungrantable = (added: string[]) => {
+  const own = currentAccount()?.permissions ?? [];
+  return canGrant(added, own) ? null : added.filter((p) => !own.includes(p));
+};
+
 export const rolesHandlers = [
   http.get('*/api/roles', async ({ request }) => {
     const sim = await guard(request, 'roles.read');
@@ -54,8 +60,15 @@ export const rolesHandlers = [
   http.get('*/api/roles/options', async ({ request }) => {
     const sim = await guard(request);
     if (sim) return sim;
+    const own = currentAccount()?.permissions ?? [];
     return respond(request, {
-      items: rolesDb.map(({ id, name, system }) => ({ id, name, system })),
+      // `grantable`: người gọi được phép gán vai trò này (tập quyền ⊆ quyền của họ) — P0-1.
+      items: rolesDb.map(({ id, name, system, permissions }) => ({
+        id,
+        name,
+        system,
+        grantable: canGrant(permissions, own),
+      })),
     });
   }),
 
@@ -77,6 +90,10 @@ export const rolesHandlers = [
     if (input.permissions === undefined && !errors.permissions)
       errors.permissions = 'Chọn ít nhất một quyền.';
     if (Object.keys(errors).length) return fail(request, 422, 'VALIDATION', errors);
+    if (ungrantable(input.permissions))
+      return fail(request, 403, 'PERMISSION_NOT_GRANTABLE', {
+        permissions: 'Bạn không thể cấp quyền mà chính bạn không có.',
+      });
     const now = new Date().toISOString();
     const n = Math.max(0, ...rolesDb.map((r) => Number(/^custom-(\d+)$/.exec(r.id)?.[1] ?? 0))) + 1;
     const role: Role = {
@@ -104,7 +121,14 @@ export const rolesHandlers = [
     const input = (await request.json()) as Partial<RoleInput>;
     const errors = validate(input, r);
     if (Object.keys(errors).length) return fail(request, 422, 'VALIDATION', errors);
-    const added = input.permissions?.filter((p) => !r.permissions.includes(p)).length ?? 0;
+    const added = input.permissions?.filter((p) => !r.permissions.includes(p)) ?? [];
+    const removed = input.permissions
+      ? r.permissions.filter((p) => !input.permissions!.includes(p))
+      : [];
+    if (ungrantable(added))
+      return fail(request, 403, 'PERMISSION_NOT_GRANTABLE', {
+        permissions: 'Bạn không thể cấp quyền mà chính bạn không có.',
+      });
     Object.assign(r, {
       ...(input.name !== undefined && { name: input.name.trim() }),
       ...(input.description !== undefined && { description: input.description?.trim() || null }),
@@ -112,7 +136,14 @@ export const rolesHandlers = [
       updatedAt: new Date().toISOString(),
     });
     record('update', 'roles', r.name, {
-      change: added ? { field: 'permissions', from: '', to: `+${added}` } : null,
+      change:
+        added.length || removed.length
+          ? {
+              field: 'permissions',
+              from: '',
+              to: [...added.map((p) => `+${p}`), ...removed.map((p) => `-${p}`)].join(', '),
+            }
+          : null,
     });
     await maybeNoReply();
     return respond(request, withCount(r));

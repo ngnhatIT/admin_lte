@@ -132,6 +132,8 @@
     "unknownTitle": "Chưa rõ thao tác đã được ghi nhận",
     "unknownBody": "Kết nối bị gián đoạn. Đừng thao tác lại; bấm Kiểm tra lại để xem trạng thái hiện tại của đơn.",
     "check": "Kiểm tra lại",
+    "notDone": "Đã kiểm tra: thao tác chưa được ghi nhận. Bạn có thể làm lại.",
+    "checkFailed": "Không kiểm tra được lúc này nên vẫn chưa rõ kết quả. Hãy thử kiểm tra lại; đừng thao tác lại.",
     "block": {
       "own": "Bạn lập đơn này nên không thể tự duyệt hoặc từ chối. Người khác có quyền duyệt sẽ xử lý.",
       "limit": "Tổng đơn vượt hạn mức duyệt của bạn ({{limit}}). Bạn vẫn có thể từ chối; đơn cần người có hạn mức cao hơn duyệt."

@@ -51,6 +51,13 @@ export const usersManifest: ModuleManifest = {
   quickActions: [
     { id: 'create', labelKey: 'create', to: '/users/new', permission: 'users.create' },
   ],
-  permissions: ['users.read', 'users.create', 'users.update', 'users.delete', 'users.lock'],
+  permissions: [
+    'users.read',
+    'users.create',
+    'users.update',
+    'users.delete',
+    'users.lock',
+    'users.assign-role',
+  ],
   locales: { vi, ja, en },
 };

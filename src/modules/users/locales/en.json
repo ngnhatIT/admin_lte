@@ -45,7 +45,9 @@
     "failedItem": "{{id}}: {{reason}}",
     "reason": {
       "NOT_FOUND": "No longer exists",
-      "ALREADY_LOCKED": "Already locked"
+      "ALREADY_LOCKED": "Already locked",
+      "SELF_PROTECT": "Your own account",
+      "LAST_ADMIN": "Last administrator"
     },
     "done": {
       "lock": "locked",
@@ -143,6 +145,10 @@
       "info": "Information",
       "activity": "Activity",
       "permissions": "Permissions"
+    },
+    "protected": {
+      "SELF_PROTECT": "You cannot lock or delete your own account.",
+      "LAST_ADMIN": "You cannot lock or delete the last active administrator."
     }
   },
   "conflict": {

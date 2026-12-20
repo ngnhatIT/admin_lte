@@ -132,6 +132,8 @@
     "unknownTitle": "Not sure the action was recorded",
     "unknownBody": "The connection was interrupted. Do not repeat the action; use Check again to see the current status.",
     "check": "Check again",
+    "notDone": "Checked: the action was not recorded. You can try again.",
+    "checkFailed": "Could not check right now, so the outcome is still unknown. Check again; do not repeat the action.",
     "block": {
       "own": "You created this order, so you cannot approve or reject it. Another approver will handle it.",
       "limit": "The order total exceeds your approval limit ({{limit}}). You can still reject it; an approver with a higher limit must approve."

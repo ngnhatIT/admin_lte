@@ -24,6 +24,7 @@ export const accounts: MockAccount[] = [
       'users.update',
       'users.delete',
       'users.lock',
+      'users.assign-role',
       'users.export',
       'products.create',
       'products.update',
