@@ -84,18 +84,18 @@
 
 ## Trạng thái sửa
 
-### Đợt 1 (commit: COMMIT_HASH)
+### Đợt 1 (commit: 3f40686)
 
 | Mục | Trạng thái |
 |---|---|
-| P0-1 | Đã sửa (COMMIT_HASH): quyền `users.assign-role`; server chỉ cho gán vai trò ⊆ quyền người gán (cả vai trò cũ); form khóa ô Vai trò khi thiếu quyền và khóa các vai trò không gán được. **Cần chủ sản phẩm xác nhận** quyền này và chỉ Admin được cấp. |
-| P0-2 | Đã sửa (COMMIT_HASH): PATCH đổi `status` cần `users.lock` (403); ẩn ô Trạng thái; nút Mở khóa gated `users.lock`. **Cần xác nhận.** |
-| P0-8 | Đã sửa (COMMIT_HASH): allowlist field, kiểm kiểu/enum/ngày có thật ở Users và Products (mock). Roles/PO đã có allowlist riêng. |
-| R1 | Đã sửa (COMMIT_HASH): 403 `PERMISSION_NOT_GRANTABLE` khi thêm quyền ngoài quyền người gọi (tạo và sửa); UI khóa checkbox quyền không có; nhật ký ghi `+quyền, -quyền`. **Cần xác nhận.** |
-| R2 | Đã sửa (COMMIT_HASH): `LAST_ADMIN` / `SELF_PROTECT` cho xóa, khóa, đổi vai trò, cả bulk; trang chi tiết hiện câu giải thích (vi/ja/en). **Cần xác nhận.** |
-| P0-3 | Đã sửa (COMMIT_HASH): Users so field đã gửi (`isPatchApplied`); Roles lấy theo `id`, so name+mô tả+quyền sort (`isRoleApplied`). |
-| U5 | Đã sửa (COMMIT_HASH): Products so ở dạng request (`007` → `7`), sửa thì đọc theo `id`. |
-| U4 | Đã sửa (COMMIT_HASH): `useEntityForm` trả `notSaved`/`checkFailed`, `FormOutcome` hiện Alert, 4 form nối prop; TransitionBar có thông báo tương tự; bỏ catch nuốt lỗi. |
+| P0-1 | Đã sửa (3f40686): quyền `users.assign-role`; server chỉ cho gán vai trò ⊆ quyền người gán (cả vai trò cũ); form khóa ô Vai trò khi thiếu quyền và khóa các vai trò không gán được. **Cần chủ sản phẩm xác nhận** quyền này và chỉ Admin được cấp. |
+| P0-2 | Đã sửa (3f40686): PATCH đổi `status` cần `users.lock` (403); ẩn ô Trạng thái; nút Mở khóa gated `users.lock`. **Cần xác nhận.** |
+| P0-8 | Đã sửa (3f40686): allowlist field, kiểm kiểu/enum/ngày có thật ở Users và Products (mock). Roles/PO đã có allowlist riêng. |
+| R1 | Đã sửa (3f40686): 403 `PERMISSION_NOT_GRANTABLE` khi thêm quyền ngoài quyền người gọi (tạo và sửa); UI khóa checkbox quyền không có; nhật ký ghi `+quyền, -quyền`. **Cần xác nhận.** |
+| R2 | Đã sửa (3f40686): `LAST_ADMIN` / `SELF_PROTECT` cho xóa, khóa, đổi vai trò, cả bulk; trang chi tiết hiện câu giải thích (vi/ja/en). **Cần xác nhận.** |
+| P0-3 | Đã sửa (3f40686): Users so field đã gửi (`isPatchApplied`); Roles lấy theo `id`, so name+mô tả+quyền sort (`isRoleApplied`). |
+| U5 | Đã sửa (3f40686): Products so ở dạng request (`007` → `7`), sửa thì đọc theo `id`. |
+| U4 | Đã sửa (3f40686): `useEntityForm` trả `notSaved`/`checkFailed`, `FormOutcome` hiện Alert, 4 form nối prop; TransitionBar có thông báo tương tự; bỏ catch nuốt lỗi. |
 
 Test viết trước, **chưa chạy** (CLAUDE.md §6): `src/mocks/mocks.test.ts`, `src/modules/users/features/_shared/userFormModel.test.ts`, `src/modules/products/features/_shared/productFormModel.test.ts`, `src/modules/roles/features/_shared/roleFormModel.test.ts`, `src/modules/purchase-orders/features/detail/TransitionBar.test.tsx`, `src/app/forms.integration.test.tsx`, `tests/e2e/users-rbac.spec.ts`.
 
