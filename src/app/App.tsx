@@ -56,6 +56,7 @@ function Authenticated({ session, onSignOut }: { session: SessionInfo; onSignOut
               showMockBadge={isMockMode}
               user={{ name: session.user.name }}
               onSignOut={onSignOut}
+              version={__APP_VERSION__}
               workspace={{ fixedTabs: registry.fixedTabs, scope: session.user.id, resolve }}
             />
           ),

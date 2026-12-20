@@ -1,5 +1,6 @@
 import AxeBuilder from '@axe-core/playwright';
 import { expect, test, type Page } from '@playwright/test';
+import { signOut } from './helpers';
 
 const ACCOUNTS = [
   { role: 'administrator', email: 'admin@eaf-demo.vn', name: 'Quản trị viên' },
@@ -37,10 +38,11 @@ for (const a of ACCOUNTS) {
     await page.goto('/');
     await fill(page, a.email, 'demo');
     await expect(page.getByRole('banner')).toBeVisible();
-    await expect(page.getByTitle(a.name)).toBeVisible();
+    // Khối người dùng ở sidebar (V2) là link tới hồ sơ mang đủ tên.
+    await expect(page.getByRole('link', { name: a.name, exact: true })).toBeVisible();
     await page.reload(); // session còn sau khi tải lại
     await expect(page.getByRole('banner')).toBeVisible();
-    await page.getByRole('button', { name: 'Đăng xuất' }).click();
+    await signOut(page);
     await expect(page.getByRole('heading', { name: 'Đăng nhập' })).toBeVisible();
     await expect(page.getByRole('banner')).toHaveCount(0);
     await page.reload(); // đăng xuất thật: không còn session

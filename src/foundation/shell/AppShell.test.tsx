@@ -37,10 +37,19 @@ describe('AppShell', () => {
     expect(document.title).toBe('[DEV] Users – EAF');
   });
 
-  it('breadcrumb theo breadcrumbKey của route', async () => {
+  it('breadcrumb theo breadcrumbKey của route, nằm trong main (V2)', async () => {
     render(<ShellHarness path="/settings/audit" />);
     const bc = await screen.findByRole('navigation', { name: 'Đường dẫn trang' });
     expect(within(bc).getByText('Nhật ký kiểm tra')).toBeInTheDocument();
+    expect(screen.getByRole('main')).toContainElement(bc);
+  });
+
+  it('footer có phiên bản; nút tìm kiếm ở header mở bảng lệnh', async () => {
+    const user = userEvent.setup();
+    render(<ShellHarness path="/" version="2.0.0" />);
+    expect(await screen.findByRole('contentinfo')).toHaveTextContent('v2.0.0');
+    await user.click(screen.getByRole('button', { name: 'Tìm kiếm' }));
+    expect(await screen.findByRole('combobox', { name: 'Đi tới trang' })).toBeInTheDocument();
   });
 
   it('đường dẫn lạ: NotFound và title không có tên trang cũ', async () => {

@@ -43,7 +43,8 @@ test('sai mật khẩu → thông báo chung; đúng → shell; đăng xuất �
   await user.click(screen.getByRole('button', { name: 'Đăng nhập' }));
   expect(await screen.findByRole('banner')).toBeInTheDocument();
 
-  await user.click(screen.getAllByRole('button', { name: 'Đăng xuất' })[0]!);
+  await user.click(screen.getByRole('button', { name: 'Quản trị viên' }));
+  await user.click(await screen.findByRole('menuitem', { name: 'Đăng xuất' }));
   await waitFor(() =>
     expect(screen.getByRole('heading', { name: 'Đăng nhập' })).toBeInTheDocument(),
   );

@@ -15,6 +15,12 @@ export async function waitForShell(page: Page) {
   await expect(page.getByRole('banner')).toBeVisible();
 }
 
+/** Đăng xuất qua menu người dùng ở header (V2). */
+export async function signOut(page: Page) {
+  await page.getByRole('banner').locator('[aria-haspopup="menu"]').click();
+  await page.getByRole('menuitem', { name: 'Đăng xuất' }).click();
+}
+
 /** Ảnh bằng chứng chỉ chụp trên Chromium để các trình duyệt khác không ghi đè `docs/evidence`. */
 export const shot = (page: Page, options: Parameters<Page['screenshot']>[0]) =>
   page.context().browser()?.browserType().name() === 'chromium'

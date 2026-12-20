@@ -17,15 +17,31 @@ const KEYS = [
 ] as const;
 
 /** §2.2.4 (P1): Ctrl/Cmd+K đi tới trang trong menu đã lọc theo quyền; `?` mở bảng phím tắt. */
-export function CommandPalette({ navigation }: { navigation: NavSection[] }) {
+export type PaletteMode = 'palette' | 'help' | null;
+
+export function CommandPalette({
+  navigation,
+  mode,
+  onModeChange: setMode,
+}: {
+  navigation: NavSection[];
+  /** State do AppShell giữ để ô tìm kiếm ở header mở được bảng lệnh. */
+  mode: PaletteMode;
+  onModeChange: (m: PaletteMode) => void;
+}) {
   const { t } = useTranslation('shell');
   const navigate = useNavigate();
-  const [mode, setMode] = useState<'palette' | 'help' | null>(null);
   const [q, setQ] = useState('');
   const [active, setActive] = useState(0);
   const listId = useId();
 
-  useHotkey('mod+k', () => (setMode('palette'), setQ(''), setActive(0), true));
+  useHotkey('mod+k', () => (setMode('palette'), true));
+  // Dọn khi đóng để lần mở sau (phím tắt hoặc nút header) bắt đầu từ ô trống.
+  const close = () => {
+    setMode(null);
+    setQ('');
+    setActive(0);
+  };
   useHotkey('?', () => (setMode('help'), true));
 
   const items = useMemo(
@@ -37,12 +53,12 @@ export function CommandPalette({ navigation }: { navigation: NavSection[] }) {
   );
   const shown = items.filter((i) => norm(i.label).includes(norm(q.trim())));
   const go = (to: string) => {
-    setMode(null);
+    close();
     void navigate(to);
   };
 
   return (
-    <RD.Root open={mode !== null} onOpenChange={(o) => !o && setMode(null)}>
+    <RD.Root open={mode !== null} onOpenChange={(o) => !o && close()}>
       <RD.Portal>
         <RD.Overlay className={overlayCls} />
         <RD.Content

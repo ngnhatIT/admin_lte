@@ -17,7 +17,8 @@ export const shellLocales: Record<Locale, Record<string, unknown>> = {
       description: 'Hãy liên hệ quản trị viên nếu bạn cần quyền này.',
       back: 'Về trang chủ',
     },
-    user: { account: 'Tài khoản', signOut: 'Đăng xuất' },
+    user: { account: 'Tài khoản', signOut: 'Đăng xuất', profile: 'Hồ sơ', settings: 'Cài đặt' },
+    footer: 'Phiên bản {{version}}',
     guard: {
       title: 'Bạn có thay đổi chưa lưu',
       body: '"{{name}}" có thay đổi chưa lưu. Bạn muốn làm gì?',
@@ -74,6 +75,9 @@ export const shellLocales: Record<Locale, Record<string, unknown>> = {
       language: 'Ngôn ngữ',
       theme: 'Giao diện: {{current}}. Chuyển sang {{next}}',
       breadcrumb: 'Đường dẫn trang',
+      search: 'Tìm kiếm',
+      fullscreen: 'Toàn màn hình',
+      exitFullscreen: 'Thoát toàn màn hình',
     },
     theme: { light: 'Sáng', dark: 'Tối', system: 'Theo hệ thống' },
     notFound: {
@@ -98,7 +102,13 @@ export const shellLocales: Record<Locale, Record<string, unknown>> = {
       description: '権限が必要な場合は管理者にお問い合わせください。',
       back: 'ホームへ戻る',
     },
-    user: { account: 'アカウント', signOut: 'ログアウト' },
+    user: {
+      account: 'アカウント',
+      signOut: 'ログアウト',
+      profile: 'プロフィール',
+      settings: '設定',
+    },
+    footer: 'バージョン {{version}}',
     guard: {
       title: '未保存の変更があります',
       body: '「{{name}}」に未保存の変更があります。どうしますか？',
@@ -151,6 +161,9 @@ export const shellLocales: Record<Locale, Record<string, unknown>> = {
       language: '言語',
       theme: 'テーマ：{{current}}。{{next}}に切り替えます',
       breadcrumb: 'パンくずリスト',
+      search: '検索',
+      fullscreen: '全画面表示',
+      exitFullscreen: '全画面表示を終了',
     },
     theme: { light: 'ライト', dark: 'ダーク', system: 'システム設定' },
     notFound: {
@@ -175,7 +188,8 @@ export const shellLocales: Record<Locale, Record<string, unknown>> = {
       description: 'Contact an administrator if you need this permission.',
       back: 'Back to home',
     },
-    user: { account: 'Account', signOut: 'Sign out' },
+    user: { account: 'Account', signOut: 'Sign out', profile: 'Profile', settings: 'Settings' },
+    footer: 'Version {{version}}',
     guard: {
       title: 'You have unsaved changes',
       body: '"{{name}}" has unsaved changes. What do you want to do?',
@@ -228,6 +242,9 @@ export const shellLocales: Record<Locale, Record<string, unknown>> = {
       language: 'Language',
       theme: 'Theme: {{current}}. Switch to {{next}}',
       breadcrumb: 'Breadcrumb',
+      search: 'Search',
+      fullscreen: 'Full screen',
+      exitFullscreen: 'Exit full screen',
     },
     theme: { light: 'Light', dark: 'Dark', system: 'System' },
     notFound: {

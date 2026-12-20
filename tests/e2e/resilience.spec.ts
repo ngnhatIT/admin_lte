@@ -37,7 +37,7 @@ test('AC-04/REL-01: response cũ trả muộn không ghi đè kết quả của 
 }) => {
   await page.goto('/users');
   await waitForShell(page);
-  const box = page.getByRole('searchbox');
+  const box = page.getByRole('main').getByRole('searchbox');
   await expect(page.getByRole('row').nth(1)).toBeVisible();
   await box.fill('an~slow'); // trả sau 1,5 giây
   await page.waitForTimeout(450); // qua debounce: request chậm đã đi

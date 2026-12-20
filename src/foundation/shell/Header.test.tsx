@@ -1,4 +1,4 @@
-import { render, screen } from '@testing-library/react';
+import { act, render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { beforeAll, beforeEach, describe, expect, it } from 'vitest';
 import { getTheme, setTheme } from '../design-system/theme';
@@ -25,11 +25,62 @@ const setup = (props = {}) =>
   );
 
 describe('Header', () => {
-  it('landmark banner, breadcrumb, không có ô search (SH-02)', async () => {
+  it('landmark banner; breadcrumb không còn ở header (V2: nằm trong nội dung)', async () => {
     setup();
     expect(await screen.findByRole('banner')).toBeInTheDocument();
-    expect(screen.getByText('Người dùng')).toBeInTheDocument();
-    expect(screen.queryByRole('searchbox')).not.toBeInTheDocument();
+    expect(screen.queryByRole('navigation', { name: 'Đường dẫn trang' })).not.toBeInTheDocument();
+  });
+
+  it('nút tìm kiếm gọi onOpenSearch (SH-02 v1.4)', async () => {
+    let n = 0;
+    const user = userEvent.setup();
+    setup({ onOpenSearch: () => n++ });
+    const btn = await screen.findByRole('button', { name: 'Tìm kiếm' });
+    expect(btn).not.toHaveAttribute('aria-label');
+    expect(btn).toHaveAttribute('aria-keyshortcuts', 'Control+K');
+    await user.click(btn);
+    expect(n).toBe(1);
+  });
+
+  it('toàn màn hình: ẩn khi trình duyệt không hỗ trợ, đổi nhãn theo fullscreenchange', async () => {
+    Object.defineProperty(document, 'fullscreenEnabled', { configurable: true, value: false });
+    const { unmount } = setup();
+    await screen.findByRole('banner');
+    expect(screen.queryByRole('button', { name: 'Toàn màn hình' })).not.toBeInTheDocument();
+    unmount();
+    Object.defineProperty(document, 'fullscreenEnabled', { configurable: true, value: true });
+    setup();
+    expect(await screen.findByRole('button', { name: 'Toàn màn hình' })).toBeInTheDocument();
+    Object.defineProperty(document, 'fullscreenElement', {
+      configurable: true,
+      value: document.body,
+    });
+    act(() => {
+      document.dispatchEvent(new Event('fullscreenchange'));
+    });
+    expect(screen.getByRole('button', { name: 'Thoát toàn màn hình' })).toBeInTheDocument();
+    Object.defineProperty(document, 'fullscreenElement', { configurable: true, value: null });
+  });
+
+  it('menu người dùng: Hồ sơ, Cài đặt, Đăng xuất', async () => {
+    let out = 0;
+    const user = userEvent.setup();
+    setup({ user: { name: 'Quản trị viên' }, onSignOut: () => out++ });
+    const trigger = await screen.findByRole('button', { name: 'Quản trị viên' });
+    // WCAG 2.5.3: tên lấy từ chữ hiển thị, không aria-label riêng.
+    expect(trigger).not.toHaveAttribute('aria-label');
+    await user.click(trigger);
+    const menu = await screen.findByRole('menu');
+    expect(within(menu).getByRole('menuitem', { name: 'Hồ sơ' })).toHaveAttribute(
+      'href',
+      '/account',
+    );
+    expect(within(menu).getByRole('menuitem', { name: 'Cài đặt' })).toHaveAttribute(
+      'href',
+      '/settings',
+    );
+    await user.click(within(menu).getByRole('menuitem', { name: 'Đăng xuất' }));
+    expect(out).toBe(1);
   });
 
   it('MockBadge chỉ hiện khi showMockBadge', async () => {
@@ -51,12 +102,12 @@ describe('Header', () => {
 
   it('đổi ngôn ngữ đổi nhãn', async () => {
     const user = userEvent.setup();
-    setup();
+    setup({ onOpenSearch: () => {} });
     await user.click(await screen.findByRole('combobox', { name: 'Ngôn ngữ' }));
     await user.click(await screen.findByRole('option', { name: 'English' }));
     expect(getLanguage()).toBe('en');
     expect(await screen.findByRole('combobox', { name: 'Language' })).toBeInTheDocument();
-    expect(screen.getByText('Users')).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Search' })).toBeInTheDocument();
   });
 
   it('nút theme vòng light → dark → system → light, nhãn báo trạng thái', async () => {

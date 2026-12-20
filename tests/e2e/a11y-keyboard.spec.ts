@@ -31,7 +31,7 @@ test('AC-33: "/" focus ô search khi focus ngoài ô nhập, và được nhập
   page,
 }) => {
   await open(page, '/users');
-  const box = page.getByRole('searchbox');
+  const box = page.getByRole('main').getByRole('searchbox');
   await expect(page.getByRole('row').nth(1)).toBeVisible();
   await page.locator('main').click({ position: { x: 5, y: 5 } });
   await page.keyboard.press('/');
@@ -91,7 +91,7 @@ test('AC-15/DG-04: IME ở ô search grid không gửi search trước khi compo
   const calls: string[] = [];
   page.on('request', (r) => r.url().includes('/api/users?') && calls.push(r.url()));
   const input = await ime(page);
-  const box = page.getByRole('searchbox');
+  const box = page.getByRole('main').getByRole('searchbox');
   await box.focus();
   await input.compose('やまだ');
   await page.waitForTimeout(700); // > debounce 300ms

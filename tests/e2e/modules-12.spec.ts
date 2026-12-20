@@ -55,10 +55,10 @@ test('Products: danh sách server-side, SKU giữ số 0 đầu, giá decimal ch
   await go(page, '/products');
   await expect(page.getByRole('cell', { name: '00000014' })).toBeVisible(); // SKU giữ số 0 đầu
   await expect(page.getByText('Hiển thị 1–25 trên 320')).toBeVisible();
-  await page.getByRole('searchbox').fill('00012345');
+  await page.getByRole('main').getByRole('searchbox').fill('00012345');
   await expect(page.getByRole('cell', { name: '00012345' })).toBeVisible();
   await expect(page.getByRole('cell', { name: '128.450' })).toBeVisible(); // decimal chuỗi nguyên văn
-  await page.getByRole('searchbox').fill('');
+  await page.getByRole('main').getByRole('searchbox').fill('');
   await expect(page.getByText('Hiển thị 1–25 trên 320')).toBeVisible();
   await expect(page.getByRole('cell', { name: /業務用ラベルプリンター/ })).toBeVisible();
   await page.getByRole('combobox', { name: 'Trạng thái' }).click();

@@ -1,20 +1,36 @@
-import { useState } from 'react';
-import { Menu, Monitor, Moon, Sun } from 'lucide-react';
+import { useEffect, useState } from 'react';
+import {
+  LogOut,
+  Maximize,
+  Menu,
+  Minimize,
+  Monitor,
+  Moon,
+  Search,
+  Settings,
+  Sun,
+  User,
+} from 'lucide-react';
+import { Link } from 'react-router';
 import { useTranslation } from 'react-i18next';
 import { IconButton } from '../ui/action/IconButton';
 import { Select } from '../ui/input/Select';
+import { Avatar } from '../ui/display/Avatar';
 import { MockBadge } from '../ui/display/MockBadge';
+import { DropdownMenu } from '../ui/overlay/DropdownMenu';
 import { setTheme, getTheme } from '../design-system/theme';
 import { getLanguage, setLanguage, LOCALES, type Locale } from '../platform/i18n';
 import type { ThemePreference } from '../platform/preferences';
-import { Breadcrumb } from './Breadcrumb';
-import { useBreadcrumbs } from './useBreadcrumbs';
 
 export interface HeaderProps {
   showMockBadge?: boolean;
   /** Có thì hiện nút menu (mobile). */
   onOpenMenu?: () => void;
   menuOpen?: boolean;
+  /** Ô tìm kiếm mở bảng lệnh (SH-02 v1.4). */
+  onOpenSearch?: () => void;
+  user?: { name: string; avatarUrl?: string };
+  onSignOut?: () => void;
 }
 
 const THEMES: ThemePreference[] = ['light', 'dark', 'system'];
@@ -40,12 +56,74 @@ function ThemeToggle() {
   );
 }
 
-/** SH-02: chỉ global action. Không search/bell/user ở P0. */
-export function Header({ showMockBadge, onOpenMenu, menuOpen }: HeaderProps) {
+/** Ẩn khi trình duyệt không có Fullscreen API (vd. Safari iPhone); Esc thoát thì nhãn đổi theo. */
+function FullscreenToggle() {
   const { t } = useTranslation('shell');
-  const crumbs = useBreadcrumbs();
+  const [on, setOn] = useState(() => !!document.fullscreenElement);
+  useEffect(() => {
+    const sync = () => setOn(!!document.fullscreenElement);
+    document.addEventListener('fullscreenchange', sync);
+    return () => document.removeEventListener('fullscreenchange', sync);
+  }, []);
+  if (!document.fullscreenEnabled) return null;
+  const Icon = on ? Minimize : Maximize;
   return (
-    <header className="border-border bg-surface flex h-14 shrink-0 items-center gap-3 border-b px-4">
+    <IconButton
+      label={t(on ? 'header.exitFullscreen' : 'header.fullscreen')}
+      icon={<Icon aria-hidden className="size-5" />}
+      onClick={() =>
+        void (on ? document.exitFullscreen() : document.documentElement.requestFullscreen())
+      }
+    />
+  );
+}
+
+function UserMenu({ user, onSignOut }: Required<Pick<HeaderProps, 'user' | 'onSignOut'>>) {
+  const { t } = useTranslation('shell');
+  return (
+    <DropdownMenu.Root>
+      <DropdownMenu.Trigger className="hover:bg-surface-muted flex h-10 max-w-56 items-center gap-2 rounded-md px-1.5">
+        <Avatar name={user.name} src={user.avatarUrl} size="sm" />
+        <span className="sr-only min-w-0 truncate text-sm lg:not-sr-only">{user.name}</span>
+      </DropdownMenu.Trigger>
+      <DropdownMenu.Content align="end" className="max-w-72">
+        <DropdownMenu.Label className="truncate" title={user.name}>
+          {user.name}
+        </DropdownMenu.Label>
+        <DropdownMenu.Item asChild>
+          <Link to="/account">
+            <User aria-hidden className="size-4" />
+            {t('user.profile')}
+          </Link>
+        </DropdownMenu.Item>
+        <DropdownMenu.Item asChild>
+          <Link to="/settings">
+            <Settings aria-hidden className="size-4" />
+            {t('user.settings')}
+          </Link>
+        </DropdownMenu.Item>
+        <DropdownMenu.Separator />
+        <DropdownMenu.Item onSelect={onSignOut}>
+          <LogOut aria-hidden className="size-4" />
+          {t('user.signOut')}
+        </DropdownMenu.Item>
+      </DropdownMenu.Content>
+    </DropdownMenu.Root>
+  );
+}
+
+/** SH-02 (v1.4): global action — tìm kiếm, toàn màn hình, ngôn ngữ, giao diện, menu người dùng. */
+export function Header({
+  showMockBadge,
+  onOpenMenu,
+  menuOpen,
+  onOpenSearch,
+  user,
+  onSignOut,
+}: HeaderProps) {
+  const { t } = useTranslation('shell');
+  return (
+    <header className="border-border bg-surface shadow-card relative z-10 flex h-14 shrink-0 items-center gap-3 border-b px-4">
       {onOpenMenu && (
         <IconButton
           label={t('nav.open')}
@@ -54,20 +132,36 @@ export function Header({ showMockBadge, onOpenMenu, menuOpen }: HeaderProps) {
           onClick={onOpenMenu}
         />
       )}
-      {/* Dưới 640px không đủ chỗ cho breadcrumb một dòng (UX-07); tiêu đề trang nằm ở page header */}
-      <div className="hidden min-w-0 sm:block">
-        <Breadcrumb items={crumbs} />
-      </div>
+      {onOpenSearch && (
+        <button
+          type="button"
+          aria-keyshortcuts="Control+K"
+          onClick={onOpenSearch}
+          className="border-control-border bg-canvas text-text-secondary hover:bg-surface-muted hidden h-9 sm:flex items-center gap-2 rounded-md border px-2.5 text-sm md:w-64"
+        >
+          <Search aria-hidden className="size-4 shrink-0" />
+          <span className="sr-only flex-1 text-left md:not-sr-only">{t('header.search')}</span>
+          <kbd aria-hidden className="hidden font-sans text-xs md:block">
+            Ctrl K
+          </kbd>
+        </button>
+      )}
       <div className="ml-auto flex shrink-0 items-center gap-2">
         {showMockBadge && <MockBadge />}
+        {/* Bọc ngoài vì class display của IconButton đè `hidden`. */}
+        <span className="hidden sm:contents">
+          <FullscreenToggle />
+        </span>
+        {/* Dưới 640px: ô hẹp hơn, bỏ nút tìm kiếm và toàn màn hình để header không tràn (AC-29). */}
         <Select
           label={t('header.language')}
-          className="w-36 [&>label]:sr-only"
+          className="w-28 sm:w-36 [&>label]:sr-only"
           options={languageOptions}
           value={getLanguage()}
           onValueChange={(v) => void setLanguage(v as Locale)}
         />
         <ThemeToggle />
+        {user && onSignOut && <UserMenu user={user} onSignOut={onSignOut} />}
       </div>
     </header>
   );

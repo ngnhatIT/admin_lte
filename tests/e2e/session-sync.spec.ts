@@ -1,7 +1,7 @@
 // Bước 15: đồng bộ đa cửa sổ, đổi quyền, hết hạn session. AC-12, AC-25, AC-28 (trên mock); WS-13, WS-15, PC-05, PC-12, FM-20.
 import AxeBuilder from '@axe-core/playwright';
 import { expect, test, type BrowserContext, type Page } from '@playwright/test';
-import { ACCOUNT, shot, waitForShell } from './helpers';
+import { ACCOUNT, shot, signOut, waitForShell } from './helpers';
 
 async function twoWindows(context: BrowserContext, path: string, fakeClock = false) {
   await context.addInitScript(
@@ -34,7 +34,7 @@ test('AC-25: logout ở window A → window B về đăng nhập trong ≤2s, d�
   context,
 }) => {
   const { a, b } = await twoWindows(context, '/users');
-  await a.getByRole('button', { name: /Đăng xuất/ }).click();
+  await signOut(a);
   const t0 = Date.now();
   await expect(b.getByRole('heading', { name: 'Đăng nhập' })).toBeVisible({ timeout: 2000 });
   expect(Date.now() - t0).toBeLessThan(2000);

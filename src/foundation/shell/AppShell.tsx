@@ -8,19 +8,23 @@ import { readPreferences, updatePreferences } from '../platform/preferences';
 import type { NavNode, NavSection } from '../platform/registry';
 import type { FixedTab } from '../platform/registry';
 import type { Tab } from './workspace/model';
-import { CommandPalette } from './CommandPalette';
+import { CommandPalette, type PaletteMode } from './CommandPalette';
+import { Breadcrumb } from './Breadcrumb';
+import { Footer } from './Footer';
 import { Header } from './Header';
 import { Sidebar } from './Sidebar';
 import { useBreakpoint } from './useBreakpoint';
-import { useDocumentTitle } from './useBreadcrumbs';
+import { useBreadcrumbs, useDocumentTitle } from './useBreadcrumbs';
 import { GuardDialog, KeepAlive, TabBar, useWorkspace, WorkspaceProvider } from './workspace';
 
 export interface AppShellProps {
   navigation: NavSection[];
   titlePrefix?: string;
   showMockBadge?: boolean;
-  user?: { name: string };
+  user?: { name: string; avatarUrl?: string };
   onSignOut?: () => void;
+  /** Hiện ở footer. */
+  version?: string;
   /** WS-07: tắt thanh tab theo cấu hình project; URL và dirty guard vẫn hoạt động. */
   workspace?: {
     enabled?: boolean;
@@ -39,10 +43,12 @@ export function AppShell({
   showMockBadge,
   user,
   onSignOut,
+  version = '0.0.0',
   workspace,
 }: AppShellProps) {
   const { t } = useTranslation('shell');
-  void onSignOut; // tạm: bước 33 chuyển đăng xuất sang menu người dùng ở Header
+  const crumbs = useBreadcrumbs();
+  const [palette, setPalette] = useState<PaletteMode>(null);
   const bp = useBreakpoint();
   const [pref, setPref] = useState(() => readPreferences().sidebarCollapsed);
   const [menuOpen, setMenuOpen] = useState(false);
@@ -81,7 +87,7 @@ export function AppShell({
       >
         {t('skip')}
       </a>
-      <CommandPalette navigation={nav} />
+      <CommandPalette navigation={nav} mode={palette} onModeChange={setPalette} />
       {bp !== 'mobile' && (
         <div className={clsx('bg-sidebar shrink-0', collapsed ? 'w-16' : 'w-62')}>
           <Sidebar
@@ -95,6 +101,9 @@ export function AppShell({
       <div className="flex min-w-0 flex-1 flex-col">
         <Header
           showMockBadge={showMockBadge}
+          onOpenSearch={() => setPalette('palette')}
+          user={user}
+          onSignOut={onSignOut}
           onOpenMenu={
             bp === 'mobile'
               ? () => {
@@ -113,10 +122,15 @@ export function AppShell({
           className="min-h-0 flex-1 overflow-auto p-4 outline-none md:p-6"
         >
           <WorkspaceProvider store={ws.store} guard={ws.guardApi} setLabel={ws.setLabel}>
+            {/* Dưới 640px không đủ chỗ cho breadcrumb một dòng (UX-07); tiêu đề trang nằm ở page header */}
+            <div className="mb-3 hidden min-w-0 justify-end sm:flex">
+              <Breadcrumb items={crumbs} />
+            </div>
             <KeepAlive ws={ws} />
           </WorkspaceProvider>
           <GuardDialog ws={ws} />
         </main>
+        <Footer version={version} />
       </div>
       {bp === 'mobile' && (
         <RD.Root open={menuOpen} onOpenChange={setMenuOpen}>

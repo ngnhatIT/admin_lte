@@ -163,7 +163,12 @@ test('Nhật ký ghi lại thao tác thật: tạo sản phẩm xong thì thấy
     .first()
     .getByRole('link', { name: 'Nhật ký hoạt động' })
     .click();
-  await page.getByRole('searchbox').or(page.getByPlaceholder('Tìm kiếm')).first().fill('00055501');
+  await page
+    .getByRole('main')
+    .getByRole('searchbox')
+    .or(page.getByPlaceholder('Tìm kiếm'))
+    .first()
+    .fill('00055501');
   const row = page.getByRole('row', { name: /Quản trị viên.*Tạo.*Sản phẩm 00055501/ });
   await expect(row).toBeVisible();
 });
@@ -197,7 +202,12 @@ test('Chi tiết sản phẩm: xóa phải gõ đúng SKU, xóa xong về danh s
     .first()
     .getByRole('link', { name: 'Nhật ký hoạt động' })
     .click();
-  await page.getByRole('searchbox').or(page.getByPlaceholder('Tìm kiếm')).first().fill(sku);
+  await page
+    .getByRole('main')
+    .getByRole('searchbox')
+    .or(page.getByPlaceholder('Tìm kiếm'))
+    .first()
+    .fill(sku);
   await expect(page.getByRole('row', { name: new RegExp(`Xóa.*Sản phẩm ${sku}`) })).toBeVisible();
   await go(page, '/products/p2', 'manager');
   await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
