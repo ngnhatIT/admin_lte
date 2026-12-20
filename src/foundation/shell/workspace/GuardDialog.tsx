@@ -23,6 +23,7 @@ export function GuardDialog({ ws }: { ws: Workspace }) {
       <RA.Portal>
         <RA.Overlay className="bg-scrim fixed inset-0 z-[60]" />
         <RA.Content
+          aria-modal="true"
           onCloseAutoFocus={returnFocus}
           className="border-border bg-surface text-text fixed top-1/2 left-1/2 z-[60] flex w-[min(30rem,92vw)] -translate-x-1/2 -translate-y-1/2 flex-col gap-4 rounded-lg border p-6 shadow-lg"
         >

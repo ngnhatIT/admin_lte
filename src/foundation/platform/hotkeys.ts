@@ -49,8 +49,11 @@ const isTextEntry = (el: Element | null) =>
   ) ||
     (el as HTMLElement).isContentEditable);
 
-/** S2: hộp thoại modal đang mở (đăng nhập lại, guard...) thì phím tắt toàn cục không được chạy. */
-const modalOpen = () => !!document.querySelector('[role="dialog"], [role="alertdialog"]');
+/** S2: hộp thoại modal (aria-modal; bảng lệnh không tính, để Ctrl+K đóng được) đang mở thì phím tắt toàn cục không được chạy. */
+const modalOpen = () =>
+  !!document.querySelector(
+    '[role="dialog"][aria-modal="true"], [role="alertdialog"][aria-modal="true"]',
+  );
 
 function onKeyDown(e: KeyboardEvent) {
   if (e.repeat) return;

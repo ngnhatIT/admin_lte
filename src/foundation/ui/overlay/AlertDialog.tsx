@@ -68,6 +68,7 @@ export function AlertDialog({
       <RA.Portal>
         <RA.Overlay className={overlayCls} />
         <RA.Content
+          aria-modal="true"
           onCloseAutoFocus={returnFocus}
           onKeyDown={(e) => {
             // Ctrl/Cmd+Enter xác nhận như bấm nút (không xác nhận khi còn thiếu chữ cần gõ).

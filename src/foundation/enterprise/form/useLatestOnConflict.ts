@@ -13,7 +13,13 @@ export function useLatestOnConflict<T>(
     let dead = false;
     load().then(
       (v) => !dead && setLatest(v),
-      () => undefined, // không đọc được: vẫn hiện banner xung đột chung, draft còn nguyên
+      (e) => {
+        // Không đọc được: vẫn hiện banner xung đột chung, draft còn nguyên; để lại dấu vết cho hỗ trợ.
+        console.warn(
+          '[conflict] không đọc được bản mới nhất',
+          (e as { correlationId?: string })?.correlationId ?? e,
+        );
+      },
     );
     return () => {
       dead = true;

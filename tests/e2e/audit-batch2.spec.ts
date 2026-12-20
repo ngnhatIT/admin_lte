@@ -71,23 +71,26 @@ test('P0-4: khóa người dùng chưa rõ kết quả → khóa Khóa/Xóa; Ki�
 });
 
 test('U1: Products sửa đồng thời → 412, hiện khối xung đột, không ghi đè im lặng', async ({
-  context,
+  page,
 }) => {
-  await context.addInitScript((id) => localStorage.setItem('eaf.mock.session', id), ACCOUNT.admin);
-  const [a, b] = [await context.newPage(), await context.newPage()];
-  for (const p of [a, b]) {
-    await p.goto('/products/p5/edit');
-    await waitForShell(p);
-  }
-  const name = (p: Page) => p.getByLabel(/^Tên sản phẩm/);
-  await name(b).fill('Bản của B');
-  await b.getByRole('button', { name: 'Lưu', exact: true }).click();
-  await expect(b).toHaveURL(/\/products\/p5$/);
-  await name(a).fill('Bản của A');
-  await a.getByRole('button', { name: 'Lưu', exact: true }).click();
-  await expect(a.getByText('Bản ghi đã được người khác thay đổi').first()).toBeVisible();
-  await expect(a.getByRole('button', { name: 'Lấy bản mới nhất' })).toBeVisible();
-  await expect(name(a)).toHaveValue('Bản của A');
-  await a.getByRole('button', { name: 'Lấy bản mới nhất' }).click();
-  await expect(name(a)).toHaveValue('Bản của B');
+  await open(page, '/products/p5/edit');
+  const name = page.getByLabel(/^Tên sản phẩm/);
+  await expect(name).toBeVisible();
+  // MSW có DB riêng cho mỗi page nên giả lập "người khác" bằng PATCH ngay trong page này (version 1 → 2).
+  const status = await page.evaluate(async () => {
+    const r = await fetch('/api/products/p5', {
+      method: 'PATCH',
+      headers: { 'Content-Type': 'application/json', 'If-Match': '1' },
+      body: JSON.stringify({ name: 'Bản của B' }),
+    });
+    return r.status;
+  });
+  expect(status).toBe(200);
+  await name.fill('Bản của A');
+  await page.getByRole('button', { name: 'Lưu', exact: true }).click();
+  await expect(page.getByText('Bản ghi đã được người khác thay đổi').first()).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Lấy bản mới nhất' })).toBeVisible();
+  await expect(name).toHaveValue('Bản của A');
+  await page.getByRole('button', { name: 'Lấy bản mới nhất' }).click();
+  await expect(name).toHaveValue('Bản của B');
 });

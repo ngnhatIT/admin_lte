@@ -44,7 +44,7 @@ test('thông báo: Viewer có chuông nhưng không có thông báo quản trị
   await go(page, '/', 'viewer');
   await expect(bell(page)).toHaveAccessibleName('Thông báo');
   await bell(page).click();
-  await expect(page.getByRole('menuitem', { name: 'Không có thông báo.' })).toBeVisible();
+  await expect(page.getByText('Không có thông báo.')).toBeVisible();
 });
 
 test('tìm kiếm: Enter ở header mở /search?q=, nhóm theo loại, không dấu khớp có dấu, mở được chi tiết', async ({

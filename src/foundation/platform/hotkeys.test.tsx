@@ -58,6 +58,11 @@ test('S2: phím tắt toàn cục không chạy khi hộp thoại modal đang m�
   const dlg = document.createElement('div');
   dlg.setAttribute('role', 'dialog');
   document.body.append(dlg);
+  // role=dialog không modal (ví dụ bảng lệnh) không chặn phím tắt, để Ctrl+K đóng được chính nó.
+  await userEvent.keyboard('{Control>}k{/Control}');
+  expect(run).toHaveBeenCalledTimes(1);
+  run.mockClear();
+  dlg.setAttribute('aria-modal', 'true');
   await userEvent.keyboard('{Control>}k{/Control}');
   expect(run).not.toHaveBeenCalled();
   dlg.remove();

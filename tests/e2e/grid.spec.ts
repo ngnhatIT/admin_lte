@@ -16,9 +16,11 @@ test('AC-35: grid chiếm hết chiều rộng (trừ padding 24px) ở 1280, 19
   for (const width of [1280, 1920, 2560]) {
     await page.setViewportSize({ width, height: 900 });
     await open(page);
+    // Khung ngoài của grid là thẻ <section> (landmark nằm ở vùng cuộn bên trong, nằm trong padding của thẻ).
     const box = await page
       .getByRole('region', { name: 'Danh sách khách hàng' })
       .first()
+      .locator('xpath=ancestor::section[1]')
       .boundingBox();
     expect(box?.x).toBe(24);
     expect(box?.width).toBe(width - 48);

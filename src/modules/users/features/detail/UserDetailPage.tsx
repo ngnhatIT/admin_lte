@@ -29,6 +29,7 @@ import { useRoles } from '../_shared/useRoles';
 import { usersService } from '../../api/users.service';
 import { LoadState } from '../_shared/LoadState';
 import { useUser } from '../_shared/useUser';
+import { readStatusCheck } from './statusCheck';
 
 type Protected = 'LAST_ADMIN' | 'SELF_PROTECT';
 type DeleteOutcome = {
@@ -132,18 +133,15 @@ export default function UserDetailPage() {
     const action = statusFail?.action;
     setChecking(true);
     setStatusNote(null);
-    try {
-      const { data: cur } = await q.refetch();
-      if (!cur) throw new Error('empty');
-      const applied = cur.status === (action === 'lock' ? 'locked' : 'active');
-      setStatusFail(null);
-      if (applied && action) setStatusDone(action);
-      else setStatusNote('notDone');
-    } catch {
+    const r = await readStatusCheck(q.refetch, action);
+    if (r === 'failed')
       setStatusNote('checkFailed'); // vẫn chưa rõ kết quả: giữ khóa thao tác
-    } finally {
-      setChecking(false);
+    else {
+      setStatusFail(null);
+      if (r === 'applied' && action) setStatusDone(action);
+      else setStatusNote('notDone');
     }
+    setChecking(false);
   };
   const check = async () => {
     setChecking(true);

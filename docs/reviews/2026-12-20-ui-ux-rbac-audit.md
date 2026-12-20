@@ -166,3 +166,10 @@ Mỗi đợt viết test tái hiện lỗi trước (TDD), chạy khi người d
 - Chưa tính đủ tương phản mọi cặp token; chưa rà dependency (SEC-05) và CSP.
 - Đọc lướt: Login/Forgot/Reauth, Settings, ma trận Vai trò, phần widget Tổng quan.
 - Thông điệp lỗi mock hard-code tiếng Việt (giới hạn của mock, không đánh giá).
+
+## Bổ sung sau rà độc lập (chưa chạy test)
+- U1 E2E đổi sang một page (MSW có DB riêng mỗi page, tạo xung đột bằng PATCH trong page); `step36` và `grid` (AC-35 đo thẻ `<section>` ngoài, vì landmark tên "Danh sách khách hàng" nằm ở vùng cuộn bên trong, đặt lại trên `<section>` sẽ trùng tên truy cập).
+- P0-4 "Kiểm tra lại": `refetch` không ném lỗi nên coi lỗi là `checkFailed` (`statusCheck.ts`), nút vẫn khóa.
+- CSV: chỉ bọc `="…"` khi decimal khớp số; chuỗi khác đi qua kiểm công thức.
+- Hotkey: chỉ `[role=dialog|alertdialog][aria-modal=true]` chặn phím tắt (đã thêm `aria-modal` cho Dialog/AlertDialog/Drawer/Guard/TabBar); Ctrl+K đóng được bảng lệnh.
+- PO: khóa idempotency là state, đổi khóa sau khi chắc chắn chưa lưu; `useLatestOnConflict` ghi `console.warn` thay vì nuốt lỗi.

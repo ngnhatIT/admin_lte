@@ -17,7 +17,7 @@ export function csvCell(v: unknown, type: GridColumn<unknown>['type']): string {
   // Decimal giữ nguyên chuỗi (không mất độ chính xác) nhưng xuất dạng văn bản để Excel vùng vi-VN
   // không đọc `128.450` thành 128450; số nguyên và số âm giữ dạng số.
   if (
-    (type === 'decimal' && s.includes('.')) ||
+    (type === 'decimal' && NUMERIC.test(s) && s.includes('.')) ||
     ((type === 'code' || type === 'text') && DIGIT_CODE.test(s))
   ) {
     return quote(`="${s}"`);

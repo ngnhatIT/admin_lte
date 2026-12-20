@@ -49,6 +49,7 @@ export function Drawer({
       <RD.Portal>
         {modal && <RD.Overlay className={overlayCls} />}
         <RD.Content
+          aria-modal="true"
           onCloseAutoFocus={(e) => {
             const el = returnFocusTo?.();
             if (el) {

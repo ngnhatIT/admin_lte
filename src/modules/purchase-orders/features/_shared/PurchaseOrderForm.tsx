@@ -54,8 +54,8 @@ export function PurchaseOrderForm({ mode, initial, order }: Props) {
   const [baseline, setBaseline] = useState(initial);
   const version = useRef(order?.version ?? '');
   const savedOk = useRef(false);
-  // U3: một khóa cho mỗi lần mở form tạo; gửi lại cùng khóa không tạo đơn thứ hai.
-  const createRef = useRef(crypto.randomUUID());
+  // U3: một khóa cho mỗi lần mở form tạo (đổi khóa sau khi chắc chắn chưa lưu); gửi lại cùng khóa không tạo đơn thứ hai.
+  const [createKey, setCreateKey] = useState(() => crypto.randomUUID());
   const req = {
     required: true,
     requiredMark: i18n.language === 'ja' ? ('badge' as const) : ('asterisk' as const),
@@ -69,7 +69,7 @@ export function PurchaseOrderForm({ mode, initial, order }: Props) {
     submit: (v) =>
       mode === 'edit' && order
         ? purchaseOrdersService.update(order.id, toRequest(v), version.current)
-        : purchaseOrdersService.create(toRequest(v), createRef.current),
+        : purchaseOrdersService.create(toRequest(v), createKey),
     toFormValues: (saved: PurchaseOrder) => toForm(saved),
     // Sửa: so bản trên server với bản đã gửi. Tạo mới: tìm theo khóa idempotency của lần gửi (UX-05c).
     verify:
@@ -80,7 +80,7 @@ export function PurchaseOrderForm({ mode, initial, order }: Props) {
               ? cur
               : null;
           }
-        : () => purchaseOrdersService.findByRef(createRef.current),
+        : () => purchaseOrdersService.findByRef(createKey),
     onSaved: (saved) => {
       setBaseline(toForm(saved));
       version.current = saved.version;
@@ -93,6 +93,10 @@ export function PurchaseOrderForm({ mode, initial, order }: Props) {
     },
   });
   const { form } = f;
+  // Chắc chắn chưa lưu: lần gửi lại dùng khóa mới (khóa cũ có thể đã được server ghi nhớ).
+  useEffect(() => {
+    if (f.notSaved && mode !== 'edit') setCreateKey(crypto.randomUUID());
+  }, [f.notSaved, mode]);
   const lines = useFieldArray({ control: form.control, name: 'lines' });
   const fmt = useFormat();
   const money = (v: string | null) => (v === null ? '—' : fmt.currency(v, CURRENCY));

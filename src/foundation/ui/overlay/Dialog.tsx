@@ -38,6 +38,7 @@ export function Dialog({
       <RD.Portal>
         <RD.Overlay className={overlayCls} />
         <RD.Content
+          aria-modal="true"
           onCloseAutoFocus={returnFocus}
           {...(description ? {} : { 'aria-describedby': undefined })}
           className={clsx(

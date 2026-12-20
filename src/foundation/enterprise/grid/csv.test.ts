@@ -15,6 +15,9 @@ describe('CSV (DG-17, AC-32)', () => {
     expect(csvCell('128.450', 'decimal')).toBe('"=""128.450"""');
     expect(csvCell('-5.20', 'decimal')).toBe('"=""-5.20"""');
     expect(csvCell('42', 'decimal')).toBe('42');
+    // decimal không phải số (có dấu ") không được bọc ="…" làm hỏng chuỗi/công thức
+    expect(csvCell('1."+cmd', 'decimal')).toBe('"1.""+cmd"');
+    expect(csvCell('=1.5', 'decimal')).toBe("'=1.5");
     expect(csvCell('Z0012', 'code')).toBe('Z0012');
   });
   it('U7: exportValue thay accessor (nhãn đã dịch thay mã thô)', () => {
