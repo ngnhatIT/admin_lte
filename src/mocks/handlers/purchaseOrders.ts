@@ -13,6 +13,7 @@ import {
   type PurchaseOrderInput,
   type PurchaseOrderStatus,
   type TaxRate,
+  type TransitionAction,
   type TransitionInput,
 } from '@/modules/purchase-orders';
 import type { MockAccount } from '../fixtures/accounts';
@@ -38,6 +39,8 @@ interface Stored {
   rejectionReason: string | null;
   cancelReason: string | null;
   createdById: string;
+  /** PO-R05: mọi người đã lập/sửa nội dung đơn; không ai trong số này được duyệt. */
+  editorIds: string[];
   createdBy: string;
   createdAt: string;
   updatedAt: string;
@@ -52,6 +55,7 @@ export const APPROVAL_LIMIT_CENTS: Partial<Record<MockAccount['role'], bigint | 
   manager: 1_000_000n,
 };
 const EDITABLE: PurchaseOrderStatus[] = ['draft', 'rejected'];
+const TRANSITIONS: TransitionAction[] = ['submit', 'approve', 'reject', 'cancel'];
 const CANCELLABLE: PurchaseOrderStatus[] = ['draft', 'submitted', 'rejected'];
 
 const code = (n: number) => `PO-${String(n).padStart(6, '0')}`;
@@ -66,6 +70,7 @@ export function resetPurchaseOrders() {
       ...s,
       id: `po${n}`,
       code: code(n),
+      editorIds: [s.createdById],
       updatedAt: s.createdAt,
       submittedAt: s.status === 'draft' ? null : s.createdAt,
       decidedAt: decided ? s.createdAt : null,
@@ -83,8 +88,8 @@ function access(o: Stored, a: MockAccount | undefined, totalCents: bigint) {
   if (can('update') && EDITABLE.includes(o.status)) actions.push('edit');
   if (can('update') && o.status === 'draft') actions.push('submit');
   if (can('approve') && o.status === 'submitted' && a) {
-    const limit = APPROVAL_LIMIT_CENTS[a.role];
-    if (o.createdById === a.id) approvalBlock = { reason: 'own' };
+    const limit = a.role in APPROVAL_LIMIT_CENTS ? APPROVAL_LIMIT_CENTS[a.role]! : 0n;
+    if (o.editorIds.includes(a.id)) approvalBlock = { reason: 'own' };
     else {
       if (limit != null && totalCents > limit)
         approvalBlock = { reason: 'limit', limit: computeLimit(limit) };
@@ -218,6 +223,7 @@ export const purchaseOrdersHandlers = [
       rejectionReason: null,
       cancelReason: null,
       createdById: me.id,
+      editorIds: [me.id],
       createdBy: me.name,
       createdAt: now,
       updatedAt: now,
@@ -241,9 +247,14 @@ export const purchaseOrdersHandlers = [
     const input = (await request.json()) as PurchaseOrderInput;
     const errors = validatePo(input);
     if (Object.keys(errors).length) return fail(request, 422, 'VALIDATION', errors);
+    const me = currentAccount()!;
     Object.assign(o, clean(input), {
       status: 'draft',
       rejectionReason: null,
+      submittedAt: null,
+      decidedBy: null,
+      decidedAt: null,
+      editorIds: o.editorIds.includes(me.id) ? o.editorIds : [...o.editorIds, me.id],
       updatedAt: new Date().toISOString(),
     });
     record('update', 'purchaseOrders', o.code);
@@ -253,6 +264,8 @@ export const purchaseOrdersHandlers = [
 
   http.post('*/api/purchase-orders/:id/transition', async ({ request, params }) => {
     const body = (await request.json()) as Partial<TransitionInput>;
+    if (!TRANSITIONS.includes(body.action as TransitionAction))
+      return fail(request, 422, 'VALIDATION', { action: 'Thao tác không hợp lệ.' });
     const perm = body.action === 'approve' || body.action === 'reject' ? 'approve' : 'update';
     const sim = await guard(request, `purchase-orders.${perm}`);
     if (sim) return sim;
@@ -280,6 +293,8 @@ export const purchaseOrdersHandlers = [
         });
       if (o.expectedDate < today())
         return fail(request, 422, 'VALIDATION', { expectedDate: 'Ngày giao dự kiến đã qua.' });
+      if (o.lines.some((l) => !productsDb.some((p) => p.sku === l.sku)))
+        return fail(request, 422, 'PO_MISSING_PRODUCT');
       Object.assign(o, { status: 'submitted', submittedAt: now });
     } else if (action === 'approve') {
       Object.assign(o, { status: 'approved', decidedBy: me.name, decidedAt: now });

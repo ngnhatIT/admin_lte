@@ -2,6 +2,7 @@
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { isApiError } from '@/foundation/platform/api';
+import { useFormat } from '@/foundation/platform/i18n';
 import { Button } from '@/foundation/ui/action/Button';
 import { Alert } from '@/foundation/ui/feedback/Alert';
 import { OutcomeBanner } from '@/foundation/ui/feedback/OutcomeBanner';
@@ -32,6 +33,7 @@ type Outcome = {
 
 export function TransitionBar({ order, onDone, reload }: Props) {
   const { t } = useTranslation('purchaseOrders');
+  const fmt = useFormat();
   const [busy, setBusy] = useState<TransitionAction | null>(null);
   const [dialog, setDialog] = useState<TransitionAction | null>(null);
   const [reason, setReason] = useState('');
@@ -68,13 +70,22 @@ export function TransitionBar({ order, onDone, reload }: Props) {
           (isApiError(e) ? e.safeMessage : t('transition.failed')),
         reference: isApiError(e) ? e.correlationId : undefined,
       });
+      // Xung đột/bị chặn: đơn trên server đã khác, đọc lại để nút và thông báo đúng trạng thái mới.
+      if (isApiError(e) && (e.category === 'conflict' || e.category === 'forbidden'))
+        void reload().catch(() => undefined);
     } finally {
       setBusy(null);
     }
   };
   const errorText = (code?: string) =>
     code &&
-    ['PO_STATUS_CHANGED', 'PO_OWN_ORDER', 'PO_OVER_LIMIT', 'PO_INVALID_TRANSITION'].includes(code)
+    [
+      'PO_STATUS_CHANGED',
+      'PO_OWN_ORDER',
+      'PO_OVER_LIMIT',
+      'PO_INVALID_TRANSITION',
+      'PO_MISSING_PRODUCT',
+    ].includes(code)
       ? t(`transition.error.${code}`)
       : null;
 
@@ -112,7 +123,9 @@ export function TransitionBar({ order, onDone, reload }: Props) {
         <Alert tone="info">
           {order.approvalBlock.reason === 'own'
             ? t('transition.block.own')
-            : t('transition.block.limit', { limit: order.approvalBlock.limit })}
+            : t('transition.block.limit', {
+                limit: fmt.currency(order.approvalBlock.limit, order.currency),
+              })}
         </Alert>
       )}
       {outcome?.kind === 'failed' && (
@@ -162,8 +175,7 @@ export function TransitionBar({ order, onDone, reload }: Props) {
           <AlertDialog
             title={t('transition.approveTitle', { code: order.code })}
             description={t('transition.approveDescription', {
-              total: order.total,
-              currency: order.currency,
+              total: fmt.currency(order.total, order.currency),
             })}
             confirmLabel={t('transition.approve')}
             cancelLabel={t('form.cancel')}
@@ -202,7 +214,7 @@ export function TransitionBar({ order, onDone, reload }: Props) {
         open={dialog === 'reject' || dialog === 'cancel'}
         onOpenChange={(o) => !o && !busy && setDialog(null)}
         title={dialog ? t(`transition.${dialog}Title`, { code: order.code }) : ''}
-        closeLabel={t('form.cancel')}
+        closeLabel={t('transition.close')}
         footer={
           <>
             <Button variant="secondary" disabled={!!busy} onClick={() => setDialog(null)}>

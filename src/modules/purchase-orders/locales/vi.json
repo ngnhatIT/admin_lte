@@ -61,7 +61,9 @@
     "save": "Lưu nháp",
     "saving": "Đang lưu",
     "cancel": "Hủy",
-    "rejectedNote": "Đơn đang bị từ chối. Lưu thay đổi sẽ đưa đơn về Nháp và xóa lý do từ chối."
+    "rejectedNote": "Đơn đang bị từ chối. Lưu thay đổi sẽ đưa đơn về Nháp và xóa lý do từ chối.",
+    "notEditableTitle": "Không sửa được đơn này",
+    "notEditable": "Đơn đang ở trạng thái {{status}}; chỉ sửa được khi Nháp hoặc Bị từ chối."
   },
   "detail": {
     "back": "Đơn mua hàng",
@@ -78,7 +80,8 @@
       "reject": "Đã từ chối đơn.",
       "cancel": "Đã hủy đơn."
     },
-    "rejectedTitle": "Bị từ chối bởi {{name}}"
+    "rejectedTitle": "Bị từ chối bởi {{name}}",
+    "backToOrder": "Về trang đơn"
   },
   "v": {
     "required": "Vui lòng nhập trường này.",
@@ -89,7 +92,8 @@
     "linesMin": "Cần ít nhất một dòng hàng.",
     "linesMax": "Tối đa {{count}} dòng.",
     "duplicate": "SKU đã có ở dòng khác.",
-    "price": "Đơn giá là số ≥ 0, tối đa 3 chữ số thập phân."
+    "price": "Đơn giá là số ≥ 0, tối đa 3 chữ số thập phân.",
+    "quantityMax": "Số lượng tối đa 1.000.000."
   },
   "load": {
     "loading": "Đang tải đơn mua hàng",
@@ -115,7 +119,7 @@
     "submitTitle": "Gửi duyệt đơn {{code}}?",
     "submitDescription": "Sau khi gửi, đơn không sửa được trừ khi bị từ chối.",
     "approveTitle": "Duyệt đơn {{code}}?",
-    "approveDescription": "Tổng đơn {{total}} {{currency}}. Duyệt xong không hoàn tác được.",
+    "approveDescription": "Tổng đơn {{total}}. Duyệt xong không hoàn tác được.",
     "rejectTitle": "Từ chối đơn {{code}}",
     "rejectConfirm": "Từ chối đơn",
     "rejectReason": "Lý do từ chối",
@@ -130,13 +134,15 @@
     "check": "Kiểm tra lại",
     "block": {
       "own": "Bạn lập đơn này nên không thể tự duyệt hoặc từ chối. Người khác có quyền duyệt sẽ xử lý.",
-      "limit": "Tổng đơn vượt hạn mức duyệt của bạn ({{limit}} USD). Bạn vẫn có thể từ chối; đơn cần người có hạn mức cao hơn duyệt."
+      "limit": "Tổng đơn vượt hạn mức duyệt của bạn ({{limit}}). Bạn vẫn có thể từ chối; đơn cần người có hạn mức cao hơn duyệt."
     },
     "error": {
       "PO_STATUS_CHANGED": "Đơn đã được người khác đổi trạng thái. Hãy tải lại để xem bản mới nhất.",
       "PO_OWN_ORDER": "Bạn không thể duyệt đơn do chính mình lập.",
       "PO_OVER_LIMIT": "Tổng đơn vượt hạn mức duyệt của bạn.",
-      "PO_INVALID_TRANSITION": "Thao tác này không còn hợp lệ với trạng thái hiện tại của đơn."
-    }
+      "PO_INVALID_TRANSITION": "Thao tác này không còn hợp lệ với trạng thái hiện tại của đơn.",
+      "PO_MISSING_PRODUCT": "Đơn có dòng trỏ tới sản phẩm không còn tồn tại. Hãy sửa đơn trước khi gửi duyệt."
+    },
+    "close": "Đóng"
   }
 }

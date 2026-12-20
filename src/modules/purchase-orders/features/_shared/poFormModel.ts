@@ -17,7 +17,10 @@ export const makePoSchema = (t: T) =>
       .array(
         z.object({
           sku: z.string().regex(/^\d{4,12}$/, t('v.sku')),
-          quantity: z.string().regex(/^[1-9]\d{0,6}$/, t('v.quantity')),
+          quantity: z
+            .string()
+            .regex(/^[1-9]\d{0,6}$/, t('v.quantity'))
+            .refine((q) => Number(q) <= 1_000_000, t('v.quantityMax')),
           unitPrice: z.string().regex(PRICE_RE, t('v.price')),
           taxRate: z.enum(TAX_RATES.map(String) as [string, ...string[]]),
         }),

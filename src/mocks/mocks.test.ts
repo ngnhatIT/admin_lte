@@ -422,3 +422,21 @@ test('PO-R07, R02, R11: từ chối bắt buộc lý do; sửa đơn bị từ c
   const cancelled = await act(o.id, 'cancel', 'draft');
   expect(cancelled).toMatchObject({ status: 'cancelled', actions: [] });
 });
+
+test('PO-R05 + biên tin cậy: người sửa đơn không duyệt được; endpoint chỉ nhận 4 thao tác', async () => {
+  const o = await createPo(); // a1 lập
+  await expect(act(o.id, 'edit', 'draft')).rejects.toMatchObject({
+    fieldErrors: { action: expect.any(String) },
+  });
+  mockSession.set('a2'); // Manager sửa đơn của Admin rồi gửi duyệt
+  await api.patch(`/purchase-orders/${o.id}`, {
+    supplier: 'NCC',
+    expectedDate: '2099-01-01',
+    note: null,
+    lines: [L('00000014', 2)],
+  });
+  await act(o.id, 'submit', 'draft');
+  await expect(act(o.id, 'approve', 'submitted')).rejects.toMatchObject({ code: 'PO_OWN_ORDER' });
+  mockSession.set('a1'); // Admin cũng đã lập đơn → không ai trong hai người duyệt được
+  await expect(act(o.id, 'approve', 'submitted')).rejects.toMatchObject({ code: 'PO_OWN_ORDER' });
+});

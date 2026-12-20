@@ -61,7 +61,9 @@
     "save": "Save draft",
     "saving": "Saving",
     "cancel": "Cancel",
-    "rejectedNote": "This order was rejected. Saving changes returns it to Draft and clears the rejection reason."
+    "rejectedNote": "This order was rejected. Saving changes returns it to Draft and clears the rejection reason.",
+    "notEditableTitle": "This order cannot be edited",
+    "notEditable": "The order is {{status}}; only Draft or Rejected orders can be edited."
   },
   "detail": {
     "back": "Purchase orders",
@@ -78,7 +80,8 @@
       "reject": "Order rejected.",
       "cancel": "Order cancelled."
     },
-    "rejectedTitle": "Rejected by {{name}}"
+    "rejectedTitle": "Rejected by {{name}}",
+    "backToOrder": "Back to the order"
   },
   "v": {
     "required": "Please fill in this field.",
@@ -89,7 +92,8 @@
     "linesMin": "Add at least one line.",
     "linesMax": "Up to {{count}} lines.",
     "duplicate": "This SKU is already on another line.",
-    "price": "Unit price is a number ≥ 0 with up to 3 decimals."
+    "price": "Unit price is a number ≥ 0 with up to 3 decimals.",
+    "quantityMax": "Quantity is at most 1,000,000."
   },
   "load": {
     "loading": "Loading purchase order",
@@ -115,7 +119,7 @@
     "submitTitle": "Submit {{code}} for approval?",
     "submitDescription": "After submitting, the order cannot be edited unless it is rejected.",
     "approveTitle": "Approve {{code}}?",
-    "approveDescription": "Order total {{total}} {{currency}}. Approval cannot be undone.",
+    "approveDescription": "Order total {{total}}. Approval cannot be undone.",
     "rejectTitle": "Reject {{code}}",
     "rejectConfirm": "Reject order",
     "rejectReason": "Rejection reason",
@@ -130,13 +134,15 @@
     "check": "Check again",
     "block": {
       "own": "You created this order, so you cannot approve or reject it. Another approver will handle it.",
-      "limit": "The order total exceeds your approval limit ({{limit}} USD). You can still reject it; an approver with a higher limit must approve."
+      "limit": "The order total exceeds your approval limit ({{limit}}). You can still reject it; an approver with a higher limit must approve."
     },
     "error": {
       "PO_STATUS_CHANGED": "Someone else changed the order status. Reload to see the latest version.",
       "PO_OWN_ORDER": "You cannot approve an order you created.",
       "PO_OVER_LIMIT": "The order total exceeds your approval limit.",
-      "PO_INVALID_TRANSITION": "This action is no longer valid for the current status."
-    }
+      "PO_INVALID_TRANSITION": "This action is no longer valid for the current status.",
+      "PO_MISSING_PRODUCT": "A line refers to a product that no longer exists. Edit the order before submitting."
+    },
+    "close": "Close"
   }
 }

@@ -38,7 +38,7 @@ test('tạo đơn: lỗi từng dòng, gợi ý đơn giá, xem trước tổng;
   await page.getByLabel(/^Đơn giá dòng 2/).fill('10.005');
   await page.getByLabel(/^Số lượng dòng 2/).fill('3');
   await save(page);
-  await expect(page.getByText('Không tìm thấy sản phẩm có SKU này.')).toBeVisible();
+  await expect(page.getByText('Không tìm thấy sản phẩm có SKU này.').first()).toBeVisible(); // ô lỗi + tóm tắt lỗi
   await axeClean(page);
   await shot(page, {
     path: 'docs/evidence/step-38/po-create-error-desktop-light.png',
@@ -79,7 +79,7 @@ test('từ chối bắt buộc lý do (bàn phím); Manager vượt hạn mức 
   page,
 }) => {
   await go(page, '/purchase-orders/po3', 'manager');
-  await expect(page.getByText(/vượt hạn mức duyệt của bạn \(10000\.00 USD\)/)).toBeVisible();
+  await expect(page.getByText(/vượt hạn mức duyệt của bạn \(10\.000,00\s*US\$\)/)).toBeVisible();
   await expect(page.getByRole('button', { name: 'Duyệt', exact: true })).toHaveCount(0);
   await page.getByRole('button', { name: 'Từ chối' }).click();
   const dialog = page.getByRole('dialog', { name: 'Từ chối đơn PO-000003' });

@@ -89,7 +89,9 @@ export function PurchaseOrderForm({ mode, initial, order }: Props) {
   // Xem trước tiền chỉ với dòng đã hợp lệ; tổng chỉ hiện khi mọi dòng hợp lệ.
   const watched = useWatch({ control: form.control, name: 'lines' });
   const ok = (l: { quantity: string; unitPrice: string }) =>
-    /^[1-9]\d{0,6}$/.test(l.quantity) && PRICE_RE.test(l.unitPrice);
+    /^[1-9]\d{0,6}$/.test(l.quantity) &&
+    Number(l.quantity) <= 1_000_000 &&
+    PRICE_RE.test(l.unitPrice);
   const preview = watched.map((l) =>
     ok(l)
       ? fromCents(
@@ -118,7 +120,12 @@ export function PurchaseOrderForm({ mode, initial, order }: Props) {
       .list({ search: sku, pageSize: 25 })
       .then((page) => {
         const p = page.rows.find((r) => r.sku === sku);
-        if (p && !form.getValues(`lines.${i}.unitPrice`))
+        // Dòng có thể đã bị xóa/dồn chỗ trong lúc chờ: chỉ điền nếu vẫn đúng SKU đó.
+        if (
+          p &&
+          form.getValues(`lines.${i}.sku`) === sku &&
+          !form.getValues(`lines.${i}.unitPrice`)
+        )
           form.setValue(`lines.${i}.unitPrice`, p.price, {
             shouldDirty: true,
             shouldValidate: true,

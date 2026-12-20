@@ -61,7 +61,9 @@
     "save": "下書き保存",
     "saving": "保存中",
     "cancel": "キャンセル",
-    "rejectedNote": "この発注書は却下されています。保存すると下書きに戻り、却下理由は削除されます。"
+    "rejectedNote": "この発注書は却下されています。保存すると下書きに戻り、却下理由は削除されます。",
+    "notEditableTitle": "この発注書は編集できません",
+    "notEditable": "ステータスが「{{status}}」です。下書きまたは却下のときのみ編集できます。"
   },
   "detail": {
     "back": "発注書",
@@ -78,7 +80,8 @@
       "reject": "却下しました。",
       "cancel": "取消しました。"
     },
-    "rejectedTitle": "{{name}} により却下"
+    "rejectedTitle": "{{name}} により却下",
+    "backToOrder": "発注書に戻る"
   },
   "v": {
     "required": "入力してください。",
@@ -89,7 +92,8 @@
     "linesMin": "明細が 1 行以上必要です。",
     "linesMax": "明細は {{count}} 行までです。",
     "duplicate": "この SKU は別の行にあります。",
-    "price": "単価は 0 以上、小数点以下 3 桁までです。"
+    "price": "単価は 0 以上、小数点以下 3 桁までです。",
+    "quantityMax": "数量は 1,000,000 以下です。"
   },
   "load": {
     "loading": "発注書を読み込み中",
@@ -115,7 +119,7 @@
     "submitTitle": "{{code}} を承認申請しますか？",
     "submitDescription": "申請後は却下されるまで編集できません。",
     "approveTitle": "{{code}} を承認しますか？",
-    "approveDescription": "合計 {{total}} {{currency}}。承認は取り消せません。",
+    "approveDescription": "合計 {{total}}。承認は取り消せません。",
     "rejectTitle": "{{code}} を却下",
     "rejectConfirm": "却下する",
     "rejectReason": "却下理由",
@@ -130,13 +134,15 @@
     "check": "再確認",
     "block": {
       "own": "自分が作成した発注書は承認・却下できません。他の承認者が処理します。",
-      "limit": "合計が承認限度額（{{limit}} USD）を超えています。却下は可能です。上位の承認者が承認する必要があります。"
+      "limit": "合計が承認限度額（{{limit}}）を超えています。却下は可能です。上位の承認者が承認する必要があります。"
     },
     "error": {
       "PO_STATUS_CHANGED": "他のユーザーがステータスを変更しました。再読み込みしてください。",
       "PO_OWN_ORDER": "自分が作成した発注書は承認できません。",
       "PO_OVER_LIMIT": "合計が承認限度額を超えています。",
-      "PO_INVALID_TRANSITION": "現在のステータスではこの操作はできません。"
-    }
+      "PO_INVALID_TRANSITION": "現在のステータスではこの操作はできません。",
+      "PO_MISSING_PRODUCT": "存在しない商品の明細があります。申請前に修正してください。"
+    },
+    "close": "閉じる"
   }
 }

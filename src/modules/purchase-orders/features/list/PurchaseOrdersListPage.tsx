@@ -98,7 +98,7 @@ export default function PurchaseOrdersListPage() {
       },
     ],
     // eslint-disable-next-line react-hooks/exhaustive-deps
-    [t, i18n.language],
+    [t, i18n.language, fmt],
   );
 
   const filters = useMemo(
