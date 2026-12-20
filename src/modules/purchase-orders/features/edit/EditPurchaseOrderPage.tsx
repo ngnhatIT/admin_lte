@@ -30,7 +30,12 @@ export default function EditPurchaseOrderPage() {
       >
         {q.data &&
           (q.data.actions.includes('edit') ? (
-            <PurchaseOrderForm key={q.data.id} mode="edit" initial={toForm(q.data)} order={q.data} />
+            <PurchaseOrderForm
+              key={q.data.id}
+              mode="edit"
+              initial={toForm(q.data)}
+              order={q.data}
+            />
           ) : (
             // PO-R02: chỉ sửa được khi Nháp/Bị từ chối và có quyền.
             <Alert tone="info" title={t('form.notEditableTitle')}>
@@ -42,8 +47,7 @@ export default function EditPurchaseOrderPage() {
                 {t('detail.backToOrder')}
               </Link>
             </Alert>
-          ))} order={q.data} />
-        )}
+          ))}
       </LoadState>
     </div>
   );
