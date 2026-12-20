@@ -1,6 +1,7 @@
 import { http } from 'msw';
 import type { AuditEvent } from '@/modules/audit';
 import { auditDb as db } from './auditLog';
+import { cmpTime } from './compare';
 import { currentAccount, guard, respond } from './common';
 
 const SORTABLE = ['at', 'actor', 'action', 'result'] as const;
@@ -34,7 +35,7 @@ export const auditHandlers = [
       for (const [key, dir] of sorts) {
         const x = a[key];
         const y = b[key];
-        const c = x < y ? -1 : x > y ? 1 : 0;
+        const c = key === 'at' ? Math.sign(cmpTime(x, y)) : x < y ? -1 : x > y ? 1 : 0;
         if (c) return dir === 'desc' ? -c : c;
       }
       return num(a) - num(b);
@@ -57,7 +58,7 @@ export const auditHandlers = [
     );
     const rows = db
       .filter((e) => e.actor === me)
-      .sort((a, b) => b.at.localeCompare(a.at))
+      .sort((a, b) => cmpTime(b.at, a.at))
       .slice(0, limit);
     return respond(request, { rows });
   }),

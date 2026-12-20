@@ -34,7 +34,9 @@ export function toCsv<Row>(rows: Row[], columns: GridColumn<Row>[], watermark?: 
   const lines = [
     ...(watermark ? [csvCell(watermark, 'text')] : []),
     columns.map((c) => csvCell(c.header, 'text')).join(','),
-    ...rows.map((r) => columns.map((c) => csvCell((c.exportValue ?? c.accessor)(r), c.type)).join(',')),
+    ...rows.map((r) =>
+      columns.map((c) => csvCell((c.exportValue ?? c.accessor)(r), c.type)).join(','),
+    ),
   ];
   return `\uFEFF${lines.join('\r\n')}\r\n`;
 }

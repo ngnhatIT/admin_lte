@@ -83,6 +83,7 @@ export function useWorkspace({
   );
   const [seen, setSeen] = useState<string | null>(null);
   const [prevActive, setPrevActive] = useState<string | null>(null);
+  const [lastTab, setLastTab] = useState<string | null>(null);
   const [guard, setGuard] = useState<GuardRequest | null>(null);
   /** S1: đang chạy "Lưu và đóng"; blocker vẫn ở trạng thái blocked nên không được dựng lại hộp thoại. */
   const [saving, setSaving] = useState(false);
@@ -106,6 +107,8 @@ export function useWorkspace({
   if (seen !== href) {
     setSeen(href);
     setPrevActive(activeIdentity);
+    // P2: nhớ tab người dùng vừa rời để hủy hộp thoại "workspace đầy" quay đúng về đó.
+    if (prevActive && state.tabs.some((t) => t.identity === prevActive)) setLastTab(prevActive);
     const fromTab = (loc.state as { inTab?: boolean } | null)?.inTab === true;
     // Điều hướng replace sang identity khác (tạo xong → chi tiết) thay thế tab cũ, trừ khi nó còn dirty.
     const retire =
@@ -254,7 +257,9 @@ export function useWorkspace({
         );
       } else {
         setState({ ...state, overflow: null });
-        void navigate(state.tabs.at(-1)?.url ?? '/');
+        void navigate(
+          (state.tabs.find((t) => t.identity === lastTab) ?? state.tabs.at(-1))?.url ?? '/',
+        );
       }
     },
   };

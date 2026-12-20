@@ -46,6 +46,8 @@ export interface Page<T> {
 export type BulkAction = 'lock' | 'delete';
 export interface BulkItemResult {
   id: string;
+  /** Mã + tên để hiển thị; không có khi bản ghi không còn. */
+  label?: string;
   ok: boolean;
   /** Khi !ok: lý do máy đọc được; UI dịch ra câu cho người dùng. */
   code?: 'NOT_FOUND' | 'ALREADY_LOCKED' | 'LAST_ADMIN' | 'SELF_PROTECT';

@@ -114,7 +114,7 @@ Test viết trước, **chưa chạy** (CLAUDE.md §6): `src/mocks/mocks.test.ts
 
 Test viết trước, **chưa chạy**: `src/mocks/mocks.test.ts` (3 test U1; các test PATCH cũ thêm If-Match), `src/foundation/enterprise/form/p07.test.tsx`, `src/foundation/platform/registry/guard.test.tsx`, `src/foundation/shell/RouteError.test.tsx`, `tests/e2e/audit-batch2.spec.ts`.
 
-### Đợt 3 (commit: xem git log, "Đợt 3")
+### Đợt 3 (commit: 6363a65)
 
 | Mục | Trạng thái |
 |---|---|
@@ -126,6 +126,31 @@ Test viết trước, **chưa chạy**: `src/mocks/mocks.test.ts` (3 test U1; c�
 | P2 a11y không sửa | Phím tắt `?` `/` (2.1.4): cần công tắc/đổi phím, chờ chủ sản phẩm. Chữ cắt breadcrumb/tab/StatBox và ô grid cắt "…": cần quyết định thiết kế (tooltip/wrap). Màu chart chỉ phân biệt bằng màu, chart-4 ~2:1: đổi token và thêm mẫu/nhãn là việc thiết kế. Trang không `h1` khi loading/lỗi: cần tiêu đề theo từng trang. Live region mount cùng nội dung: cần xử lý từng chỗ, chưa có ca tái hiện chắc chắn. |
 
 Test viết trước, **chưa chạy**: `src/foundation/shell/useFocusRescue.test.tsx`, `src/foundation/shell/workspace/TabBar.test.tsx`, `src/foundation/shell/CommandPalette.test.tsx` (A2, A4), `src/foundation/ui/input/Select.a11y.test.tsx`, `src/modules/roles/features/_shared/PermissionPicker.a11y.test.tsx`, `DataGrid.test.tsx` (phân trang, rowcount; test cũ "Prev disabled" đổi sang `aria-disabled`), `Tabs.test.tsx`, `TransitionBar.test.tsx`.
+
+### Đợt 4 (commit: xem `git log`, "Đợt 4")
+
+| Mục | Trạng thái |
+|---|---|
+| R3 | Đã ghi giả định (chưa đổi code): export chạy ở client trên trang đang xem; backend thật phải có endpoint export guard `users.export` + nhật ký xuất. **Cần xác nhận** (decisions.md). |
+| R4 | Đã sửa: menu người dùng chỉ hiện Cài đặt khi menu có route `/settings` (tức có `settings.read`). |
+| R5 | Đã sửa: route và menu Tổng quan khai báo `overview.read`, vai trò thiếu quyền không còn tab cố định gây 403. |
+| U2 | Đã sửa: truy vấn mới lỗi thì grid không giữ dòng cũ, đếm chọn về 0, không xuất/bulk trên dữ liệu cũ. |
+| U3 | Đã sửa: `<fieldset disabled>` ở 4 form khi chưa rõ kết quả (banner và nút Kiểm tra lại nằm ngoài); tạo PO gửi `Idempotency-Key`, mock trả lại đơn cũ nếu trùng, có "Kiểm tra lại" tra theo khóa (`/purchase-orders/by-ref/:ref`). Link đối chiếu danh sách chưa thêm (Kiểm tra lại thay thế). |
+| U7 | Đã sửa: mã toàn chữ số bắt đầu bằng 0 hoặc từ 12 chữ số và decimal có phần thập phân xuất `="…"`; `exportValue` cho cột enum (Users); watermark đúng câu UX-15. **Cần xác nhận** chính sách decimal. |
+| U8 | Đã sửa: dòng thời gian Tổng quan nhóm ngày theo `DEFAULT_TIME_ZONE`. |
+| U9 | Đã ghi giả định D-02 và thêm chỗ chèn `authHooks.csrfHeaders` (gắn cho mutation). Chưa có backend nên chưa đặt giá trị. **Cần xác nhận.** |
+| U10 | Đã sửa: client bỏ `message` của server, chỉ dùng câu theo nhóm lỗi hoặc map `code`. |
+| S2 | Đã sửa: hotkey không có `within` bị bỏ qua khi có `[role=dialog]`/`[role=alertdialog]`. |
+| S3 | Đã sửa: sau đăng nhập lại, query đang lỗi được tải lại (`onReauthenticated`); mutation không replay. |
+| S5 | Đã sửa: 2xx thân rỗng là thành công (undefined). |
+| S6 | Đã sửa: `useTabScroll` nhớ `scrollTop` theo tab; tab mới về 0. |
+| P2 RBAC | Đã sửa: Báo cáo ẩn `actionsByType` khi thiếu `audit.read` (cần xác nhận); guard chạy trước đọc body ở users bulk và PO transition; người gửi duyệt PO bị tính tách nhiệm vụ (cần xác nhận). Không sửa: `settings.read/update` (chờ chốt phạm vi Cài đặt cá nhân). |
+| P2 lưu trữ | Đã sửa: khóa `eaf.grid.<userId>.<gridId>` cho tùy chọn grid và chế độ xem. Không sửa: `q` trên URL (đã không lưu vào sessionStorage nhờ `persistable`; saved view không chứa `q`). |
+| P2 luồng | Đã sửa: bulk hiện mã + tên thay ID; thông báo Đã lưu/Đã xóa hiện một lần (F5/Back không lặp) và có thông báo sau xóa từ trang chi tiết; Hủy đơn/Từ chối dùng nút "Quay lại" thay "Hủy"; giữ lý do đã gõ khi lỗi; Thông báo: bộ lọc và trang trên URL, lùi khỏi trang rỗng; xác nhận xóa/ghi đè chế độ xem; Hủy khi sửa Vai trò bỏ draft; câu bắt buộc tiếng Nhật khớp badge 必須; hủy "workspace đầy" quay về tab trước đó; breadcrumb giữ bộ lọc của tab đang mở. Không sửa: PO thiếu ngày giao (đã báo lỗi ở đúng ô khi gửi duyệt, PO-R03); Products thiếu khối Hoạt động (UI ngoài thiết kế); tab Quyền hiện chữ thô `export` (không tái hiện bằng đọc code: key `action.export` đủ vi/ja/en, cần E2E). |
+| P2 dữ liệu | Đã sửa (mock): so datetime theo thời điểm, decimal bằng BigInt, tồn kho tối đa 9 chữ số (mock và form), ngày không tồn tại bị từ chối ở PO, "hôm nay" PO-R03 theo múi giờ nghiệp vụ, avatar chưa rõ kết quả hiện thông báo "chưa rõ" và đọc lại ảnh. Không sửa: chặn sửa/xóa sản phẩm đang bị PO tham chiếu (thiết kế PO đã xử lý sản phẩm không còn tồn tại; chặn là quy tắc mới, cần chủ sản phẩm). |
+| P2 khung | Đã sửa: GET timeout không retry và backoff hủy được; đăng xuất lỗi mạng không còn unhandled rejection; hotkey tính Shift và bỏ `e.repeat`; theme/ngôn ngữ đồng bộ giữa cửa sổ (sự kiện `storage`); drawer mobile đóng khi rời mobile. Không sửa: không có tìm kiếm/bảng lệnh dưới 640px (thêm UI ngoài thiết kế, mobile chỉ bắt buộc đăng nhập/danh sách/chi tiết). |
+
+Test viết trước, **chưa chạy**: `tests/e2e/audit-batch4.spec.ts`, `src/mocks/mocks.test.ts` (idempotency, 403 trước 400/422, báo cáo audit, người gửi duyệt, nhãn bulk, stock/ngày, sort thời điểm), `src/mocks/handlers/compare.test.ts`, `src/foundation/platform/api/client.test.ts`, `src/foundation/platform/hotkeys.test.tsx`, `src/foundation/platform/useFlashNotice.test.tsx`, `src/foundation/platform/auth/session.test.tsx` (S3), `src/foundation/enterprise/grid/csv.test.ts`, `useGridData.test.tsx` (U2), `views.test.ts`, `src/foundation/shell/Header.test.tsx` (R4), `useFocusRescue.test.tsx` (S6), `src/foundation/design-system/theme.test.ts`, `src/modules/overview/OverviewPage.test.tsx` (U8, R5), `src/modules/notifications/features/NotificationsPage.test.tsx`, `src/modules/account/features/main/AvatarField.test.tsx`. Test cũ đổi vì hành vi đổi: `csv.test.ts` (decimal/mã 0 đầu), `tests/e2e/export-csv.spec.ts` và `step37.spec.ts` (câu watermark), `saved-views.spec.ts` (khóa theo userId, xác nhận xóa).
 
 ## Thứ tự sửa đề xuất
 

@@ -65,7 +65,8 @@
       "type": "Only PNG or JPEG images are accepted.",
       "size": "The image is larger than 1 MB.",
       "read": "Could not read the image file.",
-      "system": "Could not save the picture due to a system error. Please try again."
+      "system": "Could not save the picture due to a system error. Please try again.",
+      "unknown": "It is not clear whether the photo was saved. The current photo was reloaded; check it and try again if needed."
     }
   }
 }

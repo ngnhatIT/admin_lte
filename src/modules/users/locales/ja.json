@@ -59,7 +59,8 @@
     "unknownBody": "操作の一部または全部が実行された可能性があります。再実行する前に一覧を再読み込みして確認してください。",
     "reload": "一覧を再読み込み",
     "reference": "参照コード",
-    "close": "閉じる"
+    "close": "閉じる",
+    "unknownItem": "見つからないレコード"
   },
   "crumb": {
     "detail": "詳細",
@@ -89,7 +90,7 @@
       "edit": "ユーザーを編集",
       "duplicate": "ユーザーを複製"
     },
-    "requiredNote": "* の付いた項目は必須です。",
+    "requiredNote": "必須項目には「必須」が付いています。",
     "save": "保存",
     "saving": "保存中",
     "cancel": "キャンセル",
@@ -104,7 +105,8 @@
     "delete": "削除",
     "notice": {
       "created": "ユーザーを作成しました。",
-      "updated": "変更を保存しました。"
+      "updated": "変更を保存しました。",
+      "deleted": "ユーザーを削除しました。"
     },
     "deleteTitle": "ユーザー {{name}} を削除しますか？",
     "deleteDescription": "この操作は元に戻せません。",

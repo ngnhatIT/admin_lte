@@ -184,18 +184,17 @@ function Gate() {
     s.session
   ) {
     const locked = s.status !== 'authenticated';
+    // P2: signOut đã dọn state client trước khi ném lỗi mạng; chỉ cần không để rejection thành unhandled.
+    // Phiên phía máy chủ hết hạn theo cookie, nên lỗi này không cần chặn người dùng.
+    const signOut = () => void s.signOut().catch(() => undefined);
     return (
       <>
-        <Authenticated
-          key={s.session.user.id}
-          session={s.session}
-          onSignOut={() => void s.signOut()}
-        />
+        <Authenticated key={s.session.user.id} session={s.session} onSignOut={signOut} />
         {locked && (
           <ReauthDialog
             email={s.session.user.email}
             onSubmit={(password) => s.reauthenticate({ email: s.session!.user.email, password })}
-            onSignOut={() => void s.signOut()}
+            onSignOut={signOut}
           />
         )}
       </>

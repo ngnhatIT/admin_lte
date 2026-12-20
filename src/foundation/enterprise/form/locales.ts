@@ -32,7 +32,7 @@ export const formLocales: Record<Locale, Record<string, unknown>> = {
       'Không kiểm tra được lúc này nên vẫn chưa rõ kết quả. Hãy thử kiểm tra lại sau; đừng gửi lại.',
   },
   ja: {
-    requiredNote: '* の付いた項目は必須です。',
+    requiredNote: '必須項目には「必須」が付いています。',
     summaryTitle_one: '修正が必要な項目が {{count}} 件あります',
     summaryTitle_other: '修正が必要な項目が {{count}} 件あります',
     failedTitle: '保存できませんでした',

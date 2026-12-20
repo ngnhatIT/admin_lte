@@ -75,7 +75,8 @@
     "systemNote": "System roles always exist and cannot be edited or deleted.",
     "notice": {
       "created": "Role created.",
-      "updated": "Changes saved."
+      "updated": "Changes saved.",
+      "deleted": "Role deleted."
     },
     "deleteTitle": "Delete role {{name}}?",
     "deleteDescription": "This cannot be undone.",

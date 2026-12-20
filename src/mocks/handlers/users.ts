@@ -4,6 +4,7 @@ import { canGrant, rolesDb } from './rolesDb';
 import { buildUsers, DEPTS } from '../fixtures/users';
 import { changeOf, record } from './auditLog';
 import { currentAccount, fail, guard, maybeNoReply, respond } from './common';
+import { cmpDecimal, cmpTime, isRealDate } from './compare';
 
 let db: User[] = buildUsers();
 export const resetUsers = () => (db = buildUsers());
@@ -33,7 +34,7 @@ export function usersByMonth(now = new Date()): { month: string; count: number }
 
 export const newestUsers = (n = 5, now = new Date()) =>
   createdBy(now)
-    .sort((a, b) => (a.createdAt < b.createdAt ? 1 : a.createdAt > b.createdAt ? -1 : 0))
+    .sort((a, b) => cmpTime(b.createdAt, a.createdAt))
     .slice(0, n)
     .map((u) => ({ id: u.id, name: u.name, createdAt: u.createdAt }));
 
@@ -52,8 +53,7 @@ const clean = (body: unknown): Partial<UserInput> => {
   const b = (body && typeof body === 'object' ? body : {}) as Record<string, unknown>;
   return Object.fromEntries(WRITABLE.filter((k) => b[k] !== undefined).map((k) => [k, b[k]]));
 };
-const validDate = (s: string) =>
-  /^\d{4}-\d{2}-\d{2}$/.test(s) && new Date(`${s}T00:00:00Z`).toISOString().slice(0, 10) === s;
+const validDate = isRealDate;
 
 function validate(input: Partial<UserInput>, self?: User): Record<string, string> {
   const e: Record<string, string> = {};
@@ -124,7 +124,8 @@ function cmp(a: User, b: User, key: SortKey) {
   if (x === null && y === null) return 0;
   if (x === null) return 1;
   if (y === null) return -1;
-  if (key === 'creditLimit') return Number(x) - Number(y);
+  if (key === 'creditLimit') return cmpDecimal(String(x), String(y));
+  if (key === 'createdAt') return cmpTime(String(x), String(y));
   if (key === 'id') return Number(a.id.slice(1)) - Number(b.id.slice(1)); // id số, không so chuỗi
   return x < y ? -1 : x > y ? 1 : 0;
 }
@@ -177,7 +178,13 @@ export const usersHandlers = [
     if ((body.action !== 'lock' && body.action !== 'delete') || !Array.isArray(body.ids)) {
       return fail(request, 400, 'BAD_REQUEST');
     }
-    const results = body.ids.map((id) => {
+    // P2 (UX-12): kèm nhãn người đọc được (mã + tên) để UI không phải hiện ID nội bộ.
+    const labelOf = (id: string) => {
+      const x = db.find((y) => y.id === id);
+      return x ? `${x.code} ${x.name}` : undefined;
+    };
+    const labels = body.ids.map(labelOf);
+    const raw = body.ids.map((id) => {
       const u = db.find((x) => x.id === id);
       if (!u) return { id, ok: false, code: 'NOT_FOUND' as const };
       const blocked = protectedReason(u);
@@ -196,6 +203,7 @@ export const usersHandlers = [
       }
       return { id, ok: true };
     });
+    const results = raw.map((r, i) => ({ ...r, label: labels[i] }));
     await maybeNoReply();
     return respond(request, { results });
   }),

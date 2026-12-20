@@ -33,3 +33,11 @@ test('preference hỏng → quay về system', () => {
   initTheme();
   expect(getTheme()).toBe('system');
 });
+
+test('P2: cửa sổ khác đổi theme (sự kiện storage) thì cửa sổ này đổi theo', () => {
+  initTheme();
+  localStorage.setItem('eaf.prefs', JSON.stringify({ v: 1, theme: 'dark' }));
+  window.dispatchEvent(new StorageEvent('storage', { key: 'eaf.prefs' }));
+  expect(getTheme()).toBe('dark');
+  expect(document.documentElement.dataset.theme).toBe('dark');
+});

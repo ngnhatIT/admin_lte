@@ -30,7 +30,18 @@ export interface RequestOptions {
 }
 
 const GET_RETRIES = 2;
-const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
+/** Backoff hủy được: người dùng rời trang/đổi truy vấn (abort) thì dừng chờ ngay. */
+const sleep = (ms: number, signal?: AbortSignal) =>
+  new Promise<void>((resolve) => {
+    if (signal?.aborted) return resolve();
+    const done = () => {
+      clearTimeout(t);
+      signal?.removeEventListener('abort', done);
+      resolve();
+    };
+    const t = setTimeout(done, ms);
+    signal?.addEventListener('abort', done);
+  });
 
 function url(path: string, query?: Query) {
   const p = new URLSearchParams();
@@ -60,8 +71,8 @@ async function attempt(method: string, path: string, o: RequestOptions, correlat
       category,
       safeMessage: safeMessageFor(category),
       correlationId,
-      retryable:
-        isRead && (category === 'network' || category === 'timeout' || category === 'server'),
+      // Timeout không retry: GET treo thì thử lại chỉ kéo dài thời gian chờ (3 × timeout) trước khi báo lỗi.
+      retryable: isRead && (category === 'network' || category === 'server'),
       // Mutation đã gửi mà không biết kết quả → unknown (UX-05, PC-26)
       outcome: !isRead && (category === 'network' || category === 'timeout') ? 'unknown' : 'failed',
       ...extra,
@@ -131,7 +142,8 @@ export async function apiRequest<T>(
     } catch (e) {
       const retry = e instanceof ApiError && e.retryable && i < retries;
       if (!retry) throw e;
-      await sleep(200 * 2 ** i);
+      await sleep(200 * 2 ** i, options.signal);
+      if (options.signal?.aborted) throw e;
     }
   }
 }

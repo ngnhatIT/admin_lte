@@ -40,7 +40,10 @@ test('U3: tạo Đơn mua hàng chưa rõ kết quả có "Kiểm tra lại", kh
 test('S2: Ctrl+K không mở bảng lệnh khi hộp thoại đang mở', async ({ page }) => {
   await open(page, '/users/u3/edit');
   await page.getByLabel(/^Họ tên/).fill('Nháp S2');
-  await page.getByRole('button', { name: /Đóng tab/ }).first().click();
+  await page
+    .getByRole('button', { name: /Đóng tab/ })
+    .first()
+    .click();
   const d = page.getByRole('alertdialog');
   await expect(d).toBeVisible();
   await page.keyboard.press('Control+k');

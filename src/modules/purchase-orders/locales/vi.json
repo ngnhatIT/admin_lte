@@ -137,16 +137,17 @@
     "notDone": "Đã kiểm tra: thao tác chưa được ghi nhận. Bạn có thể làm lại.",
     "checkFailed": "Không kiểm tra được lúc này nên vẫn chưa rõ kết quả. Hãy thử kiểm tra lại; đừng thao tác lại.",
     "block": {
-      "own": "Bạn lập đơn này nên không thể tự duyệt hoặc từ chối. Người khác có quyền duyệt sẽ xử lý.",
+      "own": "Bạn đã lập, sửa hoặc gửi duyệt đơn này nên không thể tự duyệt hoặc từ chối. Người khác có quyền duyệt sẽ xử lý.",
       "limit": "Tổng đơn vượt hạn mức duyệt của bạn ({{limit}}). Bạn vẫn có thể từ chối; đơn cần người có hạn mức cao hơn duyệt."
     },
     "error": {
       "PO_STATUS_CHANGED": "Đơn đã được người khác đổi trạng thái. Hãy tải lại để xem bản mới nhất.",
-      "PO_OWN_ORDER": "Bạn không thể duyệt đơn do chính mình lập.",
+      "PO_OWN_ORDER": "Bạn không thể duyệt đơn do chính mình lập, sửa hoặc gửi duyệt.",
       "PO_OVER_LIMIT": "Tổng đơn vượt hạn mức duyệt của bạn.",
       "PO_INVALID_TRANSITION": "Thao tác này không còn hợp lệ với trạng thái hiện tại của đơn.",
       "PO_MISSING_PRODUCT": "Đơn có dòng trỏ tới sản phẩm không còn tồn tại. Hãy sửa đơn trước khi gửi duyệt."
     },
-    "close": "Đóng"
+    "close": "Đóng",
+    "back": "Quay lại"
   }
 }

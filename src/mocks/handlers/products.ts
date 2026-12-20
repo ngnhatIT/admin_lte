@@ -2,11 +2,14 @@ import { http } from 'msw';
 import type { Product } from '@/modules/products';
 import { buildProducts } from '../fixtures/products';
 import { changeOf, record } from './auditLog';
+import { cmpDecimal, cmpTime } from './compare';
 import { fail, guard, maybeNoReply, respond } from './common';
 import { PRODUCT_CATEGORIES, type ProductInput } from '@/modules/products';
 
 export const productsDb: Product[] = buildProducts();
 
+/** Tồn kho tối đa 9 chữ số (cột INT an toàn). */
+const MAX_STOCK = 999_999_999;
 const SORTABLE = ['sku', 'name', 'category', 'price', 'stock', 'status', 'createdAt'] as const;
 type SortKey = (typeof SORTABLE)[number];
 
@@ -17,7 +20,8 @@ function cmp(a: Product, b: Product, key: SortKey) {
   if (x === null && y === null) return 0;
   if (x === null) return 1;
   if (y === null) return -1;
-  if (key === 'price') return Number(x) - Number(y);
+  if (key === 'price') return cmpDecimal(String(x), String(y));
+  if (key === 'createdAt') return cmpTime(String(x), String(y));
   return x < y ? -1 : x > y ? 1 : 0;
 }
 
@@ -65,9 +69,9 @@ function validate(input: Partial<ProductInput>, current?: Product) {
   if (
     input.stock !== undefined &&
     input.stock !== null &&
-    !(Number.isInteger(input.stock) && input.stock >= 0)
+    !(Number.isInteger(input.stock) && input.stock >= 0 && input.stock <= MAX_STOCK)
   )
-    errors.stock = 'Tồn kho là số nguyên từ 0.';
+    errors.stock = `Tồn kho là số nguyên từ 0 đến ${MAX_STOCK.toLocaleString('en-US')}.`;
   if (input.unit !== undefined && !input.unit.trim()) errors.unit = 'Vui lòng nhập đơn vị tính.';
   return errors;
 }

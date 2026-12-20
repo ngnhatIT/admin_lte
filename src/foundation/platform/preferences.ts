@@ -62,3 +62,12 @@ export function updatePreferences(patch: Partial<Preferences>): Preferences {
   writePreferences(next);
   return next;
 }
+
+/** P2: preference đổi ở cửa sổ khác thì cửa sổ này nhận (sự kiện `storage` chỉ bắn ở cửa sổ khác). */
+export function onPreferencesChangedElsewhere(fn: (p: Preferences) => void): () => void {
+  const h = (e: StorageEvent) => {
+    if (e.key === KEY || e.key === null) fn(readPreferences());
+  };
+  addEventListener('storage', h);
+  return () => removeEventListener('storage', h);
+}

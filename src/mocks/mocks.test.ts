@@ -698,3 +698,30 @@ test('P2: Báo cáo không trả số đếm nhật ký cho người không có 
   const full = await api.get<Record<string, unknown>>('/reports', { query: { period: 'month' } });
   expect(full.actionsByType).toBeDefined();
 });
+
+test('P2: kết quả bulk kèm nhãn mã + tên, không bắt UI hiện ID nội bộ', async () => {
+  const { results } = await usersService.bulk('lock', ['u30', 'u999999']);
+  expect(results[0]!.label).toMatch(/^\d+ /);
+  expect(results[1]).toMatchObject({ ok: false, code: 'NOT_FOUND' });
+  expect(results[1]!.label).toBeUndefined();
+});
+
+test('P2: tồn kho quá 9 chữ số và ngày giao không tồn tại bị server từ chối', async () => {
+  await expect(
+    api.patch('/products/p5', { stock: 10 ** 12 }, ifMatch(await verOf('/products/p5'))),
+  ).rejects.toMatchObject({ fieldErrors: { stock: expect.any(String) } });
+  await expect(
+    api.post('/purchase-orders', {
+      supplier: 'NCC',
+      expectedDate: '2027-02-31',
+      note: null,
+      lines: [L('00000014')],
+    }),
+  ).rejects.toMatchObject({ fieldErrors: { expectedDate: expect.any(String) } });
+});
+
+test('P2: sort theo createdAt dùng thời điểm, không dùng chuỗi', async () => {
+  const asc = await usersService.list({ sort: 'createdAt:asc', pageSize: 100 });
+  const t = asc.rows.map((u) => Date.parse(u.createdAt));
+  expect(t).toEqual([...t].sort((a, b) => a - b));
+});

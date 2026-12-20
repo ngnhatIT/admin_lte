@@ -74,20 +74,25 @@ export function AppShell({
   );
   const routeCrumbs = useBreadcrumbs();
   // Kiểu AdminLTE: "Trang chủ / Trang" ở phải tiêu đề; Tổng quan chỉ có một mục nên Breadcrumb tự ẩn.
-  const crumbs =
-    routeCrumbs[0] && routeCrumbs[0].to !== '/'
-      ? [{ label: t('home'), to: '/' }, ...routeCrumbs]
-      : routeCrumbs;
   const [palette, setPalette] = useState<PaletteMode>(null);
   const bp = useBreakpoint();
   const [pref, setPref] = useState(() => readPreferences().sidebarCollapsed);
   const [menuOpen, setMenuOpen] = useState(false);
+  // P2: xoay máy/đổi cỡ cửa sổ khỏi mobile thì đóng drawer, quay lại mobile không tự mở lại.
+  if (bp !== 'mobile' && menuOpen) setMenuOpen(false);
   // Không có Dialog.Trigger nên tự trả focus về nút đã mở menu.
   const opener = useRef<Element | null>(null);
   useDocumentTitle(titlePrefix);
   useFocusRescue(mainEl);
   useRouteFocus(mainEl);
   const ws = useWorkspace(workspace ?? {});
+  // P2: liên kết breadcrumb mở lại tab đang có bằng đúng URL (giữ bộ lọc của danh sách).
+  const tabUrl = (to: string) => ws.tabs.find((x) => x.url.split('?')[0] === to)?.url ?? to;
+  const crumbs = (
+    routeCrumbs[0] && routeCrumbs[0].to !== '/'
+      ? [{ label: t('home'), to: '/' }, ...routeCrumbs]
+      : routeCrumbs
+  ).map((c) => (c.to ? { ...c, to: tabUrl(c.to) } : c));
   useTabScroll(mainEl, ws.activeIdentity);
   // Menu mở lại tab bằng đúng URL (kèm filter) đang có của tab, nên không cần ghi đè URL sau khi đã điều hướng.
   const nav = useMemo(() => {

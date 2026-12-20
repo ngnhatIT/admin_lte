@@ -18,7 +18,11 @@ export const overviewManifest: ModuleManifest = {
     },
   ],
   navigation: [
-    { id: 'overview', labelKey: 'title', to: '/', icon: LayoutDashboard,
+    {
+      id: 'overview',
+      labelKey: 'title',
+      to: '/',
+      icon: LayoutDashboard,
       group: 'workspace',
       permission: 'overview.read',
     },

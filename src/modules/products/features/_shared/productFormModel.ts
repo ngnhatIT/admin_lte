@@ -12,7 +12,7 @@ export const makeProductSchema = (t: T) =>
     category: z.enum(PRODUCT_CATEGORIES as [string, ...string[]]),
     price: z.string().regex(/^\d+(\.\d{1,3})?$/, t('v.price')),
     /** '' = không theo dõi tồn kho (null). */
-    stock: z.string().regex(/^\d*$/, t('v.stock')),
+    stock: z.string().regex(/^\d{0,9}$/, t('v.stock')),
     status: z.enum(['active', 'discontinued']),
     unit: z.string().refine((s) => s.trim().length > 0, t('v.required')),
     description: z.string(),

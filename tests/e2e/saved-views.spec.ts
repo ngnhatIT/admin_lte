@@ -30,7 +30,26 @@ test('lưu filter, đổi filter, áp lại chế độ xem, còn sau khi tải 
 
   await page.getByRole('button', { name: 'Chế độ xem' }).click();
   await page.getByRole('button', { name: 'Xóa chế độ xem Tài khoản khóa' }).click();
+  // P2: xóa phải xác nhận (đổi test cũ vì hành vi đổi).
+  await page
+    .getByRole('alertdialog', { name: 'Xóa chế độ xem Tài khoản khóa?' })
+    .getByRole('button', { name: 'Xóa chế độ xem', exact: true })
+    .click();
+  if (!(await page.getByText('Chưa có chế độ xem nào được lưu.').isVisible()))
+    await page.getByRole('button', { name: 'Chế độ xem' }).click();
   await expect(page.getByText('Chưa có chế độ xem nào được lưu.')).toBeVisible();
+});
+
+test('P2: lưu trùng tên hỏi trước khi ghi đè', async ({ page }) => {
+  await signedInAs(page, 'admin');
+  await page.goto('/users');
+  await waitForShell(page);
+  await page.getByRole('button', { name: 'Chế độ xem' }).click();
+  await page.getByLabel('Tên chế độ xem').fill('Trùng');
+  await page.getByRole('button', { name: 'Lưu cấu hình hiện tại' }).click();
+  await page.getByLabel('Tên chế độ xem').fill('Trùng');
+  await page.getByRole('button', { name: 'Lưu cấu hình hiện tại' }).click();
+  await expect(page.getByRole('alertdialog', { name: 'Ghi đè chế độ xem Trùng?' })).toBeVisible();
 });
 
 test('AC-22: view tham chiếu cột/filter đã bị gỡ vẫn áp được phần hợp lệ', async ({ page }) => {

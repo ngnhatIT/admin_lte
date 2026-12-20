@@ -137,16 +137,17 @@
     "notDone": "Checked: the action was not recorded. You can try again.",
     "checkFailed": "Could not check right now, so the outcome is still unknown. Check again; do not repeat the action.",
     "block": {
-      "own": "You created this order, so you cannot approve or reject it. Another approver will handle it.",
+      "own": "You created, edited or submitted this order, so you cannot approve or reject it. Another approver will handle it.",
       "limit": "The order total exceeds your approval limit ({{limit}}). You can still reject it; an approver with a higher limit must approve."
     },
     "error": {
       "PO_STATUS_CHANGED": "Someone else changed the order status. Reload to see the latest version.",
-      "PO_OWN_ORDER": "You cannot approve an order you created.",
+      "PO_OWN_ORDER": "You cannot approve an order you created, edited or submitted.",
       "PO_OVER_LIMIT": "The order total exceeds your approval limit.",
       "PO_INVALID_TRANSITION": "This action is no longer valid for the current status.",
       "PO_MISSING_PRODUCT": "A line refers to a product that no longer exists. Edit the order before submitting."
     },
-    "close": "Close"
+    "close": "Close",
+    "back": "Go back"
   }
 }

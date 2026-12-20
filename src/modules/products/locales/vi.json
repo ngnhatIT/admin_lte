@@ -56,7 +56,8 @@
     "edit": "Sửa",
     "notice": {
       "created": "Đã tạo sản phẩm.",
-      "updated": "Đã lưu thay đổi."
+      "updated": "Đã lưu thay đổi.",
+      "deleted": "Đã xóa sản phẩm."
     },
     "delete": "Xóa",
     "deleteTitle": "Xóa sản phẩm {{name}}?",
@@ -87,6 +88,6 @@
     "required": "Vui lòng nhập thông tin này.",
     "sku": "SKU gồm 4–12 chữ số.",
     "price": "Nhập số, tối đa 3 chữ số thập phân (ví dụ 128.450).",
-    "stock": "Tồn kho là số nguyên từ 0."
+    "stock": "Tồn kho là số nguyên từ 0 đến 999.999.999."
   }
 }

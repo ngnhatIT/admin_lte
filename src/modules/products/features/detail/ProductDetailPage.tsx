@@ -2,8 +2,9 @@
 import { useState } from 'react';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
-import { Link, useLocation, useNavigate, useParams } from 'react-router';
+import { Link, useNavigate, useParams } from 'react-router';
 import { isApiError } from '@/foundation/platform/api';
+import { useFlashNotice } from '@/foundation/platform/useFlashNotice';
 import { Button } from '@/foundation/ui/action/Button';
 import { OutcomeBanner } from '@/foundation/ui/feedback/OutcomeBanner';
 import { AlertDialog } from '@/foundation/ui/overlay/AlertDialog';
@@ -28,7 +29,7 @@ export default function ProductDetailPage() {
   const { t } = useTranslation('products');
   const fmt = useFormat();
   const { id = '' } = useParams();
-  const notice = (useLocation().state as { notice?: 'created' | 'updated' } | null)?.notice;
+  const notice = useFlashNotice<'created' | 'updated'>();
   const q = useQuery({
     queryKey: ['products', id],
     queryFn: ({ signal }) => productsService.get(id, signal),
@@ -49,7 +50,7 @@ export default function ProductDetailPage() {
   const done = () => {
     qc.removeQueries({ queryKey: ['products'] });
     void qc.invalidateQueries({ queryKey: ['lookup'] }); // Yêu thích/Gần đây bỏ bản ghi đã xóa
-    void navigate('/products', { replace: true });
+    void navigate('/products', { replace: true, state: { notice: 'deleted' } });
   };
   // UX-05/PC-25: mất kết quả thì không tự xóa lại; chỉ cho đọc kiểm tra bản ghi còn không.
   const remove = async () => {

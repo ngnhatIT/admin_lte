@@ -1,6 +1,6 @@
 // Chi tiết (view mode): hiển thị text thay vì control disabled (FM-04). Xóa có xác nhận bằng cách nhập mã (UX-03).
 import { useState } from 'react';
-import { Link, useLocation, useNavigate, useParams } from 'react-router';
+import { Link, useNavigate, useParams } from 'react-router';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
 import { useTabLabel } from '@/foundation/shell';
@@ -10,6 +10,7 @@ import { Tabs } from '@/foundation/ui/display/Tabs';
 import { AuditTimeline } from '@/modules/audit';
 import { RolePermissionList } from '@/modules/roles';
 import { isApiError } from '@/foundation/platform/api';
+import { useFlashNotice } from '@/foundation/platform/useFlashNotice';
 import { useFormat } from '@/foundation/platform/i18n';
 import { Button } from '@/foundation/ui/action/Button';
 import { buttonClasses } from '@/foundation/ui/action/buttonStyles';
@@ -50,7 +51,7 @@ export default function UserDetailPage() {
   const navigate = useNavigate();
   const qc = useQueryClient();
   const { id = '' } = useParams();
-  const notice = (useLocation().state as { notice?: 'created' | 'updated' } | null)?.notice;
+  const notice = useFlashNotice<'created' | 'updated'>();
   const q = useUser(id);
   const [confirmOpen, setConfirmOpen] = useState(false);
   const [outcome, setOutcome] = useState<DeleteOutcome>(null);
@@ -76,7 +77,7 @@ export default function UserDetailPage() {
   const done = () => {
     qc.removeQueries({ queryKey: ['users'] });
     void qc.invalidateQueries({ queryKey: ['lookup'] }); // Yêu thích/Gần đây bỏ bản ghi đã xóa
-    void navigate('/users', { replace: true });
+    void navigate('/users', { replace: true, state: { notice: 'deleted' } });
   };
   const remove = async () => {
     if (busy) return;

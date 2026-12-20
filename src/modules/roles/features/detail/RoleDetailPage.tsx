@@ -2,8 +2,9 @@
 import { useEffect, useState } from 'react';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
-import { useLocation, useNavigate, useParams } from 'react-router';
+import { useNavigate, useParams } from 'react-router';
 import { isApiError } from '@/foundation/platform/api';
+import { useFlashNotice } from '@/foundation/platform/useFlashNotice';
 import { Authorized, useAuthorization } from '@/foundation/platform/auth';
 import { useTabActive, useTabLabel } from '@/foundation/shell';
 import { LoadState, RecordHeader } from '@/foundation/templates';
@@ -19,7 +20,7 @@ import { toForm } from '../_shared/roleFormModel';
 export default function RoleDetailPage() {
   const { t } = useTranslation('roles');
   const { id = '' } = useParams();
-  const notice = (useLocation().state as { notice?: 'created' | 'updated' } | null)?.notice;
+  const notice = useFlashNotice<'created' | 'updated'>();
   const { can } = useAuthorization();
   const q = useQuery({
     queryKey: ['roles', id],
@@ -50,7 +51,7 @@ export default function RoleDetailPage() {
   const done = () => {
     void qc.invalidateQueries({ queryKey: ['roles'] });
     void qc.invalidateQueries({ queryKey: ['lookup'] }); // Yêu thích/Gần đây bỏ bản ghi đã xóa
-    void navigate('/roles', { replace: true });
+    void navigate('/roles', { replace: true, state: { notice: 'deleted' } });
   };
   // UX-05/PC-25: mất kết quả thì không tự xóa lại; chỉ cho đọc kiểm tra vai trò còn không.
   const remove = async () => {

@@ -2,7 +2,13 @@
 import i18n from 'i18next';
 import { initReactI18next } from 'react-i18next';
 import { recordMissingKey } from './diagnostics';
-import { LOCALES, readPreferences, updatePreferences, type Locale } from '../preferences';
+import {
+  LOCALES,
+  onPreferencesChangedElsewhere,
+  readPreferences,
+  updatePreferences,
+  type Locale,
+} from '../preferences';
 
 export { i18n, LOCALES };
 export type { Locale };
@@ -35,6 +41,11 @@ export function initI18n(): void {
     missingKeyHandler: (lngs, ns, key) => recordMissingKey(lngs, ns, key),
   });
   document.documentElement.lang = lng;
+  onPreferencesChangedElsewhere((p) => {
+    if (p.language === i18n.language) return;
+    void i18n.changeLanguage(p.language);
+    document.documentElement.lang = p.language;
+  });
 }
 
 /** Đăng ký chuỗi của một namespace (module hoặc foundation). Gọi từ composition root. */

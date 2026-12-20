@@ -59,7 +59,15 @@ export function AvatarField({ name }: { name: string }) {
           {t('avatar.hint')}
         </p>
         {error && <Alert tone="danger">{error}</Alert>}
-        {failure && (
+        {failure && isApiError(failure) && failure.outcome === 'unknown' && (
+          <Alert tone="info">
+            {t('avatar.error.unknown')}
+            <span className="block">
+              {t('avatar.reference')}: <code className="font-mono">{failure.correlationId}</code>
+            </span>
+          </Alert>
+        )}
+        {failure && !(isApiError(failure) && failure.outcome === 'unknown') && (
           <Alert tone="danger">
             {fieldCode === 'AVATAR_TOO_LARGE'
               ? t('avatar.error.size')

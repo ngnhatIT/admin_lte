@@ -4,6 +4,7 @@ import { useTranslation } from 'react-i18next';
 import { Button } from '../../ui/action/Button';
 import { IconButton } from '../../ui/action/IconButton';
 import { Input } from '../../ui/input/Input';
+import { AlertDialog } from '../../ui/overlay/AlertDialog';
 import { MAX_NAME, MAX_VIEWS, type SavedView } from './views';
 
 /** DG-08: lưu cấu hình hiện tại thành tên riêng, áp lại bằng một thao tác. */
@@ -22,6 +23,10 @@ export function ViewsMenu({
   const { t } = useTranslation('grid');
   const [open, setOpen] = useState(false);
   const [name, setName] = useState('');
+  // P2: xóa hoặc ghi đè chế độ xem đã lưu phải được xác nhận.
+  const [confirm, setConfirm] = useState<{ kind: 'delete' | 'overwrite'; name: string } | null>(
+    null,
+  );
   const root = useRef<HTMLDivElement>(null);
   const button = useRef<HTMLButtonElement>(null);
   const panelId = useId();
@@ -81,7 +86,7 @@ export function ViewsMenu({
                 size="sm"
                 label={t('views.delete', { name: v.name })}
                 icon={<Trash2 aria-hidden className="size-4" />}
-                onClick={() => onDelete(v.name)}
+                onClick={() => setConfirm({ kind: 'delete', name: v.name })}
               />
             </div>
           ))}
@@ -89,7 +94,9 @@ export function ViewsMenu({
             className="border-border flex flex-col gap-2 border-t pt-2"
             onSubmit={(e) => {
               e.preventDefault();
-              if (onSave(name)) setName('');
+              if (views.some((v) => v.name === name.trim()))
+                setConfirm({ kind: 'overwrite', name: name.trim() });
+              else if (onSave(name)) setName('');
             }}
           >
             <Input
@@ -104,6 +111,25 @@ export function ViewsMenu({
             </Button>
           </form>
         </div>
+      )}
+      {confirm && (
+        <AlertDialog
+          open
+          onOpenChange={(o) => !o && setConfirm(null)}
+          title={t(confirm.kind === 'delete' ? 'views.deleteTitle' : 'views.overwriteTitle', {
+            name: confirm.name,
+          })}
+          description={confirm.kind === 'overwrite' ? t('views.overwriteDescription') : undefined}
+          confirmLabel={t(
+            confirm.kind === 'delete' ? 'views.deleteConfirm' : 'views.overwriteConfirm',
+          )}
+          cancelLabel={t('views.cancel')}
+          tone={confirm.kind === 'delete' ? 'danger' : 'default'}
+          onConfirm={() => {
+            if (confirm.kind === 'delete') onDelete(confirm.name);
+            else if (onSave(confirm.name)) setName('');
+          }}
+        />
       )}
     </div>
   );

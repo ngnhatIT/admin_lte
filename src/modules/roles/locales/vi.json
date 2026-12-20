@@ -75,7 +75,8 @@
     "systemNote": "Vai trò hệ thống luôn tồn tại và không thể sửa hay xóa.",
     "notice": {
       "created": "Đã tạo vai trò.",
-      "updated": "Đã lưu thay đổi."
+      "updated": "Đã lưu thay đổi.",
+      "deleted": "Đã xóa vai trò."
     },
     "deleteTitle": "Xóa vai trò {{name}}?",
     "deleteDescription": "Thao tác này không thể hoàn tác.",

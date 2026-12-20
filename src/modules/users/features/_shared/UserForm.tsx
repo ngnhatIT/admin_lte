@@ -201,101 +201,105 @@ export function UserForm({ mode, initial, user, source, onSaved, onCancel }: Pro
         />
       )}
 
-      <fieldset disabled={f.phase === 'unknown'} className="m-0 flex min-w-0 flex-col gap-4 border-0 p-0">
-      <div className="grid gap-4 sm:grid-cols-2">
-        <Input
-          label={t('columns.code')}
-          inputMode="numeric"
-          autoComplete="off"
-          error={err('code')}
-          {...req}
-          {...form.register('code')}
-        />
-        <Input
-          label={t('columns.name')}
-          autoComplete="off"
-          error={err('name')}
-          {...req}
-          {...form.register('name')}
-        />
-        <Input
-          label={t('columns.email')}
-          type="email"
-          autoComplete="off"
-          error={err('email')}
-          {...req}
-          {...form.register('email')}
-        />
-        <Controller
-          control={form.control}
-          name="role"
-          render={({ field }) => (
-            <Select
-              ref={field.ref}
-              label={t('columns.role')}
-              error={err('role')}
-              value={field.value}
-              onValueChange={field.onChange}
-              options={roles.assignable}
-              // P0-1: đổi vai trò cần users.assign-role; tạo mới chỉ chọn trong vai trò gán được.
-              disabled={mode === 'edit' && !can('users.assign-role')}
-              {...req}
-            />
-          )}
-        />
-        {/* P0-2: đổi trạng thái cần users.lock, không có thì ẩn ô (PC-10). */}
-        {can('users.lock') && (
+      <fieldset
+        disabled={f.phase === 'unknown'}
+        className="m-0 flex min-w-0 flex-col gap-4 border-0 p-0"
+      >
+        <div className="grid gap-4 sm:grid-cols-2">
+          <Input
+            label={t('columns.code')}
+            inputMode="numeric"
+            autoComplete="off"
+            error={err('code')}
+            {...req}
+            {...form.register('code')}
+          />
+          <Input
+            label={t('columns.name')}
+            autoComplete="off"
+            error={err('name')}
+            {...req}
+            {...form.register('name')}
+          />
+          <Input
+            label={t('columns.email')}
+            type="email"
+            autoComplete="off"
+            error={err('email')}
+            {...req}
+            {...form.register('email')}
+          />
           <Controller
             control={form.control}
-            name="status"
+            name="role"
             render={({ field }) => (
               <Select
                 ref={field.ref}
-                label={t('columns.status')}
-                error={err('status')}
+                label={t('columns.role')}
+                error={err('role')}
                 value={field.value}
                 onValueChange={field.onChange}
-                options={(['active', 'locked'] as const).map((s) => ({
-                  value: s,
-                  label: t(`status.${s}`),
-                }))}
+                options={roles.assignable}
+                // P0-1: đổi vai trò cần users.assign-role; tạo mới chỉ chọn trong vai trò gán được.
+                disabled={mode === 'edit' && !can('users.assign-role')}
                 {...req}
               />
             )}
           />
-        )}
-        <Controller
-          control={form.control}
-          name="department"
-          render={({ field }) => (
-            <Select
-              ref={field.ref}
-              label={t('columns.department')}
-              error={err('department')}
-              value={field.value ?? NONE}
-              onValueChange={(v) => field.onChange(v === NONE ? null : v)}
-              options={deptOptions}
-              disabled={depts.isPending && !stored}
-              helper={missingDept ? t('form.departmentMissing', { value: missingDept }) : undefined}
+          {/* P0-2: đổi trạng thái cần users.lock, không có thì ẩn ô (PC-10). */}
+          {can('users.lock') && (
+            <Controller
+              control={form.control}
+              name="status"
+              render={({ field }) => (
+                <Select
+                  ref={field.ref}
+                  label={t('columns.status')}
+                  error={err('status')}
+                  value={field.value}
+                  onValueChange={field.onChange}
+                  options={(['active', 'locked'] as const).map((s) => ({
+                    value: s,
+                    label: t(`status.${s}`),
+                  }))}
+                  {...req}
+                />
+              )}
             />
           )}
-        />
-        <Input
-          label={t('columns.creditLimit')}
-          inputMode="decimal"
-          autoComplete="off"
-          helper={t('form.creditLimitHelp')}
-          error={err('creditLimit')}
-          {...form.register('creditLimit')}
-        />
-        <Input
-          label={t('columns.birthDate')}
-          type="date"
-          error={err('birthDate')}
-          {...form.register('birthDate')}
-        />
-      </div>
-
+          <Controller
+            control={form.control}
+            name="department"
+            render={({ field }) => (
+              <Select
+                ref={field.ref}
+                label={t('columns.department')}
+                error={err('department')}
+                value={field.value ?? NONE}
+                onValueChange={(v) => field.onChange(v === NONE ? null : v)}
+                options={deptOptions}
+                disabled={depts.isPending && !stored}
+                helper={
+                  missingDept ? t('form.departmentMissing', { value: missingDept }) : undefined
+                }
+              />
+            )}
+          />
+          <Input
+            label={t('columns.creditLimit')}
+            inputMode="decimal"
+            autoComplete="off"
+            helper={t('form.creditLimitHelp')}
+            error={err('creditLimit')}
+            {...form.register('creditLimit')}
+          />
+          <Input
+            label={t('columns.birthDate')}
+            type="date"
+            error={err('birthDate')}
+            {...form.register('birthDate')}
+          />
+        </div>
       </fieldset>
 
       {/* FM-02: footer sticky */}

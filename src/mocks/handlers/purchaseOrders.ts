@@ -20,6 +20,7 @@ import type { MockAccount } from '../fixtures/accounts';
 import { buildPurchaseOrders } from '../fixtures/purchaseOrders';
 import { record } from './auditLog';
 import { currentAccount, fail, guard, maybeNoReply, respond } from './common';
+import { cmpDecimal, cmpTime, isRealDate, todayInBusinessZone } from './compare';
 import { productsDb } from './products';
 
 interface StoredLine {
@@ -60,8 +61,8 @@ const TRANSITIONS: TransitionAction[] = ['submit', 'approve', 'reject', 'cancel'
 const CANCELLABLE: PurchaseOrderStatus[] = ['draft', 'submitted', 'rejected'];
 
 const code = (n: number) => `PO-${String(n).padStart(6, '0')}`;
-const pad = (n: number) => String(n).padStart(2, '0');
-const today = (d = new Date()) => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
+// PO-R03: "hôm nay" theo múi giờ nghiệp vụ, không theo giờ trình duyệt.
+const today = (d = new Date()) => todayInBusinessZone(d);
 
 let db: Stored[] = [];
 /** U3: Idempotency-Key → id đơn đã tạo (tạo trùng cùng khóa trả lại đơn cũ, không tạo thêm). */
@@ -131,7 +132,7 @@ export function validatePo(input: unknown) {
   if (typeof v.supplier !== 'string' || !v.supplier.trim())
     errors.supplier = 'Vui lòng nhập nhà cung cấp.';
   else if (v.supplier.length > 200) errors.supplier = 'Tối đa 200 ký tự.';
-  if (v.expectedDate != null && !/^\d{4}-\d{2}-\d{2}$/.test(String(v.expectedDate)))
+  if (v.expectedDate != null && !isRealDate(String(v.expectedDate)))
     errors.expectedDate = 'Ngày không hợp lệ.';
   if (v.note != null && (typeof v.note !== 'string' || v.note.length > 1000))
     errors.note = 'Tối đa 1000 ký tự.';
@@ -211,7 +212,15 @@ export const purchaseOrdersHandlers = [
       if (x === y) return a.id < b.id ? -1 : 1;
       if (x === null) return 1; // null xếp cuối
       if (y === null) return -1;
-      return (x < y ? -1 : 1) * (dir === 'desc' ? -1 : 1);
+      const c =
+        key === 'total'
+          ? cmpDecimal(a.total, b.total)
+          : key === 'createdAt' || !['code', 'supplier', 'expectedDate', 'status'].includes(key)
+            ? cmpTime(a.createdAt, b.createdAt)
+            : x < y
+              ? -1
+              : 1;
+      return (c || (a.id < b.id ? -1 : 1)) * (dir === 'desc' ? -1 : 1);
     });
     return respond(request, {
       rows: rows.slice((page - 1) * pageSize, page * pageSize),

@@ -65,7 +65,8 @@
       "type": "Chỉ nhận ảnh PNG hoặc JPEG.",
       "size": "Ảnh vượt quá 1 MB.",
       "read": "Không đọc được tệp ảnh.",
-      "system": "Không lưu được ảnh do lỗi hệ thống. Vui lòng thử lại."
+      "system": "Không lưu được ảnh do lỗi hệ thống. Vui lòng thử lại.",
+      "unknown": "Chưa rõ ảnh đã được lưu hay chưa. Ảnh hiện tại đã được tải lại; hãy kiểm tra rồi thử lại nếu cần."
     }
   }
 }

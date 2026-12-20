@@ -59,7 +59,8 @@
     "unknownBody": "Thao tác có thể đã được thực hiện một phần hoặc toàn bộ. Hãy tải lại danh sách để kiểm tra trước khi làm lại.",
     "reload": "Tải lại danh sách",
     "reference": "Mã tham chiếu",
-    "close": "Đóng"
+    "close": "Đóng",
+    "unknownItem": "Bản ghi không còn"
   },
   "crumb": {
     "detail": "Chi tiết",
@@ -104,7 +105,8 @@
     "delete": "Xóa",
     "notice": {
       "created": "Đã tạo người dùng.",
-      "updated": "Đã lưu thay đổi."
+      "updated": "Đã lưu thay đổi.",
+      "deleted": "Đã xóa người dùng."
     },
     "deleteTitle": "Xóa người dùng {{name}}?",
     "deleteDescription": "Thao tác này không thể hoàn tác.",

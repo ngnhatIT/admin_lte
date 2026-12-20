@@ -59,7 +59,8 @@
     "unknownBody": "The action may have been applied in part or in full. Reload the list and check before trying again.",
     "reload": "Reload list",
     "reference": "Reference code",
-    "close": "Close"
+    "close": "Close",
+    "unknownItem": "Record no longer exists"
   },
   "crumb": {
     "detail": "Details",
@@ -104,7 +105,8 @@
     "delete": "Delete",
     "notice": {
       "created": "User created.",
-      "updated": "Changes saved."
+      "updated": "Changes saved.",
+      "deleted": "User deleted."
     },
     "deleteTitle": "Delete user {{name}}?",
     "deleteDescription": "This cannot be undone.",

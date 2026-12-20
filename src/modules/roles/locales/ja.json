@@ -51,7 +51,7 @@
       "create": "ロールを作成",
       "edit": "ロールの権限"
     },
-    "requiredNote": "* の付いた項目は必須です。",
+    "requiredNote": "必須項目には「必須」が付いています。",
     "name": "ロール名",
     "description": "説明",
     "permissions": "権限",
@@ -74,7 +74,8 @@
     "systemNote": "システムロールは常に存在し、編集・削除できません。",
     "notice": {
       "created": "ロールを作成しました。",
-      "updated": "変更を保存しました。"
+      "updated": "変更を保存しました。",
+      "deleted": "ロールを削除しました。"
     },
     "deleteTitle": "ロール {{name}} を削除しますか？",
     "deleteDescription": "この操作は元に戻せません。",

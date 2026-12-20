@@ -46,7 +46,9 @@ test('báo cáo: mở từ menu, đổi kỳ lên URL, có 3 biểu đồ và b�
     page.getByRole('button', { name: 'Xuất CSV' }).click(),
   ]);
   const csv = await readFile((await download.path())!, 'utf8');
-  expect(csv.startsWith('\uFEFFMOCK DATA — không dùng cho nghiệp vụ\r\nChỉ số,Nhóm,Giá trị\r\n')).toBe(true);
+  expect(
+    csv.startsWith('\uFEFFMOCK DATA — không dùng cho nghiệp vụ\r\nChỉ số,Nhóm,Giá trị\r\n'),
+  ).toBe(true);
   expect(csv).toContain('Sản phẩm theo trạng thái,Ngừng bán,32');
 });
 

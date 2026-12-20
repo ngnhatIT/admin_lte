@@ -155,88 +155,90 @@ export function ProductForm({ mode, initial, product }: Props) {
         />
       )}
 
-      <fieldset disabled={f.phase === 'unknown'} className="m-0 flex min-w-0 flex-col gap-4 border-0 p-0">
-      <div className="grid gap-4 sm:grid-cols-2">
+      <fieldset
+        disabled={f.phase === 'unknown'}
+        className="m-0 flex min-w-0 flex-col gap-4 border-0 p-0"
+      >
+        <div className="grid gap-4 sm:grid-cols-2">
+          <Input
+            label={t('columns.sku')}
+            inputMode="numeric"
+            autoComplete="off"
+            error={err('sku')}
+            {...req}
+            {...form.register('sku')}
+          />
+          <Input
+            label={t('columns.name')}
+            autoComplete="off"
+            error={err('name')}
+            {...req}
+            {...form.register('name')}
+          />
+          <Controller
+            control={form.control}
+            name="category"
+            render={({ field }) => (
+              <Select
+                ref={field.ref}
+                label={t('columns.category')}
+                error={err('category')}
+                value={field.value}
+                onValueChange={field.onChange}
+                options={PRODUCT_CATEGORIES.map((c) => ({ value: c, label: t(`category.${c}`) }))}
+                {...req}
+              />
+            )}
+          />
+          <Controller
+            control={form.control}
+            name="status"
+            render={({ field }) => (
+              <Select
+                ref={field.ref}
+                label={t('columns.status')}
+                error={err('status')}
+                value={field.value}
+                onValueChange={field.onChange}
+                options={(['active', 'discontinued'] as const).map((s) => ({
+                  value: s,
+                  label: t(`status.${s}`),
+                }))}
+                {...req}
+              />
+            )}
+          />
+          <Input
+            label={t('columns.price')}
+            inputMode="decimal"
+            autoComplete="off"
+            helper={t('form.priceHelp')}
+            error={err('price')}
+            {...req}
+            {...form.register('price')}
+          />
+          <Input
+            label={t('columns.stock')}
+            inputMode="numeric"
+            autoComplete="off"
+            helper={t('form.stockHelp')}
+            error={err('stock')}
+            {...form.register('stock')}
+          />
+          <Input
+            label={t('detail.unit')}
+            autoComplete="off"
+            error={err('unit')}
+            {...req}
+            {...form.register('unit')}
+          />
+        </div>
         <Input
-          label={t('columns.sku')}
-          inputMode="numeric"
+          label={t('detail.description')}
           autoComplete="off"
-          error={err('sku')}
-          {...req}
-          {...form.register('sku')}
+          error={err('description')}
+          {...form.register('description')}
         />
-        <Input
-          label={t('columns.name')}
-          autoComplete="off"
-          error={err('name')}
-          {...req}
-          {...form.register('name')}
-        />
-        <Controller
-          control={form.control}
-          name="category"
-          render={({ field }) => (
-            <Select
-              ref={field.ref}
-              label={t('columns.category')}
-              error={err('category')}
-              value={field.value}
-              onValueChange={field.onChange}
-              options={PRODUCT_CATEGORIES.map((c) => ({ value: c, label: t(`category.${c}`) }))}
-              {...req}
-            />
-          )}
-        />
-        <Controller
-          control={form.control}
-          name="status"
-          render={({ field }) => (
-            <Select
-              ref={field.ref}
-              label={t('columns.status')}
-              error={err('status')}
-              value={field.value}
-              onValueChange={field.onChange}
-              options={(['active', 'discontinued'] as const).map((s) => ({
-                value: s,
-                label: t(`status.${s}`),
-              }))}
-              {...req}
-            />
-          )}
-        />
-        <Input
-          label={t('columns.price')}
-          inputMode="decimal"
-          autoComplete="off"
-          helper={t('form.priceHelp')}
-          error={err('price')}
-          {...req}
-          {...form.register('price')}
-        />
-        <Input
-          label={t('columns.stock')}
-          inputMode="numeric"
-          autoComplete="off"
-          helper={t('form.stockHelp')}
-          error={err('stock')}
-          {...form.register('stock')}
-        />
-        <Input
-          label={t('detail.unit')}
-          autoComplete="off"
-          error={err('unit')}
-          {...req}
-          {...form.register('unit')}
-        />
-      </div>
-      <Input
-        label={t('detail.description')}
-        autoComplete="off"
-        error={err('description')}
-        {...form.register('description')}
-      />
-
       </fieldset>
 
       <div className="bg-surface border-border sticky bottom-0 -mx-5 -mb-5 flex flex-wrap items-center gap-2 rounded-b-lg border-t px-5 py-3">

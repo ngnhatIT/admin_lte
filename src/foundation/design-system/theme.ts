@@ -1,4 +1,5 @@
 import {
+  onPreferencesChangedElsewhere,
   readPreferences,
   writePreferences,
   type ThemePreference,
@@ -28,4 +29,8 @@ export function initTheme(): void {
   current = readPreferences().theme;
   apply();
   dark().addEventListener('change', () => current === 'system' && apply());
+  onPreferencesChangedElsewhere((p) => {
+    current = p.theme;
+    apply();
+  });
 }

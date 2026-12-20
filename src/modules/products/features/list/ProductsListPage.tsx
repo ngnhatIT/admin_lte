@@ -2,6 +2,8 @@
 import { useMemo } from 'react';
 import { Plus } from 'lucide-react';
 import { Link } from 'react-router';
+import { useFlashNotice } from '@/foundation/platform/useFlashNotice';
+import { Alert } from '@/foundation/ui/feedback/Alert';
 import { Authorized } from '@/foundation/platform/auth';
 import { buttonClasses } from '@/foundation/ui/action/buttonStyles';
 import { useTranslation } from 'react-i18next';
@@ -128,9 +130,11 @@ export default function ProductsListPage() {
     [t, i18n.language],
   );
 
+  const notice = useFlashNotice<'deleted'>();
   return (
     <div className="flex flex-col gap-4">
       <h1 className="text-text text-xl font-semibold">{t('title')}</h1>
+      {notice && <Alert tone="success">{t(`detail.notice.${notice}`)}</Alert>}
       <DataGrid<Product>
         gridId="products"
         caption={t('grid.caption')}

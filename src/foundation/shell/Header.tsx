@@ -199,7 +199,9 @@ export function Header({
           onValueChange={(v) => void setLanguage(v as Locale)}
         />
         <ThemeToggle />
-        {user && onSignOut && <UserMenu user={user} onSignOut={onSignOut} showSettings={showSettings} />}
+        {user && onSignOut && (
+          <UserMenu user={user} onSignOut={onSignOut} showSettings={showSettings} />
+        )}
       </div>
     </header>
   );

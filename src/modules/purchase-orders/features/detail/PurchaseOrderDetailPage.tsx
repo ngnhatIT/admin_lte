@@ -1,10 +1,11 @@
 // Chi tiết Đơn mua hàng: đầu đơn, thao tác theo trạng thái, bảng dòng hàng có tiền (PO-R01…R12).
 import { useState } from 'react';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
-import { Link, useLocation, useParams } from 'react-router';
+import { Link, useParams } from 'react-router';
 import { useTranslation } from 'react-i18next';
 import { useAuthorization } from '@/foundation/platform/auth';
 import { useFormat } from '@/foundation/platform/i18n';
+import { useFlashNotice } from '@/foundation/platform/useFlashNotice';
 import { useTabLabel } from '@/foundation/shell';
 import {
   DetailSection,
@@ -32,7 +33,7 @@ export default function PurchaseOrderDetailPage() {
   const { can } = useAuthorization();
   const qc = useQueryClient();
   const { id = '' } = useParams();
-  const navNotice = (useLocation().state as { notice?: Notice } | null)?.notice;
+  const navNotice = useFlashNotice<Notice>();
   const [notice, setNotice] = useState<Notice | null>(null);
   const q = useQuery({
     queryKey: ['purchaseOrders', id],

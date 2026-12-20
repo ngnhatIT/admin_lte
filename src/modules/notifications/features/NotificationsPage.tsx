@@ -1,6 +1,6 @@
-import { useState } from 'react';
+import { useEffect } from 'react';
 import { keepPreviousData, useQuery } from '@tanstack/react-query';
-import { Link } from 'react-router';
+import { Link, useSearchParams } from 'react-router';
 import { useTranslation } from 'react-i18next';
 import { useFormat } from '@/foundation/platform/i18n';
 import { LoadState } from '@/foundation/templates';
@@ -22,8 +22,20 @@ export default function NotificationsPage() {
   const fmt = useFormat();
   useNotificationsSync();
   const markRead = useMarkRead();
-  const [filter, setFilter] = useState<NotificationFilter>('all');
-  const [page, setPage] = useState(1);
+  // P2: bộ lọc và trang nằm trên URL (F5/Back giữ nguyên).
+  const [sp, setSp] = useSearchParams();
+  const rawFilter = sp.get('filter') as NotificationFilter;
+  const filter = FILTERS.includes(rawFilter) ? rawFilter : 'all';
+  const page = Math.max(1, Math.floor(Number(sp.get('page'))) || 1);
+  const go = (f: NotificationFilter, p: number) =>
+    setSp(
+      {
+        ...(f !== 'all' ? { filter: f } : {}),
+        ...(p > 1 ? { page: String(p) } : {}),
+      },
+      { replace: true },
+    );
+  const setPage = (p: number) => go(filter, p);
   const q = useQuery({
     queryKey: [...NOTIFICATIONS_KEY, 'page', filter, page],
     queryFn: ({ signal }) => notificationsService.list({ filter, page, size: SIZE }, signal),
@@ -31,6 +43,11 @@ export default function NotificationsPage() {
   });
   const pages = Math.max(1, Math.ceil((q.data?.total ?? 0) / SIZE));
   const unread = q.data?.unreadCount ?? 0;
+  // Đánh dấu đã đọc làm trang hiện tại không còn dữ liệu thì lùi về trang cuối, không kẹt ở trang rỗng.
+  useEffect(() => {
+    if (q.data && !q.isPlaceholderData && page > pages) go(filter, pages);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [q.data, q.isPlaceholderData, page, pages]);
 
   return (
     <div className="flex flex-col gap-4">
@@ -56,8 +73,7 @@ export default function NotificationsPage() {
             className="[&>div]:flex-row [&>div]:flex-wrap [&>div]:gap-4"
             value={filter}
             onValueChange={(v) => {
-              setFilter(v as NotificationFilter);
-              setPage(1);
+              go(v as NotificationFilter, 1);
             }}
             options={FILTERS.map((f) => ({ value: f, label: t(`filter.${f}`) }))}
           />

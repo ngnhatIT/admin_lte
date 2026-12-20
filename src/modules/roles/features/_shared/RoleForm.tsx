@@ -177,48 +177,50 @@ export function RoleForm({ mode, initial, catalog, role, readOnly = false }: Pro
         />
       )}
 
-      <fieldset disabled={f.phase === 'unknown'} className="m-0 flex min-w-0 flex-col gap-4 border-0 p-0">
-      <div className="grid max-w-3xl gap-4">
-        <Input
-          label={t('form.name')}
-          autoComplete="off"
-          readOnly={readOnly}
-          error={err('name')}
-          {...req}
-          {...form.register('name')}
-        />
-        <Input
-          label={t('form.description')}
-          autoComplete="off"
-          readOnly={readOnly}
-          error={err('description')}
-          {...form.register('description')}
-        />
-      </div>
+      <fieldset
+        disabled={f.phase === 'unknown'}
+        className="m-0 flex min-w-0 flex-col gap-4 border-0 p-0"
+      >
+        <div className="grid max-w-3xl gap-4">
+          <Input
+            label={t('form.name')}
+            autoComplete="off"
+            readOnly={readOnly}
+            error={err('name')}
+            {...req}
+            {...form.register('name')}
+          />
+          <Input
+            label={t('form.description')}
+            autoComplete="off"
+            readOnly={readOnly}
+            error={err('description')}
+            {...form.register('description')}
+          />
+        </div>
 
-      <section aria-labelledby="perm-h" className="flex flex-col gap-2">
-        <h2 id="perm-h" className="text-text text-base font-semibold">
-          {t('form.permissions')}
-        </h2>
-        <p className="text-text-secondary text-sm">{t('form.permissionsHelp')}</p>
-        <Controller
-          control={form.control}
-          name="permissions"
-          render={({ field }) => (
-            <PermissionPicker
-              ref={field.ref}
-              labelledBy="perm-h"
-              catalog={catalog}
-              value={field.value}
-              onChange={field.onChange}
-              disabled={readOnly}
-              own={catalog.filter(can)}
-              error={err('permissions')}
-            />
-          )}
-        />
-      </section>
-
+        <section aria-labelledby="perm-h" className="flex flex-col gap-2">
+          <h2 id="perm-h" className="text-text text-base font-semibold">
+            {t('form.permissions')}
+          </h2>
+          <p className="text-text-secondary text-sm">{t('form.permissionsHelp')}</p>
+          <Controller
+            control={form.control}
+            name="permissions"
+            render={({ field }) => (
+              <PermissionPicker
+                ref={field.ref}
+                labelledBy="perm-h"
+                catalog={catalog}
+                value={field.value}
+                onChange={field.onChange}
+                disabled={readOnly}
+                own={catalog.filter(can)}
+                error={err('permissions')}
+              />
+            )}
+          />
+        </section>
       </fieldset>
 
       {!readOnly && (
@@ -237,7 +239,8 @@ export function RoleForm({ mode, initial, catalog, role, readOnly = false }: Pro
             className={buttonClasses('secondary', 'md', false)}
             onClick={(e) => {
               e.preventDefault();
-              confirmLeave(() => void navigate(cancelTo));
+              // P2: form sửa nằm ngay trang chi tiết (cancelTo là chính URL này) nên Hủy = bỏ draft.
+              confirmLeave(() => (mode === 'edit' ? f.resetTo(baseline) : void navigate(cancelTo)));
             }}
           >
             {t('form.cancel')}

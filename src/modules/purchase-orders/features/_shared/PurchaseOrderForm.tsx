@@ -253,138 +253,140 @@ export function PurchaseOrderForm({ mode, initial, order }: Props) {
         />
       )}
 
-      <fieldset disabled={f.phase === 'unknown'} className="m-0 flex min-w-0 flex-col gap-4 border-0 p-0">
-      <div className="grid gap-4 sm:grid-cols-2">
-        <Input
-          label={t('fields.supplier')}
-          autoComplete="organization"
-          error={errors.supplier?.message}
-          {...req}
-          {...form.register('supplier')}
+      <fieldset
+        disabled={f.phase === 'unknown'}
+        className="m-0 flex min-w-0 flex-col gap-4 border-0 p-0"
+      >
+        <div className="grid gap-4 sm:grid-cols-2">
+          <Input
+            label={t('fields.supplier')}
+            autoComplete="organization"
+            error={errors.supplier?.message}
+            {...req}
+            {...form.register('supplier')}
+          />
+          <Input
+            label={t('fields.expectedDate')}
+            type="date"
+            error={errors.expectedDate?.message}
+            {...form.register('expectedDate')}
+          />
+        </div>
+        <Textarea
+          label={t('fields.note')}
+          rows={3}
+          error={errors.note?.message}
+          {...form.register('note')}
         />
-        <Input
-          label={t('fields.expectedDate')}
-          type="date"
-          error={errors.expectedDate?.message}
-          {...form.register('expectedDate')}
-        />
-      </div>
-      <Textarea
-        label={t('fields.note')}
-        rows={3}
-        error={errors.note?.message}
-        {...form.register('note')}
-      />
 
-      <fieldset className="flex flex-col gap-3">
-        <legend className="text-text mb-1 text-base font-semibold">{t('lines.title')}</legend>
-        <p className="text-text-secondary text-sm">{t('lines.hint')}</p>
-        {linesError && (
-          <p role="alert" className="text-danger-fg text-sm">
-            {linesError}
-          </p>
-        )}
-        <ol className="flex flex-col gap-3">
-          {lines.fields.map((field, i) => (
-            <li
-              key={field.id}
-              className="border-border grid items-start gap-3 rounded-md border p-3 sm:grid-cols-2 lg:grid-cols-[1.5rem_minmax(7rem,1fr)_6rem_8rem_7rem_8rem_auto]"
-            >
-              <span aria-hidden className="text-text-secondary text-sm tabular-nums lg:pt-8">
-                {i + 1}
-              </span>
-              <Input
-                label={t('lines.skuOf', { n: i + 1 })}
-                inputMode="numeric"
-                autoComplete="off"
-                error={errors.lines?.[i]?.sku?.message}
-                {...req}
-                {...form.register(`lines.${i}.sku`, {
-                  onBlur: (e: { target: { value: string } }) => suggestPrice(i, e.target.value),
-                })}
-              />
-              <Input
-                label={t('lines.quantityOf', { n: i + 1 })}
-                inputMode="numeric"
-                autoComplete="off"
-                error={errors.lines?.[i]?.quantity?.message}
-                {...req}
-                {...form.register(`lines.${i}.quantity`)}
-              />
-              <Input
-                label={t('lines.unitPriceOf', { n: i + 1 })}
-                inputMode="decimal"
-                autoComplete="off"
-                error={errors.lines?.[i]?.unitPrice?.message}
-                {...req}
-                {...form.register(`lines.${i}.unitPrice`)}
-              />
-              <Controller
-                control={form.control}
-                name={`lines.${i}.taxRate`}
-                render={({ field: f2 }) => (
-                  <Select
-                    ref={f2.ref}
-                    label={t('lines.taxRateOf', { n: i + 1 })}
-                    error={errors.lines?.[i]?.taxRate?.message}
-                    value={f2.value}
-                    onValueChange={f2.onChange}
-                    options={TAX_RATES.map((r) => ({ value: String(r), label: `${r}%` }))}
-                    {...req}
-                  />
-                )}
-              />
-              <div className="flex flex-col gap-1 text-sm">
-                <span className="text-text-secondary">{t('lines.amountOf', { n: i + 1 })}</span>
-                <span className="text-text py-2 text-right tabular-nums lg:text-left">
-                  {money(preview[i] ?? null)}
+        <fieldset className="flex flex-col gap-3">
+          <legend className="text-text mb-1 text-base font-semibold">{t('lines.title')}</legend>
+          <p className="text-text-secondary text-sm">{t('lines.hint')}</p>
+          {linesError && (
+            <p role="alert" className="text-danger-fg text-sm">
+              {linesError}
+            </p>
+          )}
+          <ol className="flex flex-col gap-3">
+            {lines.fields.map((field, i) => (
+              <li
+                key={field.id}
+                className="border-border grid items-start gap-3 rounded-md border p-3 sm:grid-cols-2 lg:grid-cols-[1.5rem_minmax(7rem,1fr)_6rem_8rem_7rem_8rem_auto]"
+              >
+                <span aria-hidden className="text-text-secondary text-sm tabular-nums lg:pt-8">
+                  {i + 1}
                 </span>
-              </div>
-              <IconButton
-                className="lg:mt-6"
-                label={t('lines.remove', { n: i + 1 })}
-                icon={<Trash2 aria-hidden className="size-4" />}
-                disabled={lines.fields.length === 1}
-                onClick={() => {
-                  lines.remove(i);
-                  // A1: nút xóa biến mất cùng dòng; đưa focus sang mã SKU của dòng kế (hoặc dòng trước).
-                  const next = Math.min(i, lines.fields.length - 2);
-                  requestAnimationFrame(() => form.setFocus(`lines.${next}.sku`));
-                }}
-              />
-            </li>
-          ))}
-        </ol>
-        <div className="ml-auto w-full max-w-xs text-sm">
-          <dl className="grid grid-cols-2 gap-x-4 gap-y-1">
-            <dt className="text-text-secondary">{t('totals.subtotal')}</dt>
-            <dd className="text-right tabular-nums">{money(totals?.subtotal ?? null)}</dd>
-            <dt className="text-text-secondary">{t('totals.tax')}</dt>
-            <dd className="text-right tabular-nums">{money(totals?.taxTotal ?? null)}</dd>
-            <dt className="text-text font-semibold">{t('totals.total')}</dt>
-            <dd className="text-right font-semibold tabular-nums">
-              {money(totals?.total ?? null)}
-            </dd>
-          </dl>
-          <p role="status" className="sr-only">
-            {announced && t('totals.announce', { total: announced })}
-          </p>
-          <p className="text-text-secondary mt-1 text-xs">{t('totals.previewNote')}</p>
-        </div>
-        <div>
-          <Button
-            variant="secondary"
-            disabled={lines.fields.length >= MAX_LINES}
-            onClick={() => {
-              lines.append(emptyLine, { focusName: `lines.${lines.fields.length}.sku` });
-            }}
-          >
-            <Plus aria-hidden className="size-4" />
-            {t('lines.add')}
-          </Button>
-        </div>
-      </fieldset>
-
+                <Input
+                  label={t('lines.skuOf', { n: i + 1 })}
+                  inputMode="numeric"
+                  autoComplete="off"
+                  error={errors.lines?.[i]?.sku?.message}
+                  {...req}
+                  {...form.register(`lines.${i}.sku`, {
+                    onBlur: (e: { target: { value: string } }) => suggestPrice(i, e.target.value),
+                  })}
+                />
+                <Input
+                  label={t('lines.quantityOf', { n: i + 1 })}
+                  inputMode="numeric"
+                  autoComplete="off"
+                  error={errors.lines?.[i]?.quantity?.message}
+                  {...req}
+                  {...form.register(`lines.${i}.quantity`)}
+                />
+                <Input
+                  label={t('lines.unitPriceOf', { n: i + 1 })}
+                  inputMode="decimal"
+                  autoComplete="off"
+                  error={errors.lines?.[i]?.unitPrice?.message}
+                  {...req}
+                  {...form.register(`lines.${i}.unitPrice`)}
+                />
+                <Controller
+                  control={form.control}
+                  name={`lines.${i}.taxRate`}
+                  render={({ field: f2 }) => (
+                    <Select
+                      ref={f2.ref}
+                      label={t('lines.taxRateOf', { n: i + 1 })}
+                      error={errors.lines?.[i]?.taxRate?.message}
+                      value={f2.value}
+                      onValueChange={f2.onChange}
+                      options={TAX_RATES.map((r) => ({ value: String(r), label: `${r}%` }))}
+                      {...req}
+                    />
+                  )}
+                />
+                <div className="flex flex-col gap-1 text-sm">
+                  <span className="text-text-secondary">{t('lines.amountOf', { n: i + 1 })}</span>
+                  <span className="text-text py-2 text-right tabular-nums lg:text-left">
+                    {money(preview[i] ?? null)}
+                  </span>
+                </div>
+                <IconButton
+                  className="lg:mt-6"
+                  label={t('lines.remove', { n: i + 1 })}
+                  icon={<Trash2 aria-hidden className="size-4" />}
+                  disabled={lines.fields.length === 1}
+                  onClick={() => {
+                    lines.remove(i);
+                    // A1: nút xóa biến mất cùng dòng; đưa focus sang mã SKU của dòng kế (hoặc dòng trước).
+                    const next = Math.min(i, lines.fields.length - 2);
+                    requestAnimationFrame(() => form.setFocus(`lines.${next}.sku`));
+                  }}
+                />
+              </li>
+            ))}
+          </ol>
+          <div className="ml-auto w-full max-w-xs text-sm">
+            <dl className="grid grid-cols-2 gap-x-4 gap-y-1">
+              <dt className="text-text-secondary">{t('totals.subtotal')}</dt>
+              <dd className="text-right tabular-nums">{money(totals?.subtotal ?? null)}</dd>
+              <dt className="text-text-secondary">{t('totals.tax')}</dt>
+              <dd className="text-right tabular-nums">{money(totals?.taxTotal ?? null)}</dd>
+              <dt className="text-text font-semibold">{t('totals.total')}</dt>
+              <dd className="text-right font-semibold tabular-nums">
+                {money(totals?.total ?? null)}
+              </dd>
+            </dl>
+            <p role="status" className="sr-only">
+              {announced && t('totals.announce', { total: announced })}
+            </p>
+            <p className="text-text-secondary mt-1 text-xs">{t('totals.previewNote')}</p>
+          </div>
+          <div>
+            <Button
+              variant="secondary"
+              disabled={lines.fields.length >= MAX_LINES}
+              onClick={() => {
+                lines.append(emptyLine, { focusName: `lines.${lines.fields.length}.sku` });
+              }}
+            >
+              <Plus aria-hidden className="size-4" />
+              {t('lines.add')}
+            </Button>
+          </div>
+        </fieldset>
       </fieldset>
 
       <div className="bg-surface border-border sticky bottom-0 -mx-5 -mb-5 flex flex-wrap items-center gap-2 rounded-b-lg border-t px-5 py-3">

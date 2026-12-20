@@ -1,5 +1,5 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { api } from '@/foundation/platform/api';
+import { api, isApiError } from '@/foundation/platform/api';
 
 // Giả định hợp đồng (design §5.5): ảnh gửi dạng data URL; server kiểm chữ ký PNG/JPEG và ≤ 1 MB.
 export const MAX_AVATAR_BYTES = 1024 * 1024;
@@ -29,6 +29,10 @@ export function useAvatarMutation() {
     mutationFn: (dataUrl: string | null) =>
       dataUrl ? avatarService.put(dataUrl) : avatarService.remove(),
     onSuccess: () => qc.invalidateQueries({ queryKey: KEY }),
+    // Chưa rõ kết quả: đọc lại ảnh hiện tại (chỉ đọc) để người dùng thấy ảnh nào đang có, không tự gửi lại.
+    onError: (e) => {
+      if (isApiError(e) && e.outcome === 'unknown') void qc.invalidateQueries({ queryKey: KEY });
+    },
   });
 }
 

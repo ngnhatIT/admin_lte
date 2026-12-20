@@ -36,6 +36,7 @@ export function TransitionBar({ order, onDone, reload }: Props) {
   const fmt = useFormat();
   const [busy, setBusy] = useState<TransitionAction | null>(null);
   const [dialog, setDialog] = useState<TransitionAction | null>(null);
+  const keepReason = useRef<TransitionAction | null>(null);
   const [reason, setReason] = useState('');
   const [reasonError, setReasonError] = useState<string | null>(null);
   const [outcome, setOutcome] = useState<Outcome | null>(null);
@@ -69,6 +70,7 @@ export function TransitionBar({ order, onDone, reload }: Props) {
         return;
       }
       setDialog(null);
+      if (action === 'reject' || action === 'cancel') keepReason.current = action;
       setOutcome({
         kind: isApiError(e) && e.outcome === 'unknown' ? 'unknown' : 'failed',
         action,
@@ -115,7 +117,9 @@ export function TransitionBar({ order, onDone, reload }: Props) {
   };
 
   const openReason = (a: 'reject' | 'cancel') => {
-    setReason('');
+    // Lần trước lỗi (không phải hủy hộp thoại) thì giữ lý do đã gõ.
+    if (keepReason.current !== a) setReason('');
+    keepReason.current = null;
     setReasonError(null);
     setDialog(a);
   };
@@ -234,7 +238,7 @@ export function TransitionBar({ order, onDone, reload }: Props) {
         footer={
           <>
             <Button variant="secondary" disabled={!!busy} onClick={() => setDialog(null)}>
-              {t('form.cancel')}
+              {t('transition.back')}
             </Button>
             <Button variant="danger" loading={!!busy} onClick={submitReason}>
               {dialog ? t(`transition.${dialog}Confirm`) : ''}
