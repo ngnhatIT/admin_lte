@@ -4,7 +4,7 @@ import { http } from 'msw';
 import { AUDIT_ACTIONS } from '@/modules/audit';
 import { PRODUCT_CATEGORIES } from '@/modules/products';
 import { auditDb } from './auditLog';
-import { fail, guard, respond } from './common';
+import { currentAccount, fail, guard, respond } from './common';
 import { productsDb } from './products';
 import { usersDb } from './users';
 
@@ -61,6 +61,9 @@ export const reportsHandlers = [
     if (sim) return sim;
     const period = new URL(request.url).searchParams.get('period') ?? 'month';
     if (!PERIODS.includes(period as Period)) return fail(request, 400, 'INVALID_PERIOD');
-    return respond(request, buildReport(period as Period));
+    // P2: số đếm thao tác lấy từ nhật ký nên chỉ trả cho người có audit.read (cùng chính sách với Tổng quan).
+    const { actionsByType, ...rest } = buildReport(period as Period);
+    const audit = currentAccount()?.permissions.includes('audit.read');
+    return respond(request, audit ? { ...rest, actionsByType } : rest);
   }),
 ];

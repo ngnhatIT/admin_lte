@@ -37,7 +37,7 @@ test('AC-22: view tham chiếu cột/filter đã bị gỡ vẫn áp được ph
   await signedInAs(page, 'admin');
   await page.addInitScript(() =>
     localStorage.setItem(
-      'eaf.grid.users.views',
+      'eaf.grid.a1.users.views', // P2: key theo userId (admin = a1)
       JSON.stringify({
         v: 1,
         views: [

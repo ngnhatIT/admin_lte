@@ -168,4 +168,20 @@ describe('useGridData', () => {
     await waitFor(() => expect(result.current.rows).toHaveLength(25));
     expect(result.current.error).toBeNull();
   });
+
+  it('U2: truy vấn mới lỗi thì không giữ dòng cũ và không còn dòng được chọn', async () => {
+    const ok = serverFetcher();
+    const f = vi
+      .fn<GridFetcher<R>>()
+      .mockImplementationOnce(ok)
+      .mockRejectedValueOnce(new Error('boom'));
+    const { result } = setup(f);
+    await waitFor(() => expect(result.current.rows).toHaveLength(25));
+    act(() => result.current.selection.toggle('r1'));
+    expect(result.current.selection.count).toBe(1);
+    act(() => result.current.reload());
+    await waitFor(() => expect(result.current.error).toBeInstanceOf(Error));
+    expect(result.current.rows).toHaveLength(0);
+    expect(result.current.selection.count).toBe(0);
+  });
 });

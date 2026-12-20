@@ -64,7 +64,10 @@ const pad = (n: number) => String(n).padStart(2, '0');
 const today = (d = new Date()) => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
 
 let db: Stored[] = [];
+/** U3: Idempotency-Key → id đơn đã tạo (tạo trùng cùng khóa trả lại đơn cũ, không tạo thêm). */
+let created = new Map<string, string>();
 export function resetPurchaseOrders() {
+  created = new Map();
   db = buildPurchaseOrders().map(({ n, ...s }) => {
     const decided = s.status === 'approved' || s.status === 'rejected';
     return {
@@ -166,6 +169,14 @@ const clean = (v: PurchaseOrderInput) => ({
 });
 
 export const purchaseOrdersHandlers = [
+  // U3 (UX-05c): đối chiếu đơn tạo mới sau khi chưa rõ kết quả, theo khóa idempotency của lần tạo.
+  http.get('*/api/purchase-orders/by-ref/:ref', async ({ request, params }) => {
+    const sim = await guard(request, 'purchase-orders.read');
+    if (sim) return sim;
+    const o = db.find((x) => x.id === created.get(String(params.ref)));
+    return o ? respond(request, view(o)) : fail(request, 404, 'NOT_FOUND');
+  }),
+
   http.get('*/api/purchase-orders/:id', async ({ request, params }) => {
     const sim = await guard(request, 'purchase-orders.read');
     if (sim) return sim;
@@ -212,6 +223,9 @@ export const purchaseOrdersHandlers = [
     const sim = await guard(request, 'purchase-orders.create');
     if (sim) return sim;
     const input = (await request.json()) as PurchaseOrderInput;
+    const key = request.headers.get('Idempotency-Key');
+    const dup = key ? db.find((x) => x.id === created.get(key)) : undefined;
+    if (dup) return respond(request, view(dup), { status: 200 });
     const errors = validatePo(input);
     if (Object.keys(errors).length) return fail(request, 422, 'VALIDATION', errors);
     const n = Math.max(0, ...db.map((o) => Number(o.id.slice(2)))) + 1;
@@ -235,6 +249,7 @@ export const purchaseOrdersHandlers = [
       decidedAt: null,
     };
     db.push(o);
+    if (key) created.set(key, o.id);
     record('create', 'purchaseOrders', o.code);
     await maybeNoReply();
     return respond(request, view(o), { status: 201 });
@@ -269,12 +284,13 @@ export const purchaseOrdersHandlers = [
   }),
 
   http.post('*/api/purchase-orders/:id/transition', async ({ request, params }) => {
-    const body = (await request.json()) as Partial<TransitionInput>;
-    if (!TRANSITIONS.includes(body.action as TransitionAction))
-      return fail(request, 422, 'VALIDATION', { action: 'Thao tác không hợp lệ.' });
+    const body = (await request.json().catch(() => ({}))) as Partial<TransitionInput>;
     const perm = body.action === 'approve' || body.action === 'reject' ? 'approve' : 'update';
+    // P2: guard trước khi kiểm body (thiếu quyền là 403, không phải 422).
     const sim = await guard(request, `purchase-orders.${perm}`);
     if (sim) return sim;
+    if (!TRANSITIONS.includes(body.action as TransitionAction))
+      return fail(request, 422, 'VALIDATION', { action: 'Thao tác không hợp lệ.' });
     const o = db.find((x) => x.id === params.id);
     if (!o) return fail(request, 404, 'NOT_FOUND');
     // PO-R11: đơn đã đổi trạng thái so với lúc người dùng xem → không ghi đè.
@@ -302,6 +318,8 @@ export const purchaseOrdersHandlers = [
       if (o.lines.some((l) => !productsDb.some((p) => p.sku === l.sku)))
         return fail(request, 422, 'PO_MISSING_PRODUCT');
       Object.assign(o, { status: 'submitted', submittedAt: now });
+      // P2 (chờ xác nhận): người gửi duyệt cũng bị tính vào tách nhiệm vụ, không tự duyệt đơn mình gửi.
+      if (!o.editorIds.includes(me.id)) o.editorIds.push(me.id);
     } else if (action === 'approve') {
       Object.assign(o, { status: 'approved', decidedBy: me.name, decidedAt: now });
     } else if (action === 'reject') {

@@ -13,9 +13,10 @@ import { CommandPalette, type PaletteMode } from './CommandPalette';
 import { Breadcrumb } from './Breadcrumb';
 import { Footer } from './Footer';
 import { Header } from './Header';
+import { leaves } from './navFilter';
 import { Sidebar, type Shortcuts } from './Sidebar';
 import { useBreakpoint } from './useBreakpoint';
-import { useFocusRescue, useRouteFocus } from './useFocusRescue';
+import { useFocusRescue, useRouteFocus, useTabScroll } from './useFocusRescue';
 import { useBreadcrumbs, useDocumentTitle } from './useBreadcrumbs';
 import { GuardDialog, KeepAlive, TabBar, useWorkspace, WorkspaceProvider } from './workspace';
 
@@ -87,6 +88,7 @@ export function AppShell({
   useFocusRescue(mainEl);
   useRouteFocus(mainEl);
   const ws = useWorkspace(workspace ?? {});
+  useTabScroll(mainEl, ws.activeIdentity);
   // Menu mở lại tab bằng đúng URL (kèm filter) đang có của tab, nên không cần ghi đè URL sau khi đã điều hướng.
   const nav = useMemo(() => {
     const urlOf = (to: string) => ws.tabs.find((t) => t.url.split('?')[0] === to)?.url ?? to;
@@ -143,6 +145,9 @@ export function AppShell({
           actions={headerActions}
           user={user}
           onSignOut={onSignOut && (() => ws.askSignOut(onSignOut))}
+          showSettings={navigation.some((s) =>
+            s.items.some((n) => leaves(n).some((l) => l.to?.split('?')[0] === '/settings')),
+          )}
           onOpenMenu={
             bp === 'mobile'
               ? () => {

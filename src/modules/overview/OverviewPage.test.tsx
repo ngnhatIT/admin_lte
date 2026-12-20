@@ -96,6 +96,28 @@ describe('Overview', () => {
       '/users/u9',
     );
   });
+  it('U8: 03:30 sáng 21/12 giờ VN (20:30Z hôm trước) nhóm vào ngày 21, không phải ngày 20', async () => {
+    show({
+      recent: [
+        {
+          id: 'e2',
+          at: '2026-12-20T20:30:00Z',
+          actor: 'A',
+          action: 'sign-out',
+          resourceType: 'session',
+          resourceRef: null,
+          result: 'success',
+        },
+      ],
+    });
+    const recent = await screen.findByRole('region', { name: 'Hoạt động gần đây' });
+    expect(within(recent).getByText(/21\/12\/2026/)).toBeInTheDocument();
+    expect(within(recent).queryByText(/20\/12\/2026/)).not.toBeInTheDocument();
+  });
+  it('R5: route "/" và menu khai báo quyền overview.read', () => {
+    expect(overviewManifest.routes[0]?.permission).toBe('overview.read');
+    expect(overviewManifest.navigation[0]?.permission).toBe('overview.read');
+  });
   it('manifest: route "/" và menu nhóm workspace', () => {
     expect(overviewManifest.routes[0]?.path).toBe('/');
     expect(overviewManifest.navigation[0]?.group).toBe('workspace');

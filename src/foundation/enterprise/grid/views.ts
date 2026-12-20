@@ -1,10 +1,11 @@
 // DG-08, AC-22: chế độ xem đã lưu (cột ẩn + filter + sort). Không lưu search (có thể chứa dữ liệu nhạy cảm, SEC-01).
+import { gridStorageKey } from './storageScope';
 import type { SortSpec } from './types';
 
 const VERSION = 1;
 export const MAX_VIEWS = 10;
 export const MAX_NAME = 40;
-const key = (gridId: string) => `eaf.grid.${gridId}.views`;
+const key = (gridId: string) => gridStorageKey(gridId, '.views');
 
 export interface SavedView {
   name: string;

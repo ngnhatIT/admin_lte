@@ -9,10 +9,20 @@ export const overviewManifest: ModuleManifest = {
   version: '0.1.0',
   namespace: 'overview',
   labelKey: 'title',
-  routes: [{ path: '/', tab: { kind: 'main', fixed: true }, lazy: () => import('./OverviewPage') }],
-  navigation: [
-    { id: 'overview', labelKey: 'title', to: '/', icon: LayoutDashboard, group: 'workspace' },
+  routes: [
+    {
+      path: '/',
+      tab: { kind: 'main', fixed: true },
+      lazy: () => import('./OverviewPage'),
+      permission: 'overview.read',
+    },
   ],
-  permissions: [],
+  navigation: [
+    { id: 'overview', labelKey: 'title', to: '/', icon: LayoutDashboard,
+      group: 'workspace',
+      permission: 'overview.read',
+    },
+  ],
+  permissions: ['overview.read'],
   locales: { vi, ja, en },
 };

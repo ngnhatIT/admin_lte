@@ -1,4 +1,4 @@
-import { api } from '@/foundation/platform/api';
+import { api, isApiError } from '@/foundation/platform/api';
 import type {
   PurchaseOrder,
   PurchaseOrderInput,
@@ -14,7 +14,19 @@ export const purchaseOrdersService = {
     api.get<PurchaseOrderPage>('/purchase-orders', { query: { ...q }, signal }),
   get: (id: string, signal?: AbortSignal) => api.get<PurchaseOrder>(path(id), { signal }),
   /** Mutation: không retry; mất kết quả → ApiError.outcome === 'unknown' (UX-05, PC-25). */
-  create: (input: PurchaseOrderInput) => api.post<PurchaseOrder>('/purchase-orders', input),
+  create: (input: PurchaseOrderInput, idempotencyKey?: string) =>
+    api.post<PurchaseOrder>('/purchase-orders', input, {
+      headers: idempotencyKey ? { 'Idempotency-Key': idempotencyKey } : undefined,
+    }),
+  /** U3: tìm đơn đã tạo bằng khóa idempotency; null nếu chưa có (chỉ đọc). */
+  findByRef: async (ref: string): Promise<PurchaseOrder | null> => {
+    try {
+      return await api.get<PurchaseOrder>(`/purchase-orders/by-ref/${encodeURIComponent(ref)}`);
+    } catch (e) {
+      if (isApiError(e) && e.category === 'not-found') return null;
+      throw e;
+    }
+  },
   /** Gửi nguyên đơn (đầu đơn + toàn bộ dòng) vì dòng hàng là một khối. */
   update: (id: string, input: PurchaseOrderInput, version: string) =>
     api.patch<PurchaseOrder>(path(id), input, { headers: { 'If-Match': version } }),

@@ -177,6 +177,7 @@ export function RoleForm({ mode, initial, catalog, role, readOnly = false }: Pro
         />
       )}
 
+      <fieldset disabled={f.phase === 'unknown'} className="m-0 flex min-w-0 flex-col gap-4 border-0 p-0">
       <div className="grid max-w-3xl gap-4">
         <Input
           label={t('form.name')}
@@ -217,6 +218,8 @@ export function RoleForm({ mode, initial, catalog, role, readOnly = false }: Pro
           )}
         />
       </section>
+
+      </fieldset>
 
       {!readOnly && (
         <div className="bg-surface border-border sticky bottom-0 -mx-5 -mb-5 flex flex-wrap items-center gap-2 rounded-b-lg border-t px-5 py-3">

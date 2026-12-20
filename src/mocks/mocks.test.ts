@@ -655,3 +655,46 @@ test('U1 Đơn mua hàng: lệch If-Match → 412; chuyển trạng thái cũng 
     code: 'PO_NOT_EDITABLE',
   });
 });
+
+// ---- Đợt 4 ----
+test('U3: tạo Đơn mua hàng cùng Idempotency-Key không tạo đơn thứ hai; by-ref đối chiếu được', async () => {
+  const body = { supplier: 'NCC', expectedDate: null, note: null, lines: [L('00000014')] };
+  const h = { headers: { 'Idempotency-Key': 'k-1' } };
+  await expect(api.get('/purchase-orders/by-ref/k-1')).rejects.toMatchObject({
+    category: 'not-found',
+  });
+  const a = await api.post<{ id: string }>('/purchase-orders', body, h);
+  const b = await api.post<{ id: string }>('/purchase-orders', body, h);
+  expect(b.id).toBe(a.id);
+  const found = await api.get<{ id: string }>('/purchase-orders/by-ref/k-1');
+  expect(found.id).toBe(a.id);
+});
+
+test('R5: overview.read là quyền của route "/" (vai trò thiếu quyền không có tab cố định gây 403)', async () => {
+  const { overviewManifest } = await import('@/modules/overview/manifest');
+  expect(overviewManifest.routes[0]?.permission).toBe('overview.read');
+});
+
+test('P2: người gửi duyệt không tự duyệt đơn mình gửi (tách nhiệm vụ gồm người gửi)', async () => {
+  const o = await createPo();
+  mockSession.set('a2');
+  await act(o.id, 'submit', 'draft');
+  await expect(act(o.id, 'approve', 'submitted')).rejects.toMatchObject({ code: 'PO_OWN_ORDER' });
+});
+
+test('P2: thiếu quyền gửi body sai vẫn nhận 403, không phải 400/422', async () => {
+  mockSession.set('a4');
+  await expect(api.post('/purchase-orders/po1/transition', { action: 'xx' })).rejects.toMatchObject(
+    { status: 403 },
+  );
+  await expect(api.post('/users/bulk', { action: 'xx' })).rejects.toMatchObject({ status: 403 });
+});
+
+test('P2: Báo cáo không trả số đếm nhật ký cho người không có audit.read', async () => {
+  mockSession.set('a2'); // Manager: có reports.read, không có audit.read
+  const r = await api.get<Record<string, unknown>>('/reports', { query: { period: 'month' } });
+  expect(r.actionsByType).toBeUndefined();
+  mockSession.set('a1');
+  const full = await api.get<Record<string, unknown>>('/reports', { query: { period: 'month' } });
+  expect(full.actionsByType).toBeDefined();
+});

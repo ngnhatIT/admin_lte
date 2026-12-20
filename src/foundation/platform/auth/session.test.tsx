@@ -2,7 +2,7 @@ import { useEffect } from 'react';
 import { act, render, screen, waitFor } from '@testing-library/react';
 import { expect, test, vi } from 'vitest';
 import { authHooks } from '../api';
-import { onPermissionsChanged, onPurge } from './purge';
+import { onPermissionsChanged, onPurge, onReauthenticated } from './purge';
 import { SessionProvider, useSession } from './session';
 import type { AuthAdapter, SessionInfo } from './types';
 
@@ -135,5 +135,16 @@ test('WS-15: nhận logout từ window khác → purge và terminated', async ()
   await screen.findByText('terminated');
   expect(purged).toHaveBeenCalled();
   other.close();
+  off();
+});
+
+test('S3: đăng nhập lại thành công thì báo để query lỗi tải lại', async () => {
+  const fn = vi.fn();
+  const off = onReauthenticated(fn);
+  mount(adapter({ initialize: async () => info }));
+  await waitFor(() => expect(api()).not.toBeNull());
+  await waitFor(() => expect(api().status).toBe('authenticated'));
+  await act(() => api().reauthenticate({ email: 'u@x.vn', password: 'demo' }));
+  expect(fn).toHaveBeenCalledTimes(1);
   off();
 });

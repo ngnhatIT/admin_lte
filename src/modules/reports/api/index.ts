@@ -15,7 +15,8 @@ export interface Report {
   newUsers: Bucket[];
   productsByCategory: Bucket[];
   productsByStatus: Bucket[];
-  actionsByType: Bucket[];
+  /** Chỉ có khi người xem có `audit.read`. */
+  actionsByType?: Bucket[];
 }
 
 export const reportsService = {

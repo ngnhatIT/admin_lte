@@ -83,6 +83,14 @@ describe('Header', () => {
     expect(out).toBe(1);
   });
 
+  it('R4: ẩn mục Cài đặt khi showSettings=false', async () => {
+    const user = userEvent.setup();
+    setup({ user: { name: 'Quản trị viên' }, onSignOut: () => {}, showSettings: false });
+    await user.click(await screen.findByRole('button', { name: 'Quản trị viên' }));
+    const menu = await screen.findByRole('menu');
+    expect(within(menu).queryByRole('menuitem', { name: 'Cài đặt' })).not.toBeInTheDocument();
+  });
+
   it('MockBadge chỉ hiện khi showMockBadge', async () => {
     const { unmount } = setup();
     await screen.findByRole('banner');

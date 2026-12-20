@@ -18,7 +18,7 @@ test('Administrator xuất CSV: BOM và watermark [MOCK]', async ({ page }) => {
   const raw = readFileSync((await dl.path())!);
   expect([...raw.subarray(0, 3)]).toEqual([0xef, 0xbb, 0xbf]);
   const lines = raw.toString('utf8').slice(1).split('\r\n');
-  expect(lines[0]).toBe('[MOCK] MOCK DATA');
+  expect(lines[0]).toBe('MOCK DATA — không dùng cho nghiệp vụ') // U7: đúng câu UX-15;
   expect(lines.length).toBeGreaterThan(5);
 });
 

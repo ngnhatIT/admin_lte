@@ -49,6 +49,8 @@ export interface GridColumn<Row> {
   header: string;
   type: ColumnType;
   accessor: (row: Row) => unknown;
+  /** U7: giá trị khi xuất CSV (vd. nhãn đã dịch của cột enum). Mặc định dùng `accessor`. */
+  exportValue?: (row: Row) => unknown;
   /** Mặc định render theo `type` (null → "—"). */
   cell?: (row: Row) => ReactNode;
   width?: number;

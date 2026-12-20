@@ -3,7 +3,7 @@ import { useQuery } from '@tanstack/react-query';
 import { Download } from 'lucide-react';
 import { useSearchParams } from 'react-router';
 import { useTranslation } from 'react-i18next';
-import { downloadCsv, toCsv } from '@/foundation/enterprise/grid';
+import { downloadCsv, MOCK_WATERMARK, toCsv } from '@/foundation/enterprise/grid';
 import { useFormat } from '@/foundation/platform/i18n';
 import { isMockMode } from '@/foundation/platform/mode';
 import { LoadState } from '@/foundation/templates';
@@ -57,7 +57,7 @@ export default function ReportsPage() {
         { id: 'group', header: t('table.group'), type: 'text', accessor: (r) => r.group },
         { id: 'value', header: t('table.value'), type: 'number', accessor: (r) => r.value },
       ],
-      isMockMode ? '[MOCK] MOCK DATA' : undefined,
+      isMockMode ? MOCK_WATERMARK : undefined,
     );
     downloadCsv(`reports-${period}-${q.data!.to.slice(0, 10)}.csv`, csv);
   };
@@ -119,18 +119,20 @@ export default function ReportsPage() {
                   })),
                 )}
               </Card>
-              <Card title={t('metric.actionsByType')}>
-                {chart(
-                  t('metric.actionsByType'),
-                  'donut',
-                  q.data.actionsByType
-                    .filter((b) => b.count > 0)
-                    .map((b) => ({
-                      label: t(`action.${b.key}`, { defaultValue: b.key }),
-                      value: b.count,
-                    })),
-                )}
-              </Card>
+              {q.data.actionsByType && (
+                <Card title={t('metric.actionsByType')}>
+                  {chart(
+                    t('metric.actionsByType'),
+                    'donut',
+                    q.data.actionsByType
+                      .filter((b) => b.count > 0)
+                      .map((b) => ({
+                        label: t(`action.${b.key}`, { defaultValue: b.key }),
+                        value: b.count,
+                      })),
+                  )}
+                </Card>
+              )}
             </div>
             <section aria-labelledby="report-table" className={cardCls}>
               <h2

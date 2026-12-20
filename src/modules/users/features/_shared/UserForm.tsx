@@ -201,6 +201,7 @@ export function UserForm({ mode, initial, user, source, onSaved, onCancel }: Pro
         />
       )}
 
+      <fieldset disabled={f.phase === 'unknown'} className="m-0 flex min-w-0 flex-col gap-4 border-0 p-0">
       <div className="grid gap-4 sm:grid-cols-2">
         <Input
           label={t('columns.code')}
@@ -294,6 +295,8 @@ export function UserForm({ mode, initial, user, source, onSaved, onCancel }: Pro
           {...form.register('birthDate')}
         />
       </div>
+
+      </fieldset>
 
       {/* FM-02: footer sticky */}
       <div className="bg-surface border-border sticky bottom-0 -mx-5 -mb-5 flex flex-wrap items-center gap-2 rounded-b-lg border-t px-5 py-3">

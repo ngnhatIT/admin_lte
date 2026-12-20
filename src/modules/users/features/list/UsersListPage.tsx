@@ -5,6 +5,7 @@ import { useTranslation } from 'react-i18next';
 import { Plus } from 'lucide-react';
 import {
   DataGrid,
+  MOCK_WATERMARK,
   type GridColumn,
   type GridFetcher,
   type SelectionApi,
@@ -113,6 +114,7 @@ export default function UsersListPage() {
         header: t('columns.role'),
         type: 'enum',
         accessor: (u) => u.role,
+        exportValue: (u) => roles.label(u.role),
         sortable: true,
         cell: (u) => roles.label(u.role),
       },
@@ -121,6 +123,7 @@ export default function UsersListPage() {
         header: t('columns.status'),
         type: 'enum',
         accessor: (u) => u.status,
+        exportValue: (u) => t(`status.${u.status}`),
         sortable: true,
         cell: (u) => (
           <StatusBadge tone={u.status === 'active' ? 'success' : 'neutral'}>
@@ -271,7 +274,7 @@ export default function UsersListPage() {
           can('users.export')
             ? {
                 filename: 'users.csv',
-                watermark: isMockMode ? '[MOCK] MOCK DATA' : undefined,
+                watermark: isMockMode ? MOCK_WATERMARK : undefined,
               }
             : undefined
         }

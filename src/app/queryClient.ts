@@ -1,5 +1,5 @@
 import { QueryClient } from '@tanstack/react-query';
-import { onPermissionsChanged, onPurge } from '@/foundation/platform/auth';
+import { onPermissionsChanged, onPurge, onReauthenticated } from '@/foundation/platform/auth';
 
 // API client đã tự retry GET có giới hạn (PC-25) nên query không retry thêm.
 export const queryClient = new QueryClient({ defaultOptions: { queries: { retry: false } } });
@@ -9,4 +9,8 @@ onPurge(() => queryClient.clear());
 onPermissionsChanged(() => {
   queryClient.removeQueries({ type: 'inactive' });
   void queryClient.invalidateQueries();
+});
+// S3: sau đăng nhập lại, chỉ tải lại query đang lỗi (mutation không bao giờ replay).
+onReauthenticated(() => {
+  void queryClient.refetchQueries({ predicate: (q) => q.state.status === 'error' });
 });

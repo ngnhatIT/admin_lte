@@ -170,12 +170,13 @@ export const usersHandlers = [
 
   // DG-14: backend kiểm tra lại quyền và eligibility, trả kết quả từng bản ghi.
   http.post('*/api/users/bulk', async ({ request }) => {
-    const body = (await request.json()) as { action?: string; ids?: string[] };
+    const body = (await request.json().catch(() => ({}))) as { action?: string; ids?: string[] };
+    // P2: guard trước khi kiểm body để thiếu quyền là 403, không lộ 400 cho người không được phép.
+    const sim = await guard(request, body.action === 'delete' ? 'users.delete' : 'users.lock');
+    if (sim) return sim;
     if ((body.action !== 'lock' && body.action !== 'delete') || !Array.isArray(body.ids)) {
       return fail(request, 400, 'BAD_REQUEST');
     }
-    const sim = await guard(request, body.action === 'lock' ? 'users.lock' : 'users.delete');
-    if (sim) return sim;
     const results = body.ids.map((id) => {
       const u = db.find((x) => x.id === id);
       if (!u) return { id, ok: false, code: 'NOT_FOUND' as const };

@@ -54,6 +54,8 @@ export function PurchaseOrderForm({ mode, initial, order }: Props) {
   const [baseline, setBaseline] = useState(initial);
   const version = useRef(order?.version ?? '');
   const savedOk = useRef(false);
+  // U3: một khóa cho mỗi lần mở form tạo; gửi lại cùng khóa không tạo đơn thứ hai.
+  const createRef = useRef(crypto.randomUUID());
   const req = {
     required: true,
     requiredMark: i18n.language === 'ja' ? ('badge' as const) : ('asterisk' as const),
@@ -67,10 +69,9 @@ export function PurchaseOrderForm({ mode, initial, order }: Props) {
     submit: (v) =>
       mode === 'edit' && order
         ? purchaseOrdersService.update(order.id, toRequest(v), version.current)
-        : purchaseOrdersService.create(toRequest(v)),
+        : purchaseOrdersService.create(toRequest(v), createRef.current),
     toFormValues: (saved: PurchaseOrder) => toForm(saved),
-    // Chỉ sửa mới kiểm lại được (so bản trên server với bản đã gửi). Tạo mới không có khóa tự nhiên
-    // nên không kiểm được; form vẫn khóa gửi lại (UX-05, PC-25).
+    // Sửa: so bản trên server với bản đã gửi. Tạo mới: tìm theo khóa idempotency của lần gửi (UX-05c).
     verify:
       mode === 'edit' && order
         ? async (v) => {
@@ -79,7 +80,7 @@ export function PurchaseOrderForm({ mode, initial, order }: Props) {
               ? cur
               : null;
           }
-        : undefined,
+        : () => purchaseOrdersService.findByRef(createRef.current),
     onSaved: (saved) => {
       setBaseline(toForm(saved));
       version.current = saved.version;
@@ -207,7 +208,7 @@ export function PurchaseOrderForm({ mode, initial, order }: Props) {
         failure={f.failure}
         onCheck={() => void f.check()}
         checking={f.checking}
-        canCheck={mode === 'edit'}
+        canCheck
         notSaved={f.notSaved}
         checkFailed={f.checkFailed}
       />
@@ -252,6 +253,7 @@ export function PurchaseOrderForm({ mode, initial, order }: Props) {
         />
       )}
 
+      <fieldset disabled={f.phase === 'unknown'} className="m-0 flex min-w-0 flex-col gap-4 border-0 p-0">
       <div className="grid gap-4 sm:grid-cols-2">
         <Input
           label={t('fields.supplier')}
@@ -381,6 +383,8 @@ export function PurchaseOrderForm({ mode, initial, order }: Props) {
             {t('lines.add')}
           </Button>
         </div>
+      </fieldset>
+
       </fieldset>
 
       <div className="bg-surface border-border sticky bottom-0 -mx-5 -mb-5 flex flex-wrap items-center gap-2 rounded-b-lg border-t px-5 py-3">

@@ -25,7 +25,7 @@ export function reportRows(r: Report, t: TFunction, bucketLabel: (key: string) =
       group: t(`status.${b.key}`, { defaultValue: b.key }),
       value: b.count,
     })),
-    ...r.actionsByType.map((b) => ({
+    ...(r.actionsByType ?? []).map((b) => ({
       metric: t('metric.actionsByType'),
       group: t(`action.${b.key}`, { defaultValue: b.key }),
       value: b.count,

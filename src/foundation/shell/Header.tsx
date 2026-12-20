@@ -35,6 +35,8 @@ export interface HeaderProps {
   actions?: ReactNode;
   user?: { name: string; avatarUrl?: string };
   onSignOut?: () => void;
+  /** R4: ẩn mục Cài đặt khi người dùng không có quyền mở trang đó. Mặc định hiện. */
+  showSettings?: boolean;
 }
 
 const THEMES: ThemePreference[] = ['light', 'dark', 'system'];
@@ -82,7 +84,11 @@ function FullscreenToggle() {
   );
 }
 
-function UserMenu({ user, onSignOut }: Required<Pick<HeaderProps, 'user' | 'onSignOut'>>) {
+function UserMenu({
+  user,
+  onSignOut,
+  showSettings = true,
+}: Required<Pick<HeaderProps, 'user' | 'onSignOut'>> & Pick<HeaderProps, 'showSettings'>) {
   const { t } = useTranslation('shell');
   return (
     <DropdownMenu.Root>
@@ -100,12 +106,14 @@ function UserMenu({ user, onSignOut }: Required<Pick<HeaderProps, 'user' | 'onSi
             {t('user.profile')}
           </Link>
         </DropdownMenu.Item>
-        <DropdownMenu.Item asChild>
-          <Link to="/settings">
-            <Settings aria-hidden className="size-4" />
-            {t('user.settings')}
-          </Link>
-        </DropdownMenu.Item>
+        {showSettings && (
+          <DropdownMenu.Item asChild>
+            <Link to="/settings">
+              <Settings aria-hidden className="size-4" />
+              {t('user.settings')}
+            </Link>
+          </DropdownMenu.Item>
+        )}
         <DropdownMenu.Separator />
         <DropdownMenu.Item onSelect={onSignOut}>
           <LogOut aria-hidden className="size-4" />
@@ -126,6 +134,7 @@ export function Header({
   actions,
   user,
   onSignOut,
+  showSettings,
 }: HeaderProps) {
   const { t } = useTranslation('shell');
   const [q, setQ] = useState('');
@@ -190,7 +199,7 @@ export function Header({
           onValueChange={(v) => void setLanguage(v as Locale)}
         />
         <ThemeToggle />
-        {user && onSignOut && <UserMenu user={user} onSignOut={onSignOut} />}
+        {user && onSignOut && <UserMenu user={user} onSignOut={onSignOut} showSettings={showSettings} />}
       </div>
     </header>
   );

@@ -1,8 +1,9 @@
 // DG-08: preference của grid có version; bỏ column ID không còn tồn tại; có reset.
+import { gridStorageKey } from './storageScope';
 import type { Density } from './types';
 
 const VERSION = 1;
-const key = (gridId: string) => `eaf.grid.${gridId}`;
+const key = (gridId: string) => gridStorageKey(gridId);
 const DENSITIES: readonly Density[] = ['compact', 'standard', 'comfortable'];
 
 export interface GridPrefs {

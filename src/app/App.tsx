@@ -3,6 +3,7 @@ import { QueryClientProvider } from '@tanstack/react-query';
 import { createBrowserRouter, matchRoutes, RouterProvider } from 'react-router';
 import { useTranslation } from 'react-i18next';
 import { cookieAuthAdapter, requestPasswordReset } from '@/adapters/cookie-auth';
+import { setGridStorageScope } from '@/foundation/enterprise/grid/storageScope';
 import { isApiError } from '@/foundation/platform/api';
 import { SessionProvider, useSession, type SessionInfo } from '@/foundation/platform/auth';
 import { useShortcutItems } from '@/foundation/platform/shortcuts';
@@ -58,6 +59,7 @@ function usePermitted(permission?: string) {
 function Authenticated({ session, onSignOut }: { session: SessionInfo; onSignOut: () => void }) {
   const { t } = useTranslation('auth');
   // Sắp xếp để đổi thứ tự quyền không bị coi là đổi quyền (P0-5).
+  setGridStorageScope(session.user.id); // P2: pref/view của grid theo người dùng
   const permKey = [...session.permissions].sort().join('|');
   // Menu, tab cố định và resolve theo quyền hiện tại; đăng xuất thì bị bỏ (WS-13).
   const registry = useMemo(

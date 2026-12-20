@@ -37,7 +37,9 @@ export function registerHotkey(h: Hotkey): () => void {
 
 export function comboOf(e: KeyboardEvent): string {
   const key = e.key.length === 1 ? e.key.toLowerCase() : e.key.toLowerCase();
-  return `${e.ctrlKey || e.metaKey ? 'mod+' : ''}${e.altKey ? 'alt+' : ''}${key}`;
+  // Shift chỉ tính khi đi cùng Ctrl/Alt hoặc phím không in được; `?` vốn cần Shift.
+  const shift = e.shiftKey && (e.key.length > 1 || e.ctrlKey || e.metaKey || e.altKey);
+  return `${e.ctrlKey || e.metaKey ? 'mod+' : ''}${e.altKey ? 'alt+' : ''}${shift ? 'shift+' : ''}${key}`;
 }
 
 const isTextEntry = (el: Element | null) =>
@@ -47,7 +49,11 @@ const isTextEntry = (el: Element | null) =>
   ) ||
     (el as HTMLElement).isContentEditable);
 
+/** S2: hộp thoại modal đang mở (đăng nhập lại, guard...) thì phím tắt toàn cục không được chạy. */
+const modalOpen = () => !!document.querySelector('[role="dialog"], [role="alertdialog"]');
+
 function onKeyDown(e: KeyboardEvent) {
+  if (e.repeat) return;
   // UX-14, AC-33: không kích hoạt khi IME đang composition (keyCode 229 cho trình duyệt cũ).
   if (e.isComposing || e.keyCode === 229) return;
   const combo = comboOf(e);
@@ -55,6 +61,7 @@ function onKeyDown(e: KeyboardEvent) {
   for (const h of registry) {
     if (h.combo !== combo) continue;
     if (!combo.includes('+') && combo.length === 1 && isTextEntry(target)) continue;
+    if (!h.within && modalOpen()) continue;
     const scope = h.within?.();
     if (h.within && !(scope && target && scope.contains(target))) continue;
     if (h.when && !h.when()) continue;

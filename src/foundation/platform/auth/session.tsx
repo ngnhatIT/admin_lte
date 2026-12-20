@@ -9,7 +9,7 @@ import {
   type ReactNode,
 } from 'react';
 import { authHooks } from '../api';
-import { purgeAll, purgeForPermissionChange } from './purge';
+import { notifyReauthenticated, purgeAll, purgeForPermissionChange } from './purge';
 import { publish, subscribe } from './sync';
 import type { AuthAdapter, Credentials, SessionInfo, SessionStatus } from './types';
 
@@ -209,6 +209,7 @@ export function SessionProvider({
         setState(latest.current);
         if (permKey(session) !== permKey(prev)) purgeForPermissionChange();
         publish('refresh');
+        notifyReauthenticated();
       } catch (e) {
         setState((s) => ({ ...s, status: 'expired' }));
         throw e;

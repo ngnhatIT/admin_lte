@@ -1,4 +1,4 @@
-import { useEffect, useRef } from 'react';
+import { useEffect, useLayoutEffect, useRef } from 'react';
 import { useLocation } from 'react-router';
 
 /**
@@ -42,4 +42,24 @@ export function useRouteFocus(target: () => HTMLElement | null) {
     }
     prev.current = pathname;
   }, [pathname, target]);
+}
+
+/** S6: mỗi tab nhớ vị trí cuộn của vùng nội dung; tab mới bắt đầu từ đầu trang. */
+export function useTabScroll(target: () => HTMLElement | null, identity: string | null) {
+  const saved = useRef(new Map<string, number>());
+  const current = useRef<string | null>(null);
+  useEffect(() => {
+    const el = target();
+    if (!el) return;
+    const onScroll = () => {
+      if (current.current) saved.current.set(current.current, el.scrollTop);
+    };
+    el.addEventListener('scroll', onScroll, { passive: true });
+    return () => el.removeEventListener('scroll', onScroll);
+  }, [target]);
+  useLayoutEffect(() => {
+    current.current = identity;
+    const el = target();
+    if (el) el.scrollTop = (identity && saved.current.get(identity)) || 0;
+  }, [identity, target]);
 }

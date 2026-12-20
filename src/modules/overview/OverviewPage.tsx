@@ -21,7 +21,7 @@ import {
   type LucideIcon,
 } from 'lucide-react';
 import { isApiError } from '@/foundation/platform/api';
-import { useFormat } from '@/foundation/platform/i18n';
+import { DEFAULT_TIME_ZONE, useFormat } from '@/foundation/platform/i18n';
 import { faultPoint } from '@/foundation/platform/faults';
 import { useQuickActions } from '@/foundation/platform/registry';
 import { Button } from '@/foundation/ui/action/Button';
@@ -76,10 +76,12 @@ function Block({ id, ...card }: { id: string } & CardProps) {
 function Recent({ items }: { items: NonNullable<OverviewData['recent']> }) {
   const { t } = useTranslation('overview');
   const fmt = useFormat();
+  // U8: nhóm ngày theo cùng múi giờ với fmt.dateTime (fmt.date chỉ đọc phần YYYY-MM-DD của chuỗi).
+  const localDay = new Intl.DateTimeFormat('en-CA', { timeZone: DEFAULT_TIME_ZONE });
   return (
     <Timeline
       items={items.map((e) => {
-        const date = fmt.date(e.at);
+        const date = fmt.date(localDay.format(new Date(e.at)));
         const a = ACTION[e.action] ?? { icon: History, tone: 'info' as const };
         return {
           id: e.id,

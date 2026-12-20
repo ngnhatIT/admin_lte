@@ -51,3 +51,29 @@ test('AC-33: "/" được nhập bình thường khi focus ở ô nhập, và ch
   expect(run).toHaveBeenCalledTimes(1);
   off();
 });
+
+test('S2: phím tắt toàn cục không chạy khi hộp thoại modal đang mở', async () => {
+  const run = vi.fn(() => true);
+  const off = registerHotkey({ combo: 'mod+k', run });
+  const dlg = document.createElement('div');
+  dlg.setAttribute('role', 'dialog');
+  document.body.append(dlg);
+  await userEvent.keyboard('{Control>}k{/Control}');
+  expect(run).not.toHaveBeenCalled();
+  dlg.remove();
+  await userEvent.keyboard('{Control>}k{/Control}');
+  expect(run).toHaveBeenCalledTimes(1);
+  off();
+});
+
+test('P2: Ctrl+Shift+K không kích hoạt phím Ctrl+K; giữ phím (repeat) không lặp lệnh', async () => {
+  const run = vi.fn(() => true);
+  const off = registerHotkey({ combo: 'mod+k', run });
+  await userEvent.keyboard('{Control>}{Shift>}k{/Shift}{/Control}');
+  expect(run).not.toHaveBeenCalled();
+  document.dispatchEvent(
+    new KeyboardEvent('keydown', { key: 'k', ctrlKey: true, repeat: true, bubbles: true }),
+  );
+  expect(run).not.toHaveBeenCalled();
+  off();
+});

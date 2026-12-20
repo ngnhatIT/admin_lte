@@ -104,8 +104,10 @@ export function useGridData<Row>({
 
   const current = settled?.key === key ? settled : null;
   const loading = current === null;
-  const rows = useMemo(() => lastData?.rows ?? [], [lastData]);
-  const ids = sel.epoch === epoch ? sel.ids : EMPTY_IDS;
+  // U2: truy vấn mới lỗi thì không giữ dòng của truy vấn cũ (không chọn/xuất/thao tác hàng loạt trên dữ liệu cũ).
+  const errored = current?.error != null;
+  const rows = useMemo(() => (errored ? [] : (lastData?.rows ?? [])), [lastData, errored]);
+  const ids = sel.epoch === epoch && !errored ? sel.ids : EMPTY_IDS;
 
   const pageIds = useMemo(
     () => rows.filter((r) => !isSelectable || isSelectable(r)).map(getRowId),
@@ -138,7 +140,7 @@ export function useGridData<Row>({
   return {
     query,
     rows,
-    totalCount: lastData?.totalCount ?? 0,
+    totalCount: errored ? 0 : (lastData?.totalCount ?? 0),
     /** Chưa có dữ liệu nào (lần tải đầu). */
     initialLoading: loading && lastData === null,
     loading,

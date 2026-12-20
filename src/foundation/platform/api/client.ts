@@ -12,7 +12,12 @@ export function setDefaultTimeoutMs(ms: number) {
 }
 
 /** PC-07, PC-12: lớp auth đăng ký để biết 401 (hết phiên) và 403 (có thể đổi quyền). Không gọi cho `/auth/*`. */
-export const authHooks: { onUnauthorized?: () => void; onForbidden?: () => void } = {};
+export const authHooks: {
+  onUnauthorized?: () => void;
+  onForbidden?: () => void;
+  /** U9 (PC-04, D-02): chế độ cookie đăng ký ở đây header CSRF cho mutation (vd. `X-CSRF-Token`). */
+  csrfHeaders?: () => Record<string, string>;
+} = {};
 
 export type Query = Record<string, string | number | boolean | undefined | null>;
 
@@ -70,16 +75,19 @@ async function attempt(method: string, path: string, o: RequestOptions, correlat
         Accept: 'application/json',
         'X-Correlation-Id': correlationId,
         ...(o.body !== undefined ? { 'Content-Type': 'application/json' } : {}),
+        // Chỉ mutation mới cần CSRF; GET không đổi trạng thái.
+        ...(isRead ? {} : authHooks.csrfHeaders?.()),
         ...o.headers,
       },
       body: o.body !== undefined ? JSON.stringify(o.body) : undefined,
     });
     if (res.ok) {
-      return res.status === 204 ? undefined : ((await res.json()) as unknown);
+      // S5: 2xx thân rỗng (204, 201 không body) là thành công, không phải lỗi mạng.
+      const text = res.status === 204 ? '' : await res.text();
+      return text ? (JSON.parse(text) as unknown) : undefined;
     }
     const data = (await res.json().catch(() => ({}))) as {
       code?: string;
-      message?: string;
       fieldErrors?: Record<string, string>;
     };
     const category = categoryFromStatus(res.status);
@@ -90,7 +98,8 @@ async function attempt(method: string, path: string, o: RequestOptions, correlat
     throw fail(category, {
       status: res.status,
       code: data.code,
-      safeMessage: data.message ?? safeMessageFor(category),
+      // U10 (UX-12): không hiện nguyên `message` của server; UI map theo `code`.
+      safeMessage: safeMessageFor(category),
       fieldErrors: data.fieldErrors,
       correlationId: res.headers.get('X-Correlation-Id') ?? correlationId,
       retryable: isRead && res.status >= 500,
