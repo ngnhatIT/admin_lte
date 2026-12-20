@@ -25,7 +25,7 @@ describe('Breadcrumb', () => {
   });
   it('cắt "…" có tooltip đầy đủ khi bị cắt', async () => {
     const user = userEvent.setup();
-    setup([{ label: 'Tên rất dài' }]);
+    setup([{ label: 'Trang chủ', to: '/' }, { label: 'Tên rất dài' }]);
     const el = screen.getByText('Tên rất dài');
     expect(el).toHaveClass('truncate');
     Object.defineProperty(el, 'scrollWidth', { configurable: true, value: 500 });
@@ -34,6 +34,10 @@ describe('Breadcrumb', () => {
   });
   it('rỗng thì không render', () => {
     const { container } = setup([]);
+    expect(container).toBeEmptyDOMElement();
+  });
+  it('chỉ một mục (trùng tiêu đề trang) thì không render', () => {
+    const { container } = setup([{ label: 'Tổng quan' }]);
     expect(container).toBeEmptyDOMElement();
   });
 });

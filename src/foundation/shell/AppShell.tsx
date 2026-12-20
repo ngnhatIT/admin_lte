@@ -47,7 +47,12 @@ export function AppShell({
   workspace,
 }: AppShellProps) {
   const { t } = useTranslation('shell');
-  const crumbs = useBreadcrumbs();
+  const routeCrumbs = useBreadcrumbs();
+  // Kiểu AdminLTE: "Trang chủ / Trang" ở phải tiêu đề; Tổng quan chỉ có một mục nên Breadcrumb tự ẩn.
+  const crumbs =
+    routeCrumbs[0] && routeCrumbs[0].to !== '/'
+      ? [{ label: t('home'), to: '/' }, ...routeCrumbs]
+      : routeCrumbs;
   const [palette, setPalette] = useState<PaletteMode>(null);
   const bp = useBreakpoint();
   const [pref, setPref] = useState(() => readPreferences().sidebarCollapsed);

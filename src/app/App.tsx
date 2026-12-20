@@ -1,13 +1,20 @@
-import { useMemo } from 'react';
+import { createContext, useContext, useMemo } from 'react';
 import { QueryClientProvider } from '@tanstack/react-query';
 import { createBrowserRouter, matchRoutes, RouterProvider } from 'react-router';
 import { useTranslation } from 'react-i18next';
-import { cookieAuthAdapter } from '@/adapters/cookie-auth';
+import { cookieAuthAdapter, requestPasswordReset } from '@/adapters/cookie-auth';
+import { isApiError } from '@/foundation/platform/api';
 import { SessionProvider, useSession, type SessionInfo } from '@/foundation/platform/auth';
 import { buildRegistry, QuickActionsProvider } from '@/foundation/platform/registry';
 import { AppShell, Forbidden, notFoundRoute } from '@/foundation/shell';
 import { currentTab } from '@/foundation/shell/workspace/model';
-import { LoginPage, ReauthDialog } from '@/foundation/templates';
+import {
+  ForgotPasswordPage,
+  LoginPage,
+  ReauthDialog,
+  StatusPage,
+  type LoginPageProps,
+} from '@/foundation/templates';
 import { Button } from '@/foundation/ui/action/Button';
 import { Spinner } from '@/foundation/ui/display/Spinner';
 import { ErrorState } from '@/foundation/ui/feedback/ErrorState';
@@ -98,14 +105,18 @@ function Gate() {
     );
   }
   if (s.bootError) {
+    // PC-01: màn lỗi an toàn, thử lại được. 503 = bảo trì có chủ đích, còn lại là lỗi hệ thống/mạng.
+    const maintenance = isApiError(s.bootError) && s.bootError.status === 503;
     return (
-      <main>
-        <ErrorState
-          title={t('boot.title')}
-          description={t('boot.description')}
-          actions={<Button onClick={s.retryBoot}>{t('boot.retry')}</Button>}
-        />
-      </main>
+      <StatusPage
+        code={maintenance ? '503' : '500'}
+        tone={maintenance ? 'warning' : 'danger'}
+        title={t(maintenance ? 'maintenance.title' : 'boot.title')}
+        description={t(maintenance ? 'maintenance.description' : 'boot.description')}
+        reference={isApiError(s.bootError) ? s.bootError.correlationId : undefined}
+        referenceLabel={t('login.reference')}
+        actions={<Button onClick={s.retryBoot}>{t('boot.retry')}</Button>}
+      />
     );
   }
   // FM-20: hết phiên thì GIỮ nguyên app (draft in-memory) và hiện hộp thoại reauth phía trên.
@@ -128,11 +139,36 @@ function Gate() {
     );
   }
   return (
-    <LoginPage
-      onSubmit={s.signIn}
-      showMockBadge={isMockMode}
+    <PublicPages
+      signIn={s.signIn}
       notice={s.status === 'terminated' ? t('terminated') : undefined}
     />
+  );
+}
+
+type PublicProps = { signIn: LoginPageProps['onSubmit']; notice?: string };
+const PublicCtx = createContext<PublicProps | null>(null);
+
+function LoginRoute() {
+  const p = useContext(PublicCtx)!;
+  return <LoginPage onSubmit={p.signIn} showMockBadge={isMockMode} notice={p.notice} />;
+}
+
+// Chưa đăng nhập: /forgot-password, mọi URL khác là đăng nhập (giữ URL để vào thẳng sau khi đăng nhập).
+const publicRoutes = [
+  {
+    path: '/forgot-password',
+    element: <ForgotPasswordPage onSubmit={requestPasswordReset} showMockBadge={isMockMode} />,
+  },
+  { path: '*', element: <LoginRoute /> },
+];
+
+function PublicPages(props: PublicProps) {
+  const router = useMemo(() => createBrowserRouter(publicRoutes), []);
+  return (
+    <PublicCtx.Provider value={props}>
+      <RouterProvider router={router} />
+    </PublicCtx.Provider>
   );
 }
 

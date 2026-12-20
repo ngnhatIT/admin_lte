@@ -81,6 +81,8 @@ Không dùng so ảnh pixel làm tiêu chí dừng cho cả màn (dữ liệu v�
 
 ## 6. Cổng tự kiểm trước khi báo xong
 
+> **Chỉ chạy khi người dùng yêu cầu (2026-12-20):** máy hiện tại yếu. Claude chỉ viết code; **không tự chạy** `pnpm verify`, `pnpm test`, `pnpm e2e`, `pnpm build`, Storybook, Playwright hay đo hiệu năng cho tới khi người dùng yêu cầu. Khi báo xong, ghi rõ cổng nào chưa chạy (không đánh dấu PASS) và liệt kê lệnh cần chạy. Quy tắc này đè lên cổng bên dưới và lên bước "chạy test thấy đỏ" của TDD.
+
 Chạy cho **từng màn hình** đã đụng tới. Có lỗi thì sửa và chạy lại. **Không** tắt log, không bỏ qua test, không nuốt lỗi bằng `try/catch` rỗng, không hạ ngưỡng.
 
 | Cổng | Công cụ | Tiêu chí đạt |

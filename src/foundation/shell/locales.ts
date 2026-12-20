@@ -56,6 +56,7 @@ export const shellLocales: Record<Locale, Record<string, unknown>> = {
       },
     },
     pageSuffix: 'EAF',
+    home: 'Trang chủ',
     nav: {
       label: 'Điều hướng chính',
       collapse: 'Thu gọn thanh điều hướng',
@@ -146,6 +147,7 @@ export const shellLocales: Record<Locale, Record<string, unknown>> = {
       },
     },
     pageSuffix: 'EAF',
+    home: 'ホーム',
     nav: {
       label: 'メインナビゲーション',
       collapse: 'ナビゲーションを折りたたみます',
@@ -227,6 +229,7 @@ export const shellLocales: Record<Locale, Record<string, unknown>> = {
       },
     },
     pageSuffix: 'EAF',
+    home: 'Home',
     nav: {
       label: 'Main navigation',
       collapse: 'Collapse sidebar',

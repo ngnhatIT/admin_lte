@@ -14,6 +14,7 @@ import { isApiError } from '@/foundation/platform/api';
 import { isMockMode } from '@/foundation/platform/mode';
 import { buttonClasses } from '@/foundation/ui/action/buttonStyles';
 import { Button } from '@/foundation/ui/action/Button';
+import { Avatar } from '@/foundation/ui/display/Avatar';
 import { StatusBadge } from '@/foundation/ui/display/StatusBadge';
 import { Alert } from '@/foundation/ui/feedback/Alert';
 import { AlertDialog } from '@/foundation/ui/overlay/AlertDialog';
@@ -84,7 +85,8 @@ export default function UsersListPage() {
         required: true,
         maxWidth: 240,
         cell: (u) => (
-          <span className="flex items-center gap-1">
+          <span className="flex min-w-0 items-center gap-2">
+            <Avatar name={u.name} size="sm" />
             <Link
               to={`/users/${encodeURIComponent(u.id)}`}
               title={u.name}

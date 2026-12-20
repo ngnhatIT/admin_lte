@@ -25,7 +25,7 @@ export default function SettingsPage() {
   return (
     <div className="flex flex-col gap-5">
       <h1 className="text-text text-xl font-semibold">{t('title')}</h1>
-      <div className="grid items-start gap-5 md:grid-cols-3 [&>*]:border-border [&>*]:bg-surface [&>*]:rounded-md [&>*]:border [&>*]:p-4">
+      <div className="grid items-start gap-5 md:grid-cols-3 [&>*]:border-border [&>*]:bg-surface [&>*]:shadow-card [&>*]:rounded-lg [&>*]:border [&>*]:p-4">
         <RadioGroup
           label={t('theme.label')}
           value={theme}

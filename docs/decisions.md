@@ -130,3 +130,6 @@
 - Đã chọn (theo người dùng chọn phương án A, 2026-12-20): nhận diện V2 kiểu AdminLTE thay "sổ sách", nới UX-17 / R-01…R-10 / SH-02 (spec v1.4) vì người dùng thấy EAF "quá sơ sài"; giữ tên file spec để không gãy đường dẫn. Đổi được sau.
 - Đã chọn: Recharts nạp lazy cho biểu đồ vì là thư viện React phổ biến và tách được khỏi initial JS (đổi được sau, chờ D-04).
 - Đã chọn: Radix DropdownMenu cho menu người dùng và flyout sidebar vì cùng họ Radix đang dùng (đổi được sau, chờ D-04).
+- Đã chọn: khi chưa đăng nhập dựng router công khai riêng (`/forgot-password`, mọi URL khác là đăng nhập) vì giữ nguyên URL để vào thẳng sau đăng nhập và không đụng router theo quyền (đổi được sau).
+- Đã chọn: khởi động lỗi 503 → trang bảo trì, lỗi khác → trang 500 vì backend chưa có tín hiệu bảo trì riêng; 503 là giả định hợp đồng (đổi được sau).
+- Đã chọn: Tabs trang chi tiết (Thông tin/Hoạt động/Quyền) làm ở Bước 37 cùng Hồ sơ v2 vì cần API nhật ký theo người dùng, không phải làm lại màn đã có (đổi được sau).

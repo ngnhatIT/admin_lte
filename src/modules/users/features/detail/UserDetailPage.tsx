@@ -116,6 +116,7 @@ export default function UserDetailPage() {
               back={{ to: '/users', label: t('detail.back') }}
               title={u.name}
               code={u.code}
+              avatar={{ name: u.name }}
               actions={
                 <>
                   <Authorized permission="users.update">

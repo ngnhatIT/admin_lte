@@ -41,6 +41,7 @@ describe('AppShell', () => {
     render(<ShellHarness path="/settings/audit" />);
     const bc = await screen.findByRole('navigation', { name: 'Đường dẫn trang' });
     expect(within(bc).getByText('Nhật ký kiểm tra')).toBeInTheDocument();
+    expect(within(bc).getByRole('link', { name: 'Trang chủ' })).toHaveAttribute('href', '/');
     expect(screen.getByRole('main')).toContainElement(bc);
   });
 

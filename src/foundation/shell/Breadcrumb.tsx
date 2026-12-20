@@ -10,9 +10,10 @@ export interface BreadcrumbProps {
 /** Một dòng, cắt "…" kèm tooltip đầy đủ (UX-07). Mục cuối là trang hiện tại. */
 export function Breadcrumb({ items }: BreadcrumbProps) {
   const { t } = useTranslation('shell');
-  if (items.length === 0) return null;
+  // Một mục = chính trang hiện tại, đã có ở tiêu đề trang (R-01).
+  if (items.length <= 1) return null;
   return (
-    <nav aria-label={t('header.breadcrumb')} className="min-w-0 flex-1">
+    <nav aria-label={t('header.breadcrumb')} className="min-w-0 max-w-full">
       <ol className="flex items-center gap-2 text-sm">
         {items.map((c, i) => {
           const last = i === items.length - 1;

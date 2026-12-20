@@ -1,5 +1,6 @@
 import { useId, useState, type ReactNode } from 'react';
 import clsx from 'clsx';
+import { cardCls } from './cardStyles';
 import { ChevronUp, Maximize2, type LucideIcon } from 'lucide-react';
 import { IconButton } from '../action/IconButton';
 import { Dialog } from '../overlay/Dialog';
@@ -39,10 +40,7 @@ export function Card({
   return (
     <section
       aria-labelledby={`${id}-t`}
-      className={clsx(
-        'border-border bg-surface text-text flex min-w-0 flex-col rounded-lg border shadow-card',
-        className,
-      )}
+      className={clsx(cardCls, 'text-text flex min-w-0 flex-col', className)}
     >
       <header className="border-border flex min-h-12 items-center gap-2 border-b px-4 py-2">
         {Icon && <Icon aria-hidden className="text-text-secondary size-4 shrink-0" />}

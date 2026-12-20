@@ -5,6 +5,7 @@ export const authLocales: Record<Locale, Record<string, unknown>> = {
   vi: {
     brand: 'Enterprise Admin Foundation',
     login: {
+      forgot: 'Quên mật khẩu?',
       title: 'Đăng nhập',
       email: 'Email',
       password: 'Mật khẩu',
@@ -22,6 +23,22 @@ export const authLocales: Record<Locale, Record<string, unknown>> = {
       submit: 'Đăng nhập lại',
       signOut: 'Đăng xuất (bỏ thay đổi chưa lưu)',
     },
+    forgot: {
+      title: 'Quên mật khẩu',
+      intro:
+        'Nhập email đăng nhập. Nếu tài khoản tồn tại, chúng tôi sẽ gửi hướng dẫn đặt lại mật khẩu.',
+      email: 'Email',
+      submit: 'Gửi hướng dẫn',
+      submitting: 'Đang gửi',
+      emailRequired: 'Vui lòng nhập email.',
+      sent: 'Nếu email tồn tại trong hệ thống, chúng tôi đã gửi hướng dẫn đặt lại mật khẩu. Hãy kiểm tra hộp thư.',
+      system: 'Không thể gửi yêu cầu do lỗi hệ thống. Vui lòng thử lại sau.',
+      back: 'Quay lại đăng nhập',
+    },
+    maintenance: {
+      title: 'Hệ thống đang bảo trì',
+      description: 'Hệ thống tạm ngừng để bảo trì. Vui lòng quay lại sau.',
+    },
     terminated: 'Bạn đã đăng xuất ở một cửa sổ khác. Đăng nhập lại để tiếp tục.',
     boot: {
       title: 'Không thể khởi động ứng dụng',
@@ -34,6 +51,7 @@ export const authLocales: Record<Locale, Record<string, unknown>> = {
   ja: {
     brand: 'Enterprise Admin Foundation',
     login: {
+      forgot: 'パスワードをお忘れですか?',
       title: 'ログイン',
       email: 'メールアドレス',
       password: 'パスワード',
@@ -52,6 +70,23 @@ export const authLocales: Record<Locale, Record<string, unknown>> = {
       submit: '再ログイン',
       signOut: 'ログアウト（未保存の変更を破棄）',
     },
+    forgot: {
+      title: 'パスワードの再設定',
+      intro:
+        'ログイン用のメールアドレスを入力してください。アカウントが存在する場合、再設定の手順を送信します。',
+      email: 'メールアドレス',
+      submit: '手順を送信',
+      submitting: '送信中',
+      emailRequired: 'メールアドレスを入力してください。',
+      sent: 'メールアドレスが登録されている場合、パスワード再設定の手順を送信しました。メールをご確認ください。',
+      system: 'システムエラーのため送信できませんでした。しばらくしてから再度お試しください。',
+      back: 'ログインに戻る',
+    },
+    maintenance: {
+      title: 'メンテナンス中です',
+      description:
+        'システムはメンテナンスのため一時停止しています。しばらくしてから再度アクセスしてください。',
+    },
     terminated: '別のウィンドウでログアウトされました。続行するには再度ログインしてください。',
     boot: {
       title: 'アプリケーションを起動できません',
@@ -64,6 +99,7 @@ export const authLocales: Record<Locale, Record<string, unknown>> = {
   en: {
     brand: 'Enterprise Admin Foundation',
     login: {
+      forgot: 'Forgot password?',
       title: 'Sign in',
       email: 'Email',
       password: 'Password',
@@ -80,6 +116,22 @@ export const authLocales: Record<Locale, Record<string, unknown>> = {
       description: 'Enter the password for {{email}} to continue. Unsaved changes are kept.',
       submit: 'Sign in again',
       signOut: 'Sign out (discard unsaved changes)',
+    },
+    forgot: {
+      title: 'Forgot password',
+      intro:
+        'Enter your sign-in email. If the account exists, we will send password reset instructions.',
+      email: 'Email',
+      submit: 'Send instructions',
+      submitting: 'Sending',
+      emailRequired: 'Please enter your email.',
+      sent: 'If the email exists in our system, we have sent password reset instructions. Please check your inbox.',
+      system: 'Could not send the request due to a system error. Please try again later.',
+      back: 'Back to sign in',
+    },
+    maintenance: {
+      title: 'Under maintenance',
+      description: 'The system is temporarily unavailable for maintenance. Please come back later.',
     },
     terminated: 'You were signed out in another window. Sign in again to continue.',
     boot: {

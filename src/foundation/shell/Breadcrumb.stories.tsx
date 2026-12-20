@@ -21,9 +21,14 @@ const meta = {
 export default meta;
 type Story = StoryObj<typeof meta>;
 
-export const Single: Story = { args: { items: [{ label: 'Tổng quan' }] } };
 export const Trail: Story = {
-  args: { items: [{ label: 'Người dùng', to: '/users' }, { label: 'Chi tiết' }] },
+  args: {
+    items: [
+      { label: 'Trang chủ', to: '/' },
+      { label: 'Người dùng', to: '/users' },
+      { label: 'Chi tiết' },
+    ],
+  },
 };
 export const Truncated: Story = {
   args: {

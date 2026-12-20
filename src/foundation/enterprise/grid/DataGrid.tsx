@@ -22,6 +22,7 @@ import { IconButton } from '../../ui/action/IconButton';
 import { Checkbox } from '../../ui/input/Checkbox';
 import { Select } from '../../ui/input/Select';
 import { fieldControlClasses } from '../../ui/input/controlStyles';
+import { cardCls } from '../../ui/display/cardStyles';
 import { EmptyState } from '../../ui/display/EmptyState';
 import { Skeleton } from '../../ui/display/Skeleton';
 import { useDelayedVisible } from '../../ui/display/useDelayedVisible';
@@ -210,7 +211,7 @@ export function DataGrid<Row>({
   const forbidden = isApiError(grid.error) && grid.error.category === 'forbidden';
 
   return (
-    <section aria-label={caption} className="flex w-full min-w-0 flex-col gap-3">
+    <section aria-label={caption} className={`${cardCls} flex w-full min-w-0 flex-col gap-3 p-4`}>
       {urlSync && <GridUrlSync query={query} replaceQuery={grid.replaceQuery} spec={urlSpec} />}
       <div className="flex flex-wrap items-end gap-3">
         <div className="min-w-48 flex-1 sm:max-w-sm">

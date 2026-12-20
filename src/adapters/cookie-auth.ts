@@ -20,3 +20,7 @@ export const cookieAuthAdapter: AuthAdapter = {
   reauthenticate: (c) => api.post<SessionInfo>('/auth/login', c),
   signOut: () => api.post<void>('/auth/logout', {}),
 };
+
+/** Giả định hợp đồng: luôn 204 dù email có tồn tại hay không (PC-08). */
+export const requestPasswordReset = (email: string) =>
+  api.post<void>('/auth/forgot-password', { email });

@@ -33,7 +33,7 @@ export default function RolesPage() {
             tabIndex={0}
             role="region"
             aria-label={t('caption')}
-            className="border-border bg-surface relative w-full max-w-full overflow-auto rounded-md border"
+            className="border-border bg-surface shadow-card relative w-full max-w-full overflow-auto rounded-lg border"
           >
             <table className="w-full min-w-[40rem] border-collapse text-sm">
               <caption className="sr-only">{t('caption')}</caption>

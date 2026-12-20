@@ -25,6 +25,7 @@ import {
   toRequestPatch,
   type ProductFormValues,
 } from './productFormModel';
+import { cardCls } from '@/foundation/ui/display/cardStyles';
 
 interface Props {
   mode: 'create' | 'edit';
@@ -97,7 +98,7 @@ export function ProductForm({ mode, initial, product }: Props) {
       ref={formRef}
       onSubmit={f.onSubmit}
       noValidate
-      className="flex flex-col gap-4"
+      className={`${cardCls} flex flex-col gap-4 p-5`}
       aria-label={t(`form.title.${mode}`)}
     >
       <p className="text-text-secondary text-sm">{t('form.requiredNote')}</p>
@@ -191,7 +192,7 @@ export function ProductForm({ mode, initial, product }: Props) {
         {...form.register('description')}
       />
 
-      <div className="bg-canvas border-border sticky bottom-0 -mx-1 flex flex-wrap items-center gap-2 border-t px-1 py-3">
+      <div className="bg-surface border-border sticky bottom-0 -mx-5 -mb-5 flex flex-wrap items-center gap-2 rounded-b-lg border-t px-5 py-3">
         <Button
           type="submit"
           variant="primary"

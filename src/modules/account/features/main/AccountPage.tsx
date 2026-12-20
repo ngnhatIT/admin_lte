@@ -34,6 +34,7 @@ export default function AccountPage() {
       <RecordHeader
         title={user.name}
         code={user.email}
+        avatar={{ name: user.name }}
         actions={
           <Authorized permission="settings.read">
             {() => (

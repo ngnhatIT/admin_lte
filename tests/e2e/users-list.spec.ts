@@ -133,3 +133,19 @@ for (const [name, size] of [
     });
   }
 }
+
+test('V2 (bước 35): cột Họ tên có avatar chữ cái đầu, tên tiếng Nhật dài không tràn ô', async ({
+  page,
+}) => {
+  await open(page);
+  const cell = page
+    .getByRole('row')
+    .nth(1)
+    .getByRole('cell')
+    .filter({ has: page.locator('[data-avatar]') });
+  await expect(cell).toHaveCount(1);
+  // Avatar aria-hidden: tên truy cập của link vẫn chỉ là họ tên (không lẫn chữ cái đầu).
+  const link = cell.getByRole('link');
+  await expect(link).toHaveAccessibleName((await link.textContent())!.trim());
+  expect(await cell.evaluate((td) => td.scrollWidth - td.clientWidth)).toBeLessThanOrEqual(1);
+});

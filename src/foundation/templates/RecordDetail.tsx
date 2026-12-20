@@ -3,16 +3,21 @@ import type { ReactNode } from 'react';
 import { ArrowLeft } from 'lucide-react';
 import { Link } from 'react-router';
 import { EMPTY } from '../platform/i18n';
+import { Avatar } from '../ui/display/Avatar';
+import { cardCls } from '../ui/display/cardStyles';
 
 export function RecordHeader({
   back,
   title,
   code,
+  avatar,
   actions,
 }: {
   back?: { to: string; label: string };
   title: string;
   code?: string;
+  /** Có thì hiện ảnh đại diện (chữ cái đầu) cạnh tiêu đề, kiểu trang Profile (V2). */
+  avatar?: { name: string; src?: string };
   actions?: ReactNode;
 }) {
   return (
@@ -27,8 +32,13 @@ export function RecordHeader({
             {back.label}
           </Link>
         )}
-        <h1 className="text-text text-2xl leading-tight font-semibold break-words">{title}</h1>
-        {code && <p className="text-text-secondary mt-1 font-mono text-sm">{code}</p>}
+        <div className="flex min-w-0 items-center gap-4">
+          {avatar && <Avatar name={avatar.name} src={avatar.src} size="lg" />}
+          <div className="min-w-0">
+            <h1 className="text-text text-2xl leading-tight font-semibold break-words">{title}</h1>
+            {code && <p className="text-text-secondary mt-1 font-mono text-sm">{code}</p>}
+          </div>
+        </div>
       </div>
       {actions && <div className="flex flex-wrap items-center gap-2">{actions}</div>}
     </div>
@@ -40,9 +50,12 @@ const isEmpty = (v: ReactNode) => v === null || v === undefined || v === '';
 /** Các số liệu chính của bản ghi, ngăn bằng đường kẻ; mỗi trường chỉ xuất hiện một lần trên trang. */
 export function FactStrip({ facts }: { facts: { label: string; value: ReactNode }[] }) {
   return (
-    <dl className="border-border bg-border grid grid-cols-2 gap-px overflow-hidden rounded-md border lg:grid-cols-4">
+    <dl className="grid grid-cols-2 gap-4 lg:grid-cols-4">
       {facts.map((f) => (
-        <div key={f.label} className="bg-surface min-w-0 px-4 py-3">
+        <div
+          key={f.label}
+          className={`${cardCls} border-l-solid-primary min-w-0 border-l-4 px-4 py-3`}
+        >
           <dt className="text-text-secondary text-sm">{f.label}</dt>
           <dd className="text-text mt-1 text-xl font-semibold tabular-nums break-words">
             {isEmpty(f.value) ? EMPTY : f.value}
@@ -55,8 +68,8 @@ export function FactStrip({ facts }: { facts: { label: string; value: ReactNode 
 
 export function RecordLayout({ main, aside }: { main: ReactNode; aside?: ReactNode }) {
   return (
-    <div className="grid items-start gap-8 lg:grid-cols-[minmax(0,1fr)_20rem]">
-      <div className="flex min-w-0 flex-col gap-8">{main}</div>
+    <div className="grid items-start gap-6 lg:grid-cols-[minmax(0,1fr)_20rem]">
+      <div className="flex min-w-0 flex-col gap-6">{main}</div>
       {aside && <aside className="flex min-w-0 flex-col gap-6">{aside}</aside>}
     </div>
   );
@@ -64,9 +77,11 @@ export function RecordLayout({ main, aside }: { main: ReactNode; aside?: ReactNo
 
 export function DetailSection({ title, children }: { title: string; children: ReactNode }) {
   return (
-    <section>
-      <h2 className="text-text border-border border-b pb-2 text-base font-semibold">{title}</h2>
-      {children}
+    <section className={cardCls}>
+      <h2 className="text-text border-border border-b px-4 py-3 text-base font-semibold">
+        {title}
+      </h2>
+      <div className="px-4 py-1">{children}</div>
     </section>
   );
 }
@@ -100,8 +115,8 @@ export function RelatedList({
   more?: { to: string; label: string };
 }) {
   return (
-    <section className="border-border bg-surface rounded-md border">
-      <h2 className="text-text border-border border-b px-4 py-2.5 text-sm font-semibold">
+    <section className={cardCls}>
+      <h2 className="text-text border-border border-b px-4 py-3 text-base font-semibold">
         {title}
       </h2>
       {items.length === 0 ? (

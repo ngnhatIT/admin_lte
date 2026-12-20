@@ -2,6 +2,7 @@ import { afterAll, afterEach, beforeAll, beforeEach, expect, test } from 'vitest
 import { delay, http, HttpResponse } from 'msw';
 import { apiConfig, ApiError, setDefaultTimeoutMs } from '@/foundation/platform/api';
 import { usersService, type UserInput } from '@/modules/users';
+import { requestPasswordReset } from '@/adapters/cookie-auth';
 import { mockSession } from './handlers/common';
 import { resetUsers } from './handlers/users';
 import { server } from './server';
@@ -190,4 +191,9 @@ test('overview V2: Viewer không có hoạt động gần đây', async () => {
   mockSession.set('a4');
   const { overviewService } = await import('@/modules/overview');
   expect((await overviewService.get()).recent).toBeUndefined();
+});
+
+test('quên mật khẩu: email có hay không có tài khoản đều trả cùng kết quả (PC-08)', async () => {
+  await expect(requestPasswordReset('admin@eaf-demo.vn')).resolves.toBeUndefined();
+  await expect(requestPasswordReset('khong-ton-tai@eaf-demo.vn')).resolves.toBeUndefined();
 });
