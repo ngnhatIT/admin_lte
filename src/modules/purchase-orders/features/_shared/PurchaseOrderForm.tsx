@@ -55,7 +55,9 @@ export function PurchaseOrderForm({ mode, initial, order }: Props) {
       mode === 'edit' && order
         ? async (v) => {
             const cur = await purchaseOrdersService.get(order.id);
-            return JSON.stringify(toForm(cur)) === JSON.stringify(v) ? cur : null;
+            return JSON.stringify(toRequest(toForm(cur))) === JSON.stringify(toRequest(v))
+              ? cur
+              : null;
           }
         : undefined,
     onSaved: (saved) => {

@@ -186,6 +186,9 @@ export function Sidebar({
   const [query, setQuery] = useState('');
   const q = collapsed ? '' : query;
   const shown = filterNav(navigation, q, (n) => tAny(n.labelKey, { ns: n.namespace }));
+  const matchShortcut = (i: { label: string }) => normalize(i.label).includes(normalize(q.trim()));
+  const shortcutHit =
+    !collapsed && !!shortcuts && [...shortcuts.favorites, ...shortcuts.recent].some(matchShortcut);
   return (
     <div className="bg-sidebar text-sidebar-fg [&_:focus-visible]:outline-focus-on-dark flex h-full min-h-0 flex-col">
       <div
@@ -245,9 +248,7 @@ export function Sidebar({
         {!collapsed &&
           shortcuts &&
           (['favorites', 'recent'] as const).map((g) => {
-            const items = shortcuts[g].filter((i) =>
-              normalize(i.label).includes(normalize(q.trim())),
-            );
+            const items = shortcuts[g].filter(matchShortcut);
             if (items.length === 0) return null;
             const name = t(`nav.${g}`);
             const Icon = g === 'favorites' ? Star : History;
@@ -282,7 +283,7 @@ export function Sidebar({
               </div>
             );
           })}
-        {shown.length === 0 && (
+        {shown.length === 0 && !shortcutHit && (
           <p className="text-sidebar-fg-muted px-5 py-2 text-sm">{t('nav.noMatch')}</p>
         )}
         {shown.map((s, i) => {

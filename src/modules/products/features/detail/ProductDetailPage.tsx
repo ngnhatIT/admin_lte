@@ -45,6 +45,7 @@ export default function ProductDetailPage() {
   const [checking, setChecking] = useState(false);
   const done = () => {
     qc.removeQueries({ queryKey: ['products'] });
+    void qc.invalidateQueries({ queryKey: ['lookup'] }); // Yêu thích/Gần đây bỏ bản ghi đã xóa
     void navigate('/products', { replace: true });
   };
   // UX-05/PC-25: mất kết quả thì không tự xóa lại; chỉ cho đọc kiểm tra bản ghi còn không.

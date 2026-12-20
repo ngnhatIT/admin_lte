@@ -7,6 +7,7 @@ import { requestPasswordReset } from '@/adapters/cookie-auth';
 import { mockSession } from './handlers/common';
 import { resetUsers } from './handlers/users';
 import { resetPurchaseOrders } from './handlers/purchaseOrders';
+import { resetAudit } from './handlers/auditLog';
 import { server } from './server';
 import { resetSimulation, setSimulation } from './simulation';
 
@@ -28,6 +29,7 @@ beforeAll(() => {
 beforeEach(() => {
   resetUsers();
   resetPurchaseOrders();
+  resetAudit();
   resetSimulation();
   mockSession.set('a1');
   setDefaultTimeoutMs(10_000);
@@ -307,7 +309,7 @@ test('đơn mua hàng: tạo nháp cấp mã có số 0 đầu, tra tên sản p
     supplier: 'NCC',
     expectedDate: null,
     note: null,
-    lines: [{ sku: '00000007', quantity: 2 }],
+    lines: [{ sku: '00000014', quantity: 2 }],
   });
   expect(o.code).toMatch(/^PO-0+\d+$/);
   expect(o.status).toBe('draft');
@@ -327,11 +329,11 @@ test('đơn mua hàng: server từ chối SKU không tồn tại, SKU trùng, s�
   });
   await expect(
     bad([
-      { sku: '00000007', quantity: 1 },
-      { sku: '00000007', quantity: 1 },
+      { sku: '00000014', quantity: 1 },
+      { sku: '00000014', quantity: 1 },
     ]),
   ).rejects.toMatchObject({ fieldErrors: { 'lines.1.sku': expect.any(String) } });
-  await expect(bad([{ sku: '00000007', quantity: 1.5 }])).rejects.toMatchObject({
+  await expect(bad([{ sku: '00000014', quantity: 1.5 }])).rejects.toMatchObject({
     fieldErrors: { 'lines.0.quantity': expect.any(String) },
   });
 });

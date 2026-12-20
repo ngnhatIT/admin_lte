@@ -46,6 +46,7 @@ export default function RoleDetailPage() {
 
   const done = () => {
     void qc.invalidateQueries({ queryKey: ['roles'] });
+    void qc.invalidateQueries({ queryKey: ['lookup'] }); // Yêu thích/Gần đây bỏ bản ghi đã xóa
     void navigate('/roles', { replace: true });
   };
   // UX-05/PC-25: mất kết quả thì không tự xóa lại; chỉ cho đọc kiểm tra vai trò còn không.

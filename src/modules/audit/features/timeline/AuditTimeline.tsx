@@ -1,7 +1,7 @@
 import { useQuery } from '@tanstack/react-query';
 import { History, Lock, LogIn, LogOut, Pencil, Plus, Trash2, type LucideIcon } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
-import { useFormat } from '@/foundation/platform/i18n';
+import { DEFAULT_TIME_ZONE, useFormat } from '@/foundation/platform/i18n';
 import { LoadState } from '@/foundation/templates';
 import { EmptyState } from '@/foundation/ui/display/EmptyState';
 import { Timeline } from '@/foundation/ui/display/Timeline';
@@ -43,6 +43,8 @@ export function AuditTimeline({ source }: { source: AuditTimelineSource }) {
             )
           ).rows.slice(0, LIMIT),
   });
+  // Ngày nhóm theo cùng múi giờ với fmt.dateTime (fmt.date chỉ đọc phần YYYY-MM-DD của chuỗi).
+  const localDay = new Intl.DateTimeFormat('en-CA', { timeZone: DEFAULT_TIME_ZONE });
   return (
     <LoadState ns="audit" loading={q.isPending} error={q.error} onRetry={() => void q.refetch()}>
       {q.data?.length === 0 ? (
@@ -50,7 +52,7 @@ export function AuditTimeline({ source }: { source: AuditTimelineSource }) {
       ) : (
         <Timeline
           items={(q.data ?? []).map((e) => {
-            const date = fmt.date(e.at);
+            const date = fmt.date(localDay.format(new Date(e.at)));
             const a = ACTION[e.action] ?? { icon: History, tone: 'info' as const };
             return {
               id: e.id,

@@ -37,8 +37,9 @@ export function buildReport(period: Period, now = new Date()) {
   const len = period === 'month' ? 10 : 7;
   return {
     period,
-    from: from.toISOString(),
-    to: now.toISOString(),
+    // Ngày địa phương (fmt.date đọc phần YYYY-MM-DD; toISOString sẽ lùi về ngày trước ở UTC+7).
+    from: `${from.getFullYear()}-${pad(from.getMonth() + 1)}-01`,
+    to: `${now.getFullYear()}-${pad(now.getMonth() + 1)}-${pad(now.getDate())}`,
     newUsers: count(
       keys,
       usersDb().filter((u) => inRange(u.createdAt)),

@@ -105,9 +105,7 @@ test('yêu thích/gần đây: mở chi tiết → Gần đây; bấm sao → Y�
   await page.getByRole('button', { name: 'Xóa', exact: true }).click();
   await page.getByRole('alertdialog').getByRole('textbox').fill('0000000030');
   await page.getByRole('button', { name: 'Xóa người dùng', exact: true }).click();
-  await expect(page).toHaveURL(/\/users$/);
-  await page.reload();
-  await waitForShell(page);
+  await expect(page).toHaveURL(/\/users$/); // không reload: reload dựng lại mock DB
   await expect(sidebar(page).getByRole('link', { name })).toHaveCount(0);
   await expect
     .poll(() => page.evaluate(() => localStorage.getItem('eaf.shortcuts.a1')))

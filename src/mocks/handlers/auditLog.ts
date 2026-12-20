@@ -6,6 +6,10 @@ import { currentAccount } from './common';
 export const auditDb: AuditEvent[] = buildAudit();
 /** Số sự kiện có sẵn từ fixture; sự kiện sinh sau khi chạy có vị trí >= giá trị này. */
 export const seedLength = auditDb.length;
+/** Test: bỏ sự kiện phát sinh sau seed để test không phụ thuộc thứ tự chạy. */
+export const resetAudit = () => {
+  auditDb.length = seedLength;
+};
 let seq = auditDb.length;
 
 /** Chỉ các trường này được tóm tắt trong nhật ký; không ghi giá trị nhạy cảm (PC-31). */

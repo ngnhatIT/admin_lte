@@ -65,7 +65,7 @@ function read(userId: string): State {
   try {
     raw = localStorage.getItem(storageKey(userId));
   } catch {
-    raw = null; // storage bị chặn: chỉ có hiệu lực trong phiên
+    return cache.get(userId)?.state ?? EMPTY; // storage bị chặn: chỉ có hiệu lực trong phiên
   }
   const hit = cache.get(userId);
   if (hit && hit.raw === raw) return hit.state;

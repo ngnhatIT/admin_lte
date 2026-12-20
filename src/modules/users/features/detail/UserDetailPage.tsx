@@ -60,6 +60,7 @@ export default function UserDetailPage() {
 
   const done = () => {
     qc.removeQueries({ queryKey: ['users'] });
+    void qc.invalidateQueries({ queryKey: ['lookup'] }); // Yêu thích/Gần đây bỏ bản ghi đã xóa
     void navigate('/users', { replace: true });
   };
   const remove = async () => {

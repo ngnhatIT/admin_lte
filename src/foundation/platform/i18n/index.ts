@@ -9,6 +9,7 @@ export type { Locale };
 export { commonLocales } from './locales/common';
 export { auditFallbacks, clearMissingKeys, getMissingKeys } from './diagnostics';
 export {
+  DEFAULT_TIME_ZONE,
   EMPTY,
   formatCurrency,
   formatDate,
