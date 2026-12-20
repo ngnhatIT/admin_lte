@@ -2,14 +2,6 @@
   "title": "Overview",
   "empty": "There is no data to show yet.",
   "loading": "Loading data",
-  "users": {
-    "label": "Users",
-    "locked": "{{count}} locked"
-  },
-  "products": {
-    "label": "Products",
-    "active": "{{count}} on sale"
-  },
   "error": "Could not load the figures.",
   "errorHint": "Try again. If it keeps failing, send the reference code to an administrator.",
   "retry": "Retry",
@@ -36,5 +28,30 @@
       "denied": "denied",
       "failed": "failed"
     }
+  },
+  "more": "More info",
+  "card": {
+    "collapse": "Collapse",
+    "expand": "Expand",
+    "maximize": "Maximize"
+  },
+  "stat": {
+    "users": "Users",
+    "locked": "Locked",
+    "products": "Products",
+    "discontinued": "Discontinued"
+  },
+  "chart": {
+    "usersByMonth": "New users by month",
+    "productsByCategory": "Products by category"
+  },
+  "newest": {
+    "title": "New users"
+  },
+  "category": {
+    "hardware": "Hardware",
+    "software": "Software",
+    "service": "Service",
+    "supplies": "Supplies"
   }
 }

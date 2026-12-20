@@ -2,14 +2,6 @@
   "title": "Tổng quan",
   "empty": "Chưa có dữ liệu để hiển thị.",
   "loading": "Đang tải dữ liệu",
-  "users": {
-    "label": "Người dùng",
-    "locked": "{{count}} đã khóa"
-  },
-  "products": {
-    "label": "Sản phẩm",
-    "active": "{{count}} đang bán"
-  },
   "error": "Không tải được số liệu.",
   "errorHint": "Hãy thử lại. Nếu lỗi vẫn còn, gửi mã tham chiếu cho quản trị viên.",
   "retry": "Thử lại",
@@ -36,5 +28,30 @@
       "denied": "bị từ chối",
       "failed": "thất bại"
     }
+  },
+  "more": "Xem thêm",
+  "card": {
+    "collapse": "Thu gọn",
+    "expand": "Mở rộng",
+    "maximize": "Phóng to"
+  },
+  "stat": {
+    "users": "Người dùng",
+    "locked": "Đã khóa",
+    "products": "Sản phẩm",
+    "discontinued": "Ngừng bán"
+  },
+  "chart": {
+    "usersByMonth": "Người dùng mới theo tháng",
+    "productsByCategory": "Sản phẩm theo danh mục"
+  },
+  "newest": {
+    "title": "Người dùng mới"
+  },
+  "category": {
+    "hardware": "Phần cứng",
+    "software": "Phần mềm",
+    "service": "Dịch vụ",
+    "supplies": "Vật tư"
   }
 }

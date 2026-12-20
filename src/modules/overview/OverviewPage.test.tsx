@@ -1,5 +1,5 @@
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
-import { render, screen } from '@testing-library/react';
+import { render, screen, within } from '@testing-library/react';
 import { MemoryRouter } from 'react-router';
 import { beforeAll, describe, expect, it, vi } from 'vitest';
 import { addModuleResources, i18n, initI18n } from '@/foundation/platform/i18n';
@@ -27,13 +27,74 @@ describe('Overview', () => {
     show({});
     expect(await screen.findByText('Chưa có dữ liệu để hiển thị.')).toBeInTheDocument();
   });
-  it('chỉ hiện tile cho phần backend trả về', async () => {
-    show({ products: { total: 320, active: 288 } });
-    expect(await screen.findByRole('link', { name: /Sản phẩm.*320/ })).toHaveAttribute(
+  it('chỉ hiện ô số cho phần backend trả về; ô là link tới danh sách đã lọc', async () => {
+    show({ products: { total: 320, active: 288, discontinued: 32 } });
+    expect(await screen.findByRole('link', { name: /320.*Sản phẩm/ })).toHaveAttribute(
       'href',
       '/products',
     );
+    expect(screen.getByRole('link', { name: /32.*Ngừng bán/ })).toHaveAttribute(
+      'href',
+      '/products?f.status=discontinued',
+    );
     expect(screen.queryByRole('link', { name: /Người dùng/ })).not.toBeInTheDocument();
+    expect(screen.queryByRole('heading', { name: 'Hoạt động gần đây' })).not.toBeInTheDocument();
+  });
+
+  it('đủ quyền: 4 ô số, 2 biểu đồ, timeline, người dùng mới', async () => {
+    show({
+      users: {
+        total: 1204,
+        locked: 134,
+        byMonth: Array.from({ length: 12 }, (_, i) => ({
+          month: `2026-${String(i + 1).padStart(2, '0')}`,
+          count: 100,
+        })),
+        newest: [{ id: 'u9', name: 'Lê Văn Mới', createdAt: '2026-12-19T08:00:00+07:00' }],
+      },
+      products: {
+        total: 320,
+        active: 288,
+        discontinued: 32,
+        byCategory: [{ category: 'hardware', count: 320 }],
+      },
+      recent: [
+        {
+          id: 'e1',
+          at: '2026-12-19T08:23:00+07:00',
+          actor: 'Trần Quản Lý',
+          action: 'sign-out',
+          resourceType: 'session',
+          resourceRef: null,
+          result: 'success',
+        },
+      ],
+    });
+    expect(await screen.findByRole('link', { name: /1\.204.*Người dùng/ })).toHaveAttribute(
+      'href',
+      '/users',
+    );
+    expect(screen.getByRole('link', { name: /134.*Đã khóa/ })).toHaveAttribute(
+      'href',
+      '/users?f.status=locked',
+    );
+    expect(
+      await screen.findByRole('table', { name: 'Người dùng mới theo tháng' }),
+    ).toBeInTheDocument();
+    expect(
+      await screen.findByRole('table', { name: 'Sản phẩm theo danh mục' }),
+    ).toBeInTheDocument();
+    const recent = screen.getByRole('region', { name: 'Hoạt động gần đây' });
+    expect(within(recent).getAllByRole('listitem')).toHaveLength(1);
+    expect(within(recent).getByRole('link', { name: 'Xem nhật ký' })).toHaveAttribute(
+      'href',
+      '/audit',
+    );
+    const newest = screen.getByRole('region', { name: 'Người dùng mới' });
+    expect(within(newest).getByRole('link', { name: 'Lê Văn Mới' })).toHaveAttribute(
+      'href',
+      '/users/u9',
+    );
   });
   it('manifest: route "/" và menu nhóm workspace', () => {
     expect(overviewManifest.routes[0]?.path).toBe('/');

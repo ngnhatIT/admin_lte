@@ -13,6 +13,28 @@ export const userStats = () => ({
   locked: db.filter((u) => u.status === 'locked').length,
 });
 
+// Fixture rải ngày tạo cả năm 2026; số liệu "đã xảy ra" chỉ tính bản ghi tạo trước hiện tại.
+const createdBy = (now: Date) => db.filter((u) => Date.parse(u.createdAt) <= now.getTime());
+
+/** 12 tháng gần nhất tính tới tháng hiện tại; đếm theo tháng (YYYY-MM) của createdAt. */
+export function usersByMonth(now = new Date()): { month: string; count: number }[] {
+  const past = createdBy(now);
+  const months = Array.from({ length: 12 }, (_, i) => {
+    const d = new Date(now.getFullYear(), now.getMonth() - 11 + i, 1);
+    return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}`;
+  });
+  return months.map((month) => ({
+    month,
+    count: past.filter((u) => u.createdAt.startsWith(month)).length,
+  }));
+}
+
+export const newestUsers = (n = 5, now = new Date()) =>
+  createdBy(now)
+    .sort((a, b) => (a.createdAt < b.createdAt ? 1 : a.createdAt > b.createdAt ? -1 : 0))
+    .slice(0, n)
+    .map((u) => ({ id: u.id, name: u.name, createdAt: u.createdAt }));
+
 function validate(input: Partial<UserInput>, self?: User): Record<string, string> {
   const e: Record<string, string> = {};
   if (input.name !== undefined && !input.name.trim()) e.name = 'Vui lòng nhập họ tên.';

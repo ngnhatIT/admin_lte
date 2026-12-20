@@ -20,10 +20,14 @@ test('Overview: số liệu mock từ API, tile là link tới danh sách, có l
 }) => {
   await go(page, '/');
   await expect(page.getByRole('heading', { level: 1, name: 'Tổng quan' })).toBeVisible();
-  const users = page.getByRole('link', { name: /Người dùng.*1\.?204/ });
-  await expect(users).toBeVisible();
-  await expect(users).toContainText('134 đã khóa');
-  await expect(page.getByRole('link', { name: /Sản phẩm.*320.*288 đang bán/ })).toBeVisible();
+  // V2: ô số màu (số trước, nhãn sau); ô Đã khóa/Ngừng bán mở danh sách đã lọc.
+  await expect(page.getByRole('link', { name: /1\.?204.*Người dùng/ })).toBeVisible();
+  await expect(page.getByRole('link', { name: /134.*Đã khóa/ })).toHaveAttribute(
+    'href',
+    '/users?f.status=locked',
+  );
+  await expect(page.getByRole('link', { name: /^320.*Sản phẩm/ })).toBeVisible();
+  await expect(page.getByRole('link', { name: /^32.*Ngừng bán/ })).toBeVisible();
   await page.getByRole('link', { name: 'Thêm người dùng' }).click(); // quick action từ manifest Users
   await expect(page).toHaveURL(/\/users\/new$/);
 });
@@ -32,7 +36,7 @@ test('Overview theo quyền: Viewer thấy số liệu nhưng không có link nh
   page,
 }) => {
   await go(page, '/', 'viewer');
-  await expect(page.getByRole('link', { name: /Người dùng.*1\.?204/ })).toBeVisible();
+  await expect(page.getByRole('link', { name: /1\.?204.*Người dùng/ })).toBeVisible();
   await expect(page.getByRole('link', { name: 'Thêm người dùng' })).toHaveCount(0);
 });
 
@@ -132,7 +136,7 @@ for (const [name, path] of [
         await go(page, path);
         await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
         if (name === 'overview')
-          await expect(page.getByRole('link', { name: /Sản phẩm.*320/ })).toBeVisible();
+          await expect(page.getByRole('link', { name: /^320.*Sản phẩm/ })).toBeVisible();
         if (name === 'products')
           await expect(page.getByRole('cell', { name: '00000014' })).toBeVisible();
         const { violations } = await new AxeBuilder({ page })

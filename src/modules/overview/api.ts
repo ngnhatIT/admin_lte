@@ -2,8 +2,20 @@ import { api } from '@/foundation/platform/api';
 
 /** Backend chỉ trả phần mà tài khoản được xem; phần thiếu nghĩa là không có quyền. */
 export interface OverviewData {
-  users?: { total: number; locked: number };
-  products?: { total: number; active: number };
+  users?: {
+    total: number;
+    locked: number;
+    /** 12 tháng gần nhất tính tới tháng hiện tại (YYYY-MM), tháng không có thì 0. */
+    byMonth?: { month: string; count: number }[];
+    /** 5 người dùng tạo gần nhất. */
+    newest?: { id: string; name: string; createdAt: string }[];
+  };
+  products?: {
+    total: number;
+    active: number;
+    discontinued?: number;
+    byCategory?: { category: string; count: number }[];
+  };
   /** Sự kiện mới nhất; chỉ có khi tài khoản có quyền xem nhật ký. */
   recent?: {
     id: string;

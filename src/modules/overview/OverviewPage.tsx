@@ -1,46 +1,109 @@
-// Overview: số liệu mock và link nhanh. Tile là link tới danh sách tương ứng (không lặp lại menu — R-01).
-import type { ReactNode } from 'react';
+// Overview V2 (V2-05): ô số, biểu đồ, hoạt động gần đây, người dùng mới. Mỗi khối chỉ hiện khi backend
+// trả phần dữ liệu tương ứng (không có quyền thì không có khung rỗng) và lỗi riêng từng khối (AC-13).
+import { lazy, Suspense, type ReactNode } from 'react';
 import { Link } from 'react-router';
 import { useQuery } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
+import {
+  Ban,
+  ChartArea,
+  ChartPie,
+  History,
+  Lock,
+  LogIn,
+  LogOut,
+  Package,
+  Pencil,
+  Plus,
+  Trash2,
+  UserPlus,
+  Users,
+  type LucideIcon,
+} from 'lucide-react';
 import { isApiError } from '@/foundation/platform/api';
 import { useFormat } from '@/foundation/platform/i18n';
 import { faultPoint } from '@/foundation/platform/faults';
 import { useQuickActions } from '@/foundation/platform/registry';
 import { Button } from '@/foundation/ui/action/Button';
 import { buttonClasses } from '@/foundation/ui/action/buttonStyles';
+import { Avatar } from '@/foundation/ui/display/Avatar';
+import { Card, type CardProps } from '@/foundation/ui/display/Card';
 import { EmptyState } from '@/foundation/ui/display/EmptyState';
 import { Skeleton } from '@/foundation/ui/display/Skeleton';
+import { StatBox, type StatBoxProps } from '@/foundation/ui/display/StatBox';
+import { Timeline } from '@/foundation/ui/display/Timeline';
+import type { StatBoxTone } from '@/foundation/ui/display/solidTones';
 import { useDelayedVisible } from '@/foundation/ui/display/useDelayedVisible';
 import { ErrorBoundary } from '@/foundation/ui/feedback/ErrorBoundary';
 import { ErrorState } from '@/foundation/ui/feedback/ErrorState';
-import { overviewService } from './api';
+import { overviewService, type OverviewData } from './api';
 
-function Tile({
-  id,
-  to,
-  label,
-  value,
-  note,
-}: {
-  id: string;
-  to: string;
-  label: string;
-  value: string;
-  note: string;
-}) {
+// Recharts chỉ nạp khi Tổng quan có biểu đồ (initial JS ≤300 KiB, §8.4).
+const Chart = lazy(() => import('@/foundation/ui/display/Chart'));
+
+const ACTION: Record<string, { icon: LucideIcon; tone: StatBoxTone }> = {
+  'sign-in': { icon: LogIn, tone: 'primary' },
+  'sign-out': { icon: LogOut, tone: 'primary' },
+  create: { icon: Plus, tone: 'success' },
+  update: { icon: Pencil, tone: 'info' },
+  delete: { icon: Trash2, tone: 'danger' },
+  lock: { icon: Lock, tone: 'warning' },
+};
+
+function Stat({ id, to, ...box }: { id: string; to: string } & Omit<StatBoxProps, 'linkLabel'>) {
+  const { t } = useTranslation('overview');
   faultPoint(id);
   return (
-    <Link
-      to={to}
-      className="border-border bg-surface hover:bg-row-hover flex min-w-48 flex-1 rounded-md border"
-    >
-      <span className="flex h-full flex-col gap-1 p-4">
-        <span className="text-text-secondary text-sm">{label}</span>
-        <span className="text-text text-2xl font-semibold tabular-nums">{value}</span>
-        <span className="text-text-secondary text-sm">{note}</span>
-      </span>
+    <Link to={to} className="block h-full rounded-lg">
+      <StatBox {...box} linkLabel={t('more')} />
     </Link>
+  );
+}
+
+function Block({ id, ...card }: { id: string } & CardProps) {
+  const { t } = useTranslation('overview');
+  faultPoint(id);
+  return (
+    <Card
+      collapseLabel={t('card.collapse')}
+      expandLabel={t('card.expand')}
+      maximizeLabel={t('card.maximize')}
+      {...card}
+    />
+  );
+}
+
+function Recent({ items }: { items: NonNullable<OverviewData['recent']> }) {
+  const { t } = useTranslation('overview');
+  const fmt = useFormat();
+  return (
+    <Timeline
+      items={items.map((e) => {
+        const date = fmt.date(e.at);
+        const a = ACTION[e.action] ?? { icon: History, tone: 'info' as const };
+        return {
+          id: e.id,
+          group: date,
+          // Giờ = phần còn lại sau ngày của chuỗi ngày-giờ đã định dạng theo locale.
+          time: fmt
+            .dateTime(e.at)
+            .replace(date, '')
+            .replace(/^[,\s]+/, ''),
+          icon: a.icon,
+          tone: e.result === 'success' ? a.tone : 'danger',
+          content: (
+            <span className="break-words">
+              {e.actor} · {t(`recent.action.${e.action}`, { defaultValue: e.action })}
+              {e.resourceRef &&
+                ` · ${t(`recent.resource.${e.resourceType}`, { defaultValue: e.resourceType })} ${e.resourceRef}`}
+              {e.result !== 'success' && (
+                <span className="text-warning-fg"> · {t(`recent.result.${e.result}`)}</span>
+              )}
+            </span>
+          ),
+        };
+      })}
+    />
   );
 }
 
@@ -54,7 +117,7 @@ export default function OverviewPage() {
     gcTime: 0,
   });
   const showSkeleton = useDelayedVisible(q.isPending);
-  // REL-02: mỗi tile là một khối độc lập; một tile lỗi không làm mất các tile và link nhanh còn lại.
+  // REL-02: mỗi khối là một vùng lỗi độc lập; một khối lỗi không làm mất các khối và link nhanh còn lại.
   const guarded = (node: ReactNode) => (
     <ErrorBoundary
       title={t('widgetError')}
@@ -68,9 +131,10 @@ export default function OverviewPage() {
 
   if (q.isPending) {
     return showSkeleton ? (
-      <div aria-busy="true" className="flex gap-4">
-        <Skeleton className="h-28 flex-1" />
-        <Skeleton className="h-28 flex-1" />
+      <div aria-busy="true" className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+        {[0, 1, 2, 3].map((i) => (
+          <Skeleton key={i} className="h-32" />
+        ))}
       </div>
     ) : (
       <p role="status" className="sr-only">
@@ -94,69 +158,176 @@ export default function OverviewPage() {
   if (!d?.users && !d?.products && !d?.recent)
     return <EmptyState variant="empty" title={t('empty')} />;
 
+  const num = (n: number) => fmt.number(n);
+  const months = d.users?.byMonth;
+  const categories = d.products?.byCategory;
+  const monthLabel = new Intl.DateTimeFormat(fmt.locale, {
+    month: 'short',
+    year: '2-digit',
+    timeZone: 'UTC',
+  });
+  const chartFallback = <Skeleton className="h-64" />;
+
   return (
     <div className="flex flex-col gap-6">
-      <h1 className="text-text text-xl font-semibold">{t('title')}</h1>
-      <div className="flex flex-wrap gap-4">
-        {d.users &&
-          guarded(
-            <Tile
-              id="overview.users"
-              to="/users"
-              label={t('users.label')}
-              value={fmt.number(d.users.total)}
-              note={t('users.locked', { count: d.users.locked })}
-            />,
-          )}
-        {d.products &&
-          guarded(
-            <Tile
-              id="overview.products"
-              to="/products"
-              label={t('products.label')}
-              value={fmt.number(d.products.total)}
-              note={t('products.active', { count: d.products.active })}
-            />,
-          )}
-      </div>
-      {d.recent &&
-        guarded(
-          <section>
-            <div className="border-border flex items-baseline justify-between border-b pb-2">
-              <h2 className="text-text text-base font-semibold">{t('recent.title')}</h2>
-              <Link to="/audit" className="text-primary-text text-sm hover:underline">
-                {t('recent.all')}
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <h1 className="text-text text-xl font-semibold">{t('title')}</h1>
+        {actions.length > 0 && (
+          <div className="flex flex-wrap gap-2">
+            {actions.map((a) => (
+              <Link key={a.id} to={a.to} className={buttonClasses('primary', 'md', false)}>
+                {t(a.labelKey, { ns: a.namespace })}
               </Link>
-            </div>
-            <ul>
-              {d.recent.map((e) => (
-                <li
-                  key={e.id}
-                  className="border-border grid gap-x-4 border-b py-2.5 text-sm last:border-b-0 sm:grid-cols-[10rem_1fr]"
-                >
-                  <time dateTime={e.at} className="text-text-secondary tabular-nums">
-                    {fmt.dateTime(e.at)}
-                  </time>
-                  <span className="text-text min-w-0 break-words">
-                    {e.actor} · {t(`recent.action.${e.action}`, { defaultValue: e.action })}
-                    {e.resourceRef &&
-                      ` · ${t(`recent.resource.${e.resourceType}`, { defaultValue: e.resourceType })} ${e.resourceRef}`}
-                    {e.result !== 'success' && (
-                      <span className="text-warning-fg"> · {t(`recent.result.${e.result}`)}</span>
-                    )}
-                  </span>
-                </li>
-              ))}
-            </ul>
-          </section>,
+            ))}
+          </div>
         )}
-      {actions.length > 0 && (
-        <div className="flex flex-wrap gap-2">
-          {actions.map((a) => (
-            <Link key={a.id} to={a.to} className={buttonClasses('secondary', 'md', false)}>
-              {t(a.labelKey, { ns: a.namespace })}
-            </Link>
-          ))}
+      </div>
+
+      <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+        {d.users && (
+          <>
+            {guarded(
+              <Stat
+                id="overview.users"
+                to="/users"
+                tone="info"
+                icon={Users}
+                value={num(d.users.total)}
+                label={t('stat.users')}
+              />,
+            )}
+            {guarded(
+              <Stat
+                id="overview.locked"
+                to="/users?f.status=locked"
+                tone="danger"
+                icon={Lock}
+                value={num(d.users.locked)}
+                label={t('stat.locked')}
+              />,
+            )}
+          </>
+        )}
+        {d.products && (
+          <>
+            {guarded(
+              <Stat
+                id="overview.products"
+                to="/products"
+                tone="success"
+                icon={Package}
+                value={num(d.products.total)}
+                label={t('stat.products')}
+              />,
+            )}
+            {d.products.discontinued !== undefined &&
+              guarded(
+                <Stat
+                  id="overview.discontinued"
+                  to="/products?f.status=discontinued"
+                  tone="warning"
+                  icon={Ban}
+                  value={num(d.products.discontinued)}
+                  label={t('stat.discontinued')}
+                />,
+              )}
+          </>
+        )}
+      </div>
+
+      {(months || categories) && (
+        <div className="grid gap-4 xl:grid-cols-3">
+          {months &&
+            guarded(
+              <Block
+                id="overview.chart.users"
+                className="xl:col-span-2"
+                title={t('chart.usersByMonth')}
+                icon={ChartArea}
+                collapsible
+                maximizable
+              >
+                <Suspense fallback={chartFallback}>
+                  <Chart
+                    kind="area"
+                    title={t('chart.usersByMonth')}
+                    valueFormat={num}
+                    data={months.map((m) => ({
+                      label: monthLabel.format(new Date(`${m.month}-01T00:00:00Z`)),
+                      value: m.count,
+                    }))}
+                  />
+                </Suspense>
+              </Block>,
+            )}
+          {categories &&
+            guarded(
+              <Block
+                id="overview.chart.products"
+                title={t('chart.productsByCategory')}
+                icon={ChartPie}
+                collapsible
+                maximizable
+              >
+                <Suspense fallback={chartFallback}>
+                  <Chart
+                    kind="donut"
+                    title={t('chart.productsByCategory')}
+                    valueFormat={num}
+                    data={categories.map((c) => ({
+                      label: t(`category.${c.category}`, { defaultValue: c.category }),
+                      value: c.count,
+                    }))}
+                  />
+                </Suspense>
+              </Block>,
+            )}
+        </div>
+      )}
+
+      {(d.recent || d.users?.newest) && (
+        <div className="grid gap-4 xl:grid-cols-3">
+          {d.recent &&
+            guarded(
+              <Block
+                id="overview.recent"
+                className="xl:col-span-2"
+                title={t('recent.title')}
+                icon={History}
+                collapsible
+                tools={
+                  <Link to="/audit" className="text-primary-text text-sm hover:underline">
+                    {t('recent.all')}
+                  </Link>
+                }
+              >
+                <Recent items={d.recent} />
+              </Block>,
+            )}
+          {d.users?.newest &&
+            guarded(
+              <Block id="overview.newest" title={t('newest.title')} icon={UserPlus} collapsible>
+                <ul className="flex flex-col gap-3">
+                  {d.users.newest.map((u) => (
+                    <li key={u.id} className="flex min-w-0 items-center gap-3">
+                      <Avatar name={u.name} />
+                      <div className="min-w-0 flex-1">
+                        <Link
+                          to={`/users/${u.id}`}
+                          title={u.name}
+                          className="text-primary-text block truncate text-sm font-medium hover:underline"
+                        >
+                          {u.name}
+                        </Link>
+                        <p className="text-text-secondary text-xs tabular-nums">
+                          {fmt.date(u.createdAt)}
+                        </p>
+                      </div>
+                    </li>
+                  ))}
+                </ul>
+              </Block>,
+            )}
         </div>
       )}
     </div>

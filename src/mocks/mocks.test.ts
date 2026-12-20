@@ -164,3 +164,30 @@ test('tạo user với body rỗng → 422 báo đủ field bắt buộc', async
   expect(e).toMatchObject({ category: 'validation', status: 422 });
   expect(Object.keys(e!.fieldErrors!).sort()).toEqual(['code', 'email', 'name', 'role']);
 });
+
+test('overview V2: 12 tháng gần nhất, 5 người mới nhất, ngừng bán và theo danh mục khớp tổng', async () => {
+  const { overviewService } = await import('@/modules/overview');
+  const d = await overviewService.get();
+  const months = d.users!.byMonth!;
+  expect(months).toHaveLength(12);
+  const now = new Date();
+  const cur = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}`;
+  expect(months.at(-1)!.month).toBe(cur);
+  expect(months.map((m) => m.month)).toEqual([...months.map((m) => m.month)].sort());
+  expect(months.reduce((s, m) => s + m.count, 0)).toBeLessThanOrEqual(d.users!.total);
+  const newest = d.users!.newest!;
+  expect(newest).toHaveLength(5);
+  // Fixture có ngày tạo rải cả năm; "mới nhất" không được là ngày trong tương lai.
+  for (const u of newest) expect(Date.parse(u.createdAt)).toBeLessThanOrEqual(Date.now());
+  expect(newest.map((u) => u.createdAt)).toEqual(
+    [...newest.map((u) => u.createdAt)].sort().reverse(),
+  );
+  expect(d.products!.discontinued).toBe(d.products!.total - d.products!.active);
+  expect(d.products!.byCategory!.reduce((s, c) => s + c.count, 0)).toBe(d.products!.total);
+});
+
+test('overview V2: Viewer không có hoạt động gần đây', async () => {
+  mockSession.set('a4');
+  const { overviewService } = await import('@/modules/overview');
+  expect((await overviewService.get()).recent).toBeUndefined();
+});
