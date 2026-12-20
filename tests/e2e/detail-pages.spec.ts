@@ -20,7 +20,7 @@ test('Sản phẩm: mở từ danh sách, thấy dải số liệu, mô tả và
   await page.getByRole('link', { name: 'Bàn phím mẫu 001' }).click();
   await expect(page).toHaveURL(/\/products\/p1$/);
   await expect(page.getByRole('heading', { level: 1, name: 'Bàn phím mẫu 001' })).toBeVisible();
-  await expect(page.locator('h1 + p')).toHaveText('00012345'); // SKU giữ số 0 đầu
+  await expect(page.locator('[data-record-code]')).toHaveText('00012345'); // SKU giữ số 0 đầu
   const fact = (label: string) =>
     page
       .locator('dl > div', { has: page.locator('dt', { hasText: new RegExp(`^${label}$`) }) })

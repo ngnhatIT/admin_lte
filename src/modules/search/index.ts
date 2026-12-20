@@ -1,0 +1,1 @@
+export { searchManifest } from './manifest';

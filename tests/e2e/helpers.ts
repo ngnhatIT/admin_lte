@@ -17,7 +17,8 @@ export async function waitForShell(page: Page) {
 
 /** Đăng xuất qua menu người dùng ở header (V2). */
 export async function signOut(page: Page) {
-  await page.getByRole('banner').locator('[aria-haspopup="menu"]').click();
+  // Menu người dùng là menu cuối của header (trước nó là chuông thông báo).
+  await page.getByRole('banner').locator('[aria-haspopup="menu"]').last().click();
   await page.getByRole('menuitem', { name: 'Đăng xuất' }).click();
 }
 

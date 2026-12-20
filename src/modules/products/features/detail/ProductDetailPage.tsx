@@ -93,6 +93,7 @@ export default function ProductDetailPage() {
               back={{ to: '/products', label: t('detail.back') }}
               title={p.name}
               code={p.sku}
+              shortcut={{ type: 'products', id: p.id }}
               actions={
                 <>
                   <Authorized permission="products.update">

@@ -1,0 +1,25 @@
+{
+  "title": "Search",
+  "input": "Keyword",
+  "submit": "Search",
+  "prompt": "Enter a keyword to search users, products and roles.",
+  "summary": "{{count}} results for \"{{q}}\"",
+  "none": "No results for \"{{q}}\".",
+  "noneHint": "Try another keyword, code or email.",
+  "all": "View all {{count}} {{type}}",
+  "type": {
+    "users": "Users",
+    "products": "Products",
+    "roles": "Roles"
+  },
+  "load": {
+    "loading": "Searching",
+    "notFound": "Not found.",
+    "notFoundHint": "Try another keyword.",
+    "forbidden": "You do not have permission to search.",
+    "error": "Search failed due to a system error.",
+    "errorHint": "Please try again later.",
+    "retry": "Retry",
+    "reference": "Reference"
+  }
+}

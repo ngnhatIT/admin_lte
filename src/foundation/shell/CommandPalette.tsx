@@ -21,10 +21,13 @@ export type PaletteMode = 'palette' | 'help' | null;
 
 export function CommandPalette({
   navigation,
+  extra = [],
   mode,
   onModeChange: setMode,
 }: {
   navigation: NavSection[];
+  /** Yêu thích / Gần đây, hiện trước các trang trong menu; `hint` là tên nhóm. */
+  extra?: { to: string; label: string; hint: string }[];
   /** State do AppShell giữ để ô tìm kiếm ở header mở được bảng lệnh. */
   mode: PaletteMode;
   onModeChange: (m: PaletteMode) => void;
@@ -44,13 +47,14 @@ export function CommandPalette({
   };
   useHotkey('?', () => (setMode('help'), true));
 
-  const items = useMemo(
-    () =>
-      navigation
-        .flatMap((s) => s.items.flatMap(leaves))
-        .map((n) => ({ to: n.to!, label: t(n.labelKey, { ns: n.namespace }) })),
-    [navigation, t],
-  );
+  const items = useMemo(() => {
+    const pages = navigation
+      .flatMap((s) => s.items.flatMap(leaves))
+      .map((n) => ({ to: n.to!, label: t(n.labelKey, { ns: n.namespace }), hint: '' }));
+    // Một bản ghi vừa yêu thích vừa gần đây chỉ hiện một lần.
+    const seen = new Set<string>();
+    return [...extra, ...pages].filter((i) => !seen.has(i.to) && seen.add(i.to));
+  }, [navigation, extra, t]);
   const shown = items.filter((i) => norm(i.label).includes(norm(q.trim())));
   const go = (to: string) => {
     close();
@@ -120,6 +124,7 @@ export function CommandPalette({
                     className="aria-selected:bg-surface-muted cursor-pointer rounded-lg px-3 py-2 text-sm"
                   >
                     {i.label}
+                    {i.hint && <span className="text-text-secondary ml-2 text-xs">{i.hint}</span>}
                   </li>
                 ))}
               </ul>

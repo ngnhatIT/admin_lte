@@ -117,6 +117,7 @@ export default function UserDetailPage() {
               title={u.name}
               code={u.code}
               avatar={{ name: u.name }}
+              shortcut={{ type: 'users', id: u.id }}
               actions={
                 <>
                   <Authorized permission="users.update">

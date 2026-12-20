@@ -4,6 +4,8 @@ import { buildAudit } from '../fixtures/audit';
 import { currentAccount } from './common';
 
 export const auditDb: AuditEvent[] = buildAudit();
+/** Số sự kiện có sẵn từ fixture; sự kiện sinh sau khi chạy có vị trí >= giá trị này. */
+export const seedLength = auditDb.length;
 let seq = auditDb.length;
 
 /** Chỉ các trường này được tóm tắt trong nhật ký; không ghi giá trị nhạy cảm (PC-31). */

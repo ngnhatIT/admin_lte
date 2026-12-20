@@ -133,3 +133,6 @@
 - Đã chọn: khi chưa đăng nhập dựng router công khai riêng (`/forgot-password`, mọi URL khác là đăng nhập) vì giữ nguyên URL để vào thẳng sau đăng nhập và không đụng router theo quyền (đổi được sau).
 - Đã chọn: khởi động lỗi 503 → trang bảo trì, lỗi khác → trang 500 vì backend chưa có tín hiệu bảo trì riêng; 503 là giả định hợp đồng (đổi được sau).
 - Đã chọn: Tabs trang chi tiết (Thông tin/Hoạt động/Quyền) làm ở Bước 37 cùng Hồ sơ v2 vì cần API nhật ký theo người dùng, không phải làm lại màn đã có (đổi được sau).
+- Đã chọn: thông báo suy từ nhật ký phía server mock, người nhận theo quy tắc design §5.5 (a)/(b); chỉ 5 sự kiện sẵn có mới nhất là chưa đọc vì tránh chuông báo hàng trăm (đổi được sau).
+- Đã chọn: Yêu thích/Gần đây lưu localStorage `eaf.shortcuts.<userId>` chỉ `{type,id}`, nhãn tra qua `/lookup` vì design §5.5 cấm lưu tên (WS-11/SEC-01) (đổi được sau).
+- Đã chọn: shell nhận chuông/tìm kiếm/shortcut qua prop do `src/app` ghép vì foundation không được import module (đổi được sau).

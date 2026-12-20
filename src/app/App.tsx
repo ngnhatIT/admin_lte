@@ -5,8 +5,10 @@ import { useTranslation } from 'react-i18next';
 import { cookieAuthAdapter, requestPasswordReset } from '@/adapters/cookie-auth';
 import { isApiError } from '@/foundation/platform/api';
 import { SessionProvider, useSession, type SessionInfo } from '@/foundation/platform/auth';
+import { useShortcutItems } from '@/foundation/platform/shortcuts';
 import { buildRegistry, QuickActionsProvider } from '@/foundation/platform/registry';
-import { AppShell, Forbidden, notFoundRoute } from '@/foundation/shell';
+import { AppShell, Forbidden, notFoundRoute, type AppShellProps } from '@/foundation/shell';
+import { NotificationBell } from '@/modules/notifications';
 import { currentTab } from '@/foundation/shell/workspace/model';
 import {
   ForgotPasswordPage,
@@ -21,6 +23,19 @@ import { ErrorState } from '@/foundation/ui/feedback/ErrorState';
 import { manifests } from './modules';
 import { isMockMode } from './mode';
 import { queryClient } from './queryClient';
+
+/** Shell kèm phần của module: chuông thông báo, tìm kiếm toàn cục, Yêu thích/Gần đây (bước 36). */
+function ShellRoute(props: AppShellProps) {
+  const shortcuts = useShortcutItems();
+  return (
+    <AppShell
+      {...props}
+      headerActions={<NotificationBell />}
+      searchTo={(q) => `/search?q=${encodeURIComponent(q)}`}
+      shortcuts={shortcuts}
+    />
+  );
+}
 
 function Authenticated({ session, onSignOut }: { session: SessionInfo; onSignOut: () => void }) {
   const { t } = useTranslation('auth');
@@ -57,7 +72,7 @@ function Authenticated({ session, onSignOut }: { session: SessionInfo; onSignOut
           // Route lazy tải xong mới render; fallback rỗng giữ hành vi hiện tại và bỏ cảnh báo console của react-router.
           HydrateFallback: () => null,
           element: (
-            <AppShell
+            <ShellRoute
               navigation={registry.navigation}
               titlePrefix={isMockMode ? '[MOCK] ' : ''}
               showMockBadge={isMockMode}

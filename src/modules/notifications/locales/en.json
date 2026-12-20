@@ -1,0 +1,47 @@
+{
+  "title": "Notifications",
+  "list": "{{count}} notifications",
+  "unread": "Unread",
+  "markAll": "Mark all as read",
+  "markOne": "Mark as read",
+  "markFailed": "Could not mark as read due to a system error. Please try again.",
+  "bell": {
+    "label": "Notifications",
+    "labelUnread": "Notifications ({{count}} unread)",
+    "title": "Notifications",
+    "titleUnread": "{{count}} unread notifications",
+    "error": "Could not load notifications.",
+    "viewAll": "View all notifications"
+  },
+  "filter": { "label": "Show", "all": "All", "unread": "Unread", "read": "Read" },
+  "empty": { "title": "No notifications.", "filtered": "No notifications match this filter." },
+  "pager": {
+    "label": "Pagination",
+    "prev": "Previous",
+    "next": "Next",
+    "status": "Page {{page}} of {{pages}}"
+  },
+  "kind": {
+    "own-role-changed": "{{actor}} updated your role {{ref}}",
+    "created": "{{actor}} created {{resource}} {{ref}}",
+    "deleted": "{{actor}} deleted {{resource}} {{ref}}",
+    "denied": "{{actor}} was denied an action on {{resource}}"
+  },
+  "resource": {
+    "users": "user",
+    "roles": "role",
+    "products": "product",
+    "session": "session",
+    "settings": "settings"
+  },
+  "load": {
+    "loading": "Loading notifications",
+    "notFound": "Notification not found.",
+    "notFoundHint": "Please reload the page.",
+    "forbidden": "You do not have permission to view notifications.",
+    "error": "Could not load notifications.",
+    "errorHint": "Please try again later.",
+    "retry": "Retry",
+    "reference": "Reference"
+  }
+}

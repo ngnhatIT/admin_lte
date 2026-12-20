@@ -1,4 +1,5 @@
-import { useMemo, useRef, useState, type MouseEvent } from 'react';
+import { useMemo, useRef, useState, type MouseEvent, type ReactNode } from 'react';
+import { useNavigate } from 'react-router';
 import * as RD from '@radix-ui/react-dialog';
 import { openerElement } from '../ui/overlay';
 import clsx from 'clsx';
@@ -12,7 +13,7 @@ import { CommandPalette, type PaletteMode } from './CommandPalette';
 import { Breadcrumb } from './Breadcrumb';
 import { Footer } from './Footer';
 import { Header } from './Header';
-import { Sidebar } from './Sidebar';
+import { Sidebar, type Shortcuts } from './Sidebar';
 import { useBreakpoint } from './useBreakpoint';
 import { useBreadcrumbs, useDocumentTitle } from './useBreadcrumbs';
 import { GuardDialog, KeepAlive, TabBar, useWorkspace, WorkspaceProvider } from './workspace';
@@ -25,6 +26,12 @@ export interface AppShellProps {
   onSignOut?: () => void;
   /** Hiện ở footer. */
   version?: string;
+  /** Có thì ô tìm kiếm ở header gửi tới trang kết quả này (vd. q => `/search?q=…`). */
+  searchTo?: (q: string) => string;
+  /** Hành động module đặt trên header (vd. chuông thông báo). */
+  headerActions?: ReactNode;
+  /** Yêu thích / Gần đây cho sidebar và bảng lệnh. */
+  shortcuts?: Shortcuts;
   /** WS-07: tắt thanh tab theo cấu hình project; URL và dirty guard vẫn hoạt động. */
   workspace?: {
     enabled?: boolean;
@@ -44,9 +51,23 @@ export function AppShell({
   user,
   onSignOut,
   version = '0.0.0',
+  searchTo,
+  headerActions,
+  shortcuts,
   workspace,
 }: AppShellProps) {
   const { t } = useTranslation('shell');
+  const navigate = useNavigate();
+  const paletteExtra = useMemo(
+    () =>
+      shortcuts
+        ? [
+            ...shortcuts.favorites.map((s) => ({ ...s, hint: t('nav.favorites') })),
+            ...shortcuts.recent.map((s) => ({ ...s, hint: t('nav.recent') })),
+          ]
+        : [],
+    [shortcuts, t],
+  );
   const routeCrumbs = useBreadcrumbs();
   // Kiểu AdminLTE: "Trang chủ / Trang" ở phải tiêu đề; Tổng quan chỉ có một mục nên Breadcrumb tự ẩn.
   const crumbs =
@@ -92,7 +113,12 @@ export function AppShell({
       >
         {t('skip')}
       </a>
-      <CommandPalette navigation={nav} mode={palette} onModeChange={setPalette} />
+      <CommandPalette
+        navigation={nav}
+        extra={paletteExtra}
+        mode={palette}
+        onModeChange={setPalette}
+      />
       {bp !== 'mobile' && (
         <div className={clsx('bg-sidebar shrink-0', collapsed ? 'w-16' : 'w-62')}>
           <Sidebar
@@ -100,6 +126,7 @@ export function AppShell({
             collapsed={collapsed}
             onToggleCollapsed={bp === 'desktop' ? toggle : undefined}
             user={user}
+            shortcuts={shortcuts}
           />
         </div>
       )}
@@ -107,6 +134,8 @@ export function AppShell({
         <Header
           showMockBadge={showMockBadge}
           onOpenSearch={() => setPalette('palette')}
+          onSearch={searchTo && ((q) => void navigate(searchTo(q)))}
+          actions={headerActions}
           user={user}
           onSignOut={onSignOut}
           onOpenMenu={
@@ -155,6 +184,7 @@ export function AppShell({
                 collapsed={false}
                 onNavigate={() => setMenuOpen(false)}
                 user={user}
+                shortcuts={shortcuts}
               />
               <RD.Close
                 aria-label={t('nav.close')}

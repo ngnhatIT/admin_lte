@@ -1,6 +1,7 @@
 import { afterAll, afterEach, beforeAll, beforeEach, expect, test } from 'vitest';
 import { delay, http, HttpResponse } from 'msw';
-import { apiConfig, ApiError, setDefaultTimeoutMs } from '@/foundation/platform/api';
+import { api, apiConfig, ApiError, setDefaultTimeoutMs } from '@/foundation/platform/api';
+import type { NotificationPage as NotifPage } from '@/modules/notifications';
 import { usersService, type UserInput } from '@/modules/users';
 import { requestPasswordReset } from '@/adapters/cookie-auth';
 import { mockSession } from './handlers/common';
@@ -196,4 +197,55 @@ test('overview V2: Viewer không có hoạt động gần đây', async () => {
 test('quên mật khẩu: email có hay không có tài khoản đều trả cùng kết quả (PC-08)', async () => {
   await expect(requestPasswordReset('admin@eaf-demo.vn')).resolves.toBeUndefined();
   await expect(requestPasswordReset('khong-ton-tai@eaf-demo.vn')).resolves.toBeUndefined();
+});
+
+// ---- Bước 36: thông báo, tìm kiếm, tra nhãn ----
+const clearRead = () =>
+  Object.keys(localStorage)
+    .filter((k) => k.startsWith('eaf.mock.notifications.'))
+    .forEach((k) => localStorage.removeItem(k));
+
+test('thông báo: Administrator có tối đa 5 chưa đọc từ dữ liệu sẵn; Viewer (không audit.read) không có', async () => {
+  clearRead();
+  const admin = await api.get<NotifPage>('/notifications', { query: { filter: 'unread' } });
+  expect(admin.unreadCount).toBeGreaterThan(0);
+  expect(admin.unreadCount).toBeLessThanOrEqual(5);
+  mockSession.set('a4');
+  const viewer = await api.get<NotifPage>('/notifications', { query: { filter: 'all' } });
+  expect(viewer.total).toBe(0);
+});
+
+test('thông báo: tạo người dùng → Administrator nhận "created" chưa đọc; đánh dấu tất cả → 0', async () => {
+  clearRead();
+  await usersService.create(valid);
+  const p = await api.get<NotifPage>('/notifications', { query: { filter: 'unread' } });
+  expect(p.rows[0]).toMatchObject({ kind: 'created', resourceRef: valid.code, read: false });
+  await api.post('/notifications/read', { all: true });
+  const after = await api.get<NotifPage>('/notifications', { query: { filter: 'unread' } });
+  expect(after.unreadCount).toBe(0);
+  expect(after.rows).toEqual([]);
+});
+
+test('tìm kiếm: không dấu khớp có dấu; chỉ nhóm có quyền đọc (Viewer không có Vai trò)', async () => {
+  type R = { groups: { type: string; total: number }[] };
+  const admin = await api.get<R>('/search', { query: { q: 'nguyen' } });
+  expect(admin.groups.find((g) => g.type === 'users')!.total).toBeGreaterThan(0);
+  mockSession.set('a4');
+  const viewer = await api.get<R>('/search', { query: { q: 'nguyen' } });
+  expect(viewer.groups.map((g) => g.type)).not.toContain('roles');
+});
+
+test('tra nhãn: bản ghi đã xóa hoặc loại không có quyền thì không trả', async () => {
+  type L = { items: { ref: string; label: string }[] };
+  const created = await usersService.create(valid);
+  const before = await api.get<L>('/lookup', {
+    query: { refs: `users:${created.id},roles:viewer` },
+  });
+  expect(before.items.map((i) => i.ref)).toEqual([`users:${created.id}`, 'roles:viewer']);
+  await usersService.remove(created.id);
+  mockSession.set('a4');
+  const after = await api.get<L>('/lookup', {
+    query: { refs: `users:${created.id},roles:viewer` },
+  });
+  expect(after.items).toEqual([]);
 });

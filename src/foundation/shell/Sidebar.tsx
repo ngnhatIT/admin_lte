@@ -1,13 +1,13 @@
 import { useState, type ButtonHTMLAttributes, type ReactNode } from 'react';
 import clsx from 'clsx';
-import { ChevronDown, PanelLeftClose, PanelLeftOpen, Search } from 'lucide-react';
+import { ChevronDown, History, PanelLeftClose, PanelLeftOpen, Search, Star } from 'lucide-react';
 import { NavLink, useLocation } from 'react-router';
 import { useTranslation } from 'react-i18next';
 import { Avatar } from '../ui/display/Avatar';
 import { DropdownMenu } from '../ui/overlay/DropdownMenu';
 import { Tooltip } from '../ui/overlay/Tooltip';
 import type { NavNode, NavSection } from '../platform/registry';
-import { filterNav, leaves } from './navFilter';
+import { filterNav, leaves, normalize } from './navFilter';
 
 export interface SidebarProps {
   navigation: NavSection[];
@@ -18,6 +18,17 @@ export interface SidebarProps {
   onNavigate?: () => void;
   /** Khối người dùng dưới logo, dẫn tới Hồ sơ (V2). Đăng xuất nằm ở menu người dùng trên header. */
   user?: { name: string; avatarUrl?: string };
+  /** Yêu thích / Gần đây đã có nhãn (design §5.5). Ẩn khi thu gọn. */
+  shortcuts?: Shortcuts;
+}
+
+export interface ShortcutLink {
+  to: string;
+  label: string;
+}
+export interface Shortcuts {
+  favorites: ShortcutLink[];
+  recent: ShortcutLink[];
 }
 
 const firstTo = (n: NavNode): string | undefined =>
@@ -168,6 +179,7 @@ export function Sidebar({
   onToggleCollapsed,
   onNavigate,
   user,
+  shortcuts,
 }: SidebarProps) {
   const { t } = useTranslation('shell');
   const { t: tAny } = useTranslation();
@@ -230,6 +242,46 @@ export function Sidebar({
         </Block>
       )}
       <nav aria-label={t('nav.label')} className="min-h-0 flex-1 overflow-y-auto py-2">
+        {!collapsed &&
+          shortcuts &&
+          (['favorites', 'recent'] as const).map((g) => {
+            const items = shortcuts[g].filter((i) =>
+              normalize(i.label).includes(normalize(q.trim())),
+            );
+            if (items.length === 0) return null;
+            const name = t(`nav.${g}`);
+            const Icon = g === 'favorites' ? Star : History;
+            return (
+              <div
+                key={g}
+                role="group"
+                aria-label={name}
+                className="mb-2 border-b border-sidebar-border px-2 pb-2"
+              >
+                <p
+                  aria-hidden
+                  className="text-sidebar-fg-muted truncate px-3 py-1 text-xs font-semibold tracking-wide uppercase"
+                >
+                  {name}
+                </p>
+                <ul className="flex flex-col gap-0.5">
+                  {items.map((i) => (
+                    <li key={i.to}>
+                      <NavLink
+                        to={i.to}
+                        onClick={onNavigate}
+                        title={i.label}
+                        className={clsx(rowBase, idle, active)}
+                      >
+                        <Icon aria-hidden className="size-4 shrink-0" />
+                        <span className="min-w-0 truncate">{i.label}</span>
+                      </NavLink>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            );
+          })}
         {shown.length === 0 && (
           <p className="text-sidebar-fg-muted px-5 py-2 text-sm">{t('nav.noMatch')}</p>
         )}

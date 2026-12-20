@@ -7,6 +7,8 @@ import { fail, guard, maybeNoReply, respond } from './common';
 
 let db: User[] = buildUsers();
 export const resetUsers = () => (db = buildUsers());
+/** Đọc kho hiện tại (db bị thay khi reset nên không export trực tiếp). */
+export const usersDb = () => db;
 export const userCountByRole = (role: string) => db.filter((u) => u.role === role).length;
 export const userStats = () => ({
   total: db.length,

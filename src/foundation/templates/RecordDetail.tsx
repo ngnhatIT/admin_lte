@@ -1,8 +1,11 @@
 // Khung trang chi tiết một bản ghi: đầu trang, dải số liệu chính, nhóm thông tin, danh sách liên quan.
 import type { ReactNode } from 'react';
-import { ArrowLeft } from 'lucide-react';
+import { ArrowLeft, Star } from 'lucide-react';
+import { useTranslation } from 'react-i18next';
 import { Link } from 'react-router';
 import { EMPTY } from '../platform/i18n';
+import { useRecordVisit, useShortcuts, type ShortcutRef } from '../platform/shortcuts';
+import { IconButton } from '../ui/action/IconButton';
 import { Avatar } from '../ui/display/Avatar';
 import { cardCls } from '../ui/display/cardStyles';
 
@@ -11,6 +14,7 @@ export function RecordHeader({
   title,
   code,
   avatar,
+  shortcut,
   actions,
 }: {
   back?: { to: string; label: string };
@@ -18,6 +22,8 @@ export function RecordHeader({
   code?: string;
   /** Có thì hiện ảnh đại diện (chữ cái đầu) cạnh tiêu đề, kiểu trang Profile (V2). */
   avatar?: { name: string; src?: string };
+  /** Có thì ghi vào "Gần đây" và hiện nút Yêu thích (design §5.5). */
+  shortcut?: ShortcutRef;
   actions?: ReactNode;
 }) {
   return (
@@ -35,13 +41,43 @@ export function RecordHeader({
         <div className="flex min-w-0 items-center gap-4">
           {avatar && <Avatar name={avatar.name} src={avatar.src} size="lg" />}
           <div className="min-w-0">
-            <h1 className="text-text text-2xl leading-tight font-semibold break-words">{title}</h1>
-            {code && <p className="text-text-secondary mt-1 font-mono text-sm">{code}</p>}
+            <div className="flex items-start gap-1">
+              <h1 className="text-text min-w-0 text-2xl leading-tight font-semibold break-words">
+                {title}
+              </h1>
+              {shortcut && <FavoriteToggle shortcut={shortcut} />}
+            </div>
+            {code && (
+              <p data-record-code className="text-text-secondary mt-1 font-mono text-sm">
+                {code}
+              </p>
+            )}
           </div>
         </div>
       </div>
       {actions && <div className="flex flex-wrap items-center gap-2">{actions}</div>}
     </div>
+  );
+}
+
+function FavoriteToggle({ shortcut }: { shortcut: ShortcutRef }) {
+  const { t } = useTranslation('shell');
+  const { isFavorite, toggleFavorite } = useShortcuts();
+  useRecordVisit(shortcut);
+  const on = isFavorite(shortcut);
+  return (
+    <IconButton
+      label={t(on ? 'favorite.remove' : 'favorite.add')}
+      aria-pressed={on}
+      className="-mt-1 shrink-0"
+      icon={
+        <Star
+          aria-hidden
+          className={on ? 'fill-solid-warning text-solid-warning size-5' : 'size-5'}
+        />
+      }
+      onClick={() => toggleFavorite(shortcut)}
+    />
   );
 }
 

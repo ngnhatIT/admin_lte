@@ -1,0 +1,47 @@
+{
+  "title": "通知",
+  "list": "通知 {{count}} 件",
+  "unread": "未読",
+  "markAll": "すべて既読にする",
+  "markOne": "既読にする",
+  "markFailed": "システムエラーのため既読にできませんでした。再度お試しください。",
+  "bell": {
+    "label": "通知",
+    "labelUnread": "通知(未読 {{count}} 件)",
+    "title": "通知",
+    "titleUnread": "未読の通知 {{count}} 件",
+    "error": "通知を読み込めませんでした。",
+    "viewAll": "すべての通知を見る"
+  },
+  "filter": { "label": "表示", "all": "すべて", "unread": "未読", "read": "既読" },
+  "empty": { "title": "通知はありません。", "filtered": "この条件に該当する通知はありません。" },
+  "pager": {
+    "label": "ページ送り",
+    "prev": "前へ",
+    "next": "次へ",
+    "status": "{{page}}/{{pages}} ページ"
+  },
+  "kind": {
+    "own-role-changed": "{{actor}} があなたのロール {{ref}} を更新しました",
+    "created": "{{actor}} が{{resource}} {{ref}} を作成しました",
+    "deleted": "{{actor}} が{{resource}} {{ref}} を削除しました",
+    "denied": "{{actor}} の{{resource}}に対する操作が拒否されました"
+  },
+  "resource": {
+    "users": "ユーザー",
+    "roles": "ロール",
+    "products": "商品",
+    "session": "セッション",
+    "settings": "設定"
+  },
+  "load": {
+    "loading": "通知を読み込み中",
+    "notFound": "通知が見つかりません。",
+    "notFoundHint": "ページを再読み込みしてください。",
+    "forbidden": "通知を表示する権限がありません。",
+    "error": "通知を読み込めませんでした。",
+    "errorHint": "しばらくしてから再度お試しください。",
+    "retry": "再試行",
+    "reference": "参照コード"
+  }
+}

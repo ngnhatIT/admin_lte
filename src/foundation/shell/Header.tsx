@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useState, type FormEvent, type ReactNode } from 'react';
 import {
   LogOut,
   Maximize,
@@ -29,6 +29,10 @@ export interface HeaderProps {
   menuOpen?: boolean;
   /** Ô tìm kiếm mở bảng lệnh (SH-02 v1.4). */
   onOpenSearch?: () => void;
+  /** Có thì ô tìm kiếm là ô nhập: Enter mở trang kết quả; Ctrl+K vẫn mở bảng lệnh (design §5.1). */
+  onSearch?: (q: string) => void;
+  /** Hành động của module (vd. chuông thông báo), đặt trước ngôn ngữ. */
+  actions?: ReactNode;
   user?: { name: string; avatarUrl?: string };
   onSignOut?: () => void;
 }
@@ -118,10 +122,17 @@ export function Header({
   onOpenMenu,
   menuOpen,
   onOpenSearch,
+  onSearch,
+  actions,
   user,
   onSignOut,
 }: HeaderProps) {
   const { t } = useTranslation('shell');
+  const [q, setQ] = useState('');
+  const submit = (e: FormEvent) => {
+    e.preventDefault();
+    if (q.trim()) onSearch?.(q.trim());
+  };
   return (
     <header className="border-border bg-surface shadow-card relative z-10 flex h-14 shrink-0 items-center gap-3 border-b px-4">
       {onOpenMenu && (
@@ -132,22 +143,40 @@ export function Header({
           onClick={onOpenMenu}
         />
       )}
-      {onOpenSearch && (
-        <button
-          type="button"
-          aria-keyshortcuts="Control+K"
-          onClick={onOpenSearch}
-          className="border-control-border bg-canvas text-text-secondary hover:bg-surface-muted hidden h-9 sm:flex items-center gap-2 rounded-md border px-2.5 text-sm md:w-64"
-        >
-          <Search aria-hidden className="size-4 shrink-0" />
-          <span className="sr-only flex-1 text-left md:not-sr-only">{t('header.search')}</span>
-          <kbd aria-hidden className="hidden font-sans text-xs md:block">
-            Ctrl K
-          </kbd>
-        </button>
+      {onSearch ? (
+        // input type=text (không phải search) để không trùng vai trò searchbox của ô lọc trong grid.
+        <form role="search" onSubmit={submit} className="hidden sm:block md:w-72">
+          <label className="border-control-border bg-canvas text-text-secondary focus-within:outline-focus flex h-9 focus-within:outline-2 focus-within:outline-offset-2 items-center gap-2 rounded-md border px-2.5 text-sm">
+            <Search aria-hidden className="size-4 shrink-0" />
+            <span className="sr-only">{t('header.searchField')}</span>
+            <input
+              type="text"
+              value={q}
+              onChange={(e) => setQ(e.target.value)}
+              placeholder={t('header.searchPlaceholder')}
+              className="text-text placeholder:text-placeholder min-w-0 flex-1 bg-transparent outline-none"
+            />
+          </label>
+        </form>
+      ) : (
+        onOpenSearch && (
+          <button
+            type="button"
+            aria-keyshortcuts="Control+K"
+            onClick={onOpenSearch}
+            className="border-control-border bg-canvas text-text-secondary hover:bg-surface-muted hidden h-9 sm:flex items-center gap-2 rounded-md border px-2.5 text-sm md:w-64"
+          >
+            <Search aria-hidden className="size-4 shrink-0" />
+            <span className="sr-only flex-1 text-left md:not-sr-only">{t('header.search')}</span>
+            <kbd aria-hidden className="hidden font-sans text-xs md:block">
+              Ctrl K
+            </kbd>
+          </button>
+        )
       )}
-      <div className="ml-auto flex shrink-0 items-center gap-2">
+      <div className="ml-auto flex shrink-0 items-center gap-1 sm:gap-2">
         {showMockBadge && <MockBadge />}
+        {actions}
         {/* Bọc ngoài vì class display của IconButton đè `hidden`. */}
         <span className="hidden sm:contents">
           <FullscreenToggle />
@@ -155,7 +184,7 @@ export function Header({
         {/* Dưới 640px: ô hẹp hơn, bỏ nút tìm kiếm và toàn màn hình để header không tràn (AC-29). */}
         <Select
           label={t('header.language')}
-          className="w-28 sm:w-36 [&>label]:sr-only"
+          className="w-24 sm:w-36 [&>label]:sr-only"
           options={languageOptions}
           value={getLanguage()}
           onValueChange={(v) => void setLanguage(v as Locale)}

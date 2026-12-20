@@ -37,4 +37,16 @@ describe('CommandPalette (§2.2.4)', () => {
     await user.keyboard('?');
     expect(await screen.findByRole('heading', { name: 'Phím tắt' })).toBeInTheDocument();
   });
+
+  it('bảng lệnh có mục Yêu thích/Gần đây kèm tên nhóm, không lặp mục trùng', async () => {
+    const user = userEvent.setup();
+    const item = { to: '/users/u1', label: 'Nguyễn Văn An' };
+    render(<ShellHarness path="/" shortcuts={{ favorites: [item], recent: [item] }} />);
+    await screen.findByRole('main');
+    await user.keyboard('{Control>}k{/Control}');
+    await user.type(await screen.findByRole('combobox', { name: 'Đi tới trang' }), 'nguyen van');
+    const options = screen.getAllByRole('option');
+    expect(options).toHaveLength(1);
+    expect(options[0]).toHaveTextContent('Nguyễn Văn AnYêu thích');
+  });
 });

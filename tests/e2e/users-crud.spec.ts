@@ -61,7 +61,7 @@ test('luồng đầy đủ: tạo → xem → sửa → nhân bản → xóa (AC
   await expect(page.getByText('Đã tạo người dùng.')).toBeVisible();
   expect(posts).toHaveLength(1);
   await expect(page).toHaveURL(/\/users\/u\d+$/);
-  await expect(page.locator('h1 + p')).toHaveText('0000555555');
+  await expect(page.locator('[data-record-code]')).toHaveText('0000555555');
   await expect(detailRow(page, 'Hạn mức')).toHaveText('128.450');
   await expect(detailRow(page, 'Ngày sinh')).toContainText('1990');
   const createdUrl = page.url();
@@ -75,7 +75,7 @@ test('luồng đầy đủ: tạo → xem → sửa → nhân bản → xóa (AC
   await expect(page.getByText('Đã lưu thay đổi.')).toBeVisible();
   await expect(page.getByRole('heading', { level: 1 })).toHaveText('田中 Đã Sửa');
   await expect(detailRow(page, 'Hạn mức')).toHaveText('0.500');
-  await expect(page.locator('h1 + p')).toHaveText('0000555555');
+  await expect(page.locator('[data-record-code]')).toHaveText('0000555555');
 
   // Nhân bản (FM-03): không sao chép mã, email, ngày sinh
   await page.getByRole('link', { name: 'Nhân bản' }).click();
@@ -206,7 +206,7 @@ test('xóa: mất phản hồi sau commit → banner unknown; "Kiểm tra lại"
   page.on('request', (r) => r.method() === 'DELETE' && deletes.push(r.url()));
   await go(page, '/users/u30?mock.unknown=1&mock.timeoutMs=800');
   await page.getByRole('button', { name: 'Xóa', exact: true }).click();
-  await page.getByRole('textbox').fill('0000000030');
+  await page.getByRole('alertdialog').getByRole('textbox').fill('0000000030');
   await page.getByRole('button', { name: 'Xóa người dùng', exact: true }).click();
   await expect(page.getByText('Chưa xác định được kết quả')).toBeVisible({ timeout: 8000 });
   await page.getByRole('button', { name: 'Kiểm tra lại' }).click();

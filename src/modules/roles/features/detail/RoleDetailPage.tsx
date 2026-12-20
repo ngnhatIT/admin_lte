@@ -88,6 +88,7 @@ export default function RoleDetailPage() {
             <RecordHeader
               back={{ to: '/roles', label: t('detail.back') }}
               title={name ?? ''}
+              shortcut={{ type: 'roles', id: r.id }}
               actions={
                 !r.system && (
                   <Authorized permission="roles.delete">

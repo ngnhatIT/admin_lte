@@ -1,0 +1,93 @@
+import { useQuery } from '@tanstack/react-query';
+import { Bell } from 'lucide-react';
+import { Link } from 'react-router';
+import { useTranslation } from 'react-i18next';
+import { useFormat } from '@/foundation/platform/i18n';
+import { DropdownMenu } from '@/foundation/ui/overlay/DropdownMenu';
+import { notificationsService } from './api';
+import { messageOf, targetOf } from './message';
+import { NOTIFICATIONS_KEY, useMarkRead, useNotificationsSync } from './sync';
+
+/** Chuông ở header: 10 thông báo mới nhất, polling 30s, đánh dấu đã đọc (design §5.5). */
+export function NotificationBell() {
+  const { t } = useTranslation('notifications');
+  const fmt = useFormat();
+  useNotificationsSync();
+  const markRead = useMarkRead();
+  const q = useQuery({
+    queryKey: [...NOTIFICATIONS_KEY, 'bell'],
+    queryFn: ({ signal }) => notificationsService.list({ filter: 'all', size: 10 }, signal),
+    refetchInterval: 30_000,
+  });
+  const unread = q.data?.unreadCount ?? 0;
+
+  return (
+    <DropdownMenu.Root>
+      <DropdownMenu.Trigger
+        aria-label={unread ? t('bell.labelUnread', { count: unread }) : t('bell.label')}
+        className="text-text hover:bg-surface-muted relative grid size-10 shrink-0 place-items-center rounded-md"
+      >
+        <Bell aria-hidden className="size-5" />
+        {unread > 0 && (
+          <span
+            aria-hidden
+            className="bg-solid-danger text-on-solid-danger absolute top-1 right-0.5 min-w-4 rounded-full px-1 text-center text-[10px] leading-4 font-semibold tabular-nums"
+          >
+            {unread > 99 ? '99+' : unread}
+          </span>
+        )}
+      </DropdownMenu.Trigger>
+      <DropdownMenu.Content align="end" className="w-80 max-w-[calc(100vw-1rem)]">
+        <DropdownMenu.Label>
+          {unread ? t('bell.titleUnread', { count: unread }) : t('bell.title')}
+        </DropdownMenu.Label>
+        {q.isPending ? (
+          <DropdownMenu.Item disabled>{t('load.loading')}</DropdownMenu.Item>
+        ) : q.isError ? (
+          <DropdownMenu.Item disabled>{t('bell.error')}</DropdownMenu.Item>
+        ) : q.data.rows.length === 0 ? (
+          <DropdownMenu.Item disabled>{t('empty.title')}</DropdownMenu.Item>
+        ) : (
+          q.data.rows.map((n) => (
+            <DropdownMenu.Item
+              key={n.id}
+              asChild
+              className="h-auto items-start py-2"
+              onSelect={() => {
+                if (!n.read) markRead.mutate({ ids: [n.id] });
+              }}
+            >
+              <Link to={targetOf(n)}>
+                <span
+                  aria-hidden
+                  className={`mt-1.5 size-2 shrink-0 rounded-full ${n.read ? '' : 'bg-solid-primary'}`}
+                />
+                <span className="flex min-w-0 flex-col">
+                  <span className={`break-words ${n.read ? '' : 'font-semibold'}`}>
+                    {!n.read && <span className="sr-only">{t('unread')}: </span>}
+                    {messageOf(t, n)}
+                  </span>
+                  <span className="text-text-secondary text-xs">{fmt.dateTime(n.at)}</span>
+                </span>
+              </Link>
+            </DropdownMenu.Item>
+          ))
+        )}
+        <DropdownMenu.Separator />
+        {markRead.isError && (
+          <DropdownMenu.Item disabled className="text-danger-fg">
+            {t('markFailed')}
+          </DropdownMenu.Item>
+        )}
+        <DropdownMenu.Item disabled={!unread} onSelect={() => markRead.mutate({ all: true })}>
+          {t('markAll')}
+        </DropdownMenu.Item>
+        <DropdownMenu.Item asChild>
+          <Link to="/notifications" className="text-primary-text">
+            {t('bell.viewAll')}
+          </Link>
+        </DropdownMenu.Item>
+      </DropdownMenu.Content>
+    </DropdownMenu.Root>
+  );
+}

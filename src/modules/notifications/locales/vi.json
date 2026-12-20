@@ -1,0 +1,47 @@
+{
+  "title": "Thông báo",
+  "list": "{{count}} thông báo",
+  "unread": "Chưa đọc",
+  "markAll": "Đánh dấu tất cả đã đọc",
+  "markOne": "Đánh dấu đã đọc",
+  "markFailed": "Không đánh dấu được do lỗi hệ thống. Vui lòng thử lại.",
+  "bell": {
+    "label": "Thông báo",
+    "labelUnread": "Thông báo ({{count}} chưa đọc)",
+    "title": "Thông báo",
+    "titleUnread": "{{count}} thông báo chưa đọc",
+    "error": "Không tải được thông báo.",
+    "viewAll": "Xem tất cả thông báo"
+  },
+  "filter": { "label": "Hiển thị", "all": "Tất cả", "unread": "Chưa đọc", "read": "Đã đọc" },
+  "empty": { "title": "Không có thông báo.", "filtered": "Không có thông báo nào ở mục này." },
+  "pager": {
+    "label": "Phân trang",
+    "prev": "Trang trước",
+    "next": "Trang sau",
+    "status": "Trang {{page}}/{{pages}}"
+  },
+  "kind": {
+    "own-role-changed": "{{actor}} đã cập nhật vai trò {{ref}} của bạn",
+    "created": "{{actor}} đã tạo {{resource}} {{ref}}",
+    "deleted": "{{actor}} đã xóa {{resource}} {{ref}}",
+    "denied": "{{actor}} bị từ chối một thao tác trên {{resource}}"
+  },
+  "resource": {
+    "users": "người dùng",
+    "roles": "vai trò",
+    "products": "sản phẩm",
+    "session": "phiên đăng nhập",
+    "settings": "cài đặt"
+  },
+  "load": {
+    "loading": "Đang tải thông báo",
+    "notFound": "Không tìm thấy thông báo.",
+    "notFoundHint": "Hãy tải lại trang.",
+    "forbidden": "Bạn không có quyền xem thông báo.",
+    "error": "Không tải được thông báo.",
+    "errorHint": "Vui lòng thử lại sau.",
+    "retry": "Thử lại",
+    "reference": "Mã tham chiếu"
+  }
+}

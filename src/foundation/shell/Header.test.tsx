@@ -126,4 +126,18 @@ describe('Header', () => {
     );
     expect(getTheme()).toBe('light');
   });
+
+  it('có onSearch: ô nhập gửi từ khóa đã cắt khoảng trắng khi Enter; rỗng thì không gửi; actions hiện trên header', async () => {
+    const user = userEvent.setup();
+    const got: string[] = [];
+    setup({ onSearch: (q: string) => got.push(q), actions: <button type="button">Chuông</button> });
+    const box = await screen.findByRole('textbox', { name: 'Tìm trong hệ thống' });
+    await user.type(box, '   {Enter}');
+    expect(got).toEqual([]);
+    await user.type(box, '  Nguyễn {Enter}');
+    expect(got).toEqual(['Nguyễn']);
+    expect(
+      within(screen.getByRole('banner')).getByRole('button', { name: 'Chuông' }),
+    ).toBeVisible();
+  });
 });

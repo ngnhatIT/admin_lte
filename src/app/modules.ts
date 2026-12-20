@@ -2,9 +2,11 @@
 import type { ModuleManifest } from '@/foundation/platform/registry';
 import { accountManifest } from '@/modules/account';
 import { auditManifest } from '@/modules/audit';
+import { notificationsManifest } from '@/modules/notifications';
 import { overviewManifest } from '@/modules/overview';
 import { productsManifest } from '@/modules/products';
 import { rolesManifest } from '@/modules/roles';
+import { searchManifest } from '@/modules/search';
 import { settingsManifest } from '@/modules/settings';
 import { usersManifest } from '@/modules/users';
 
@@ -16,4 +18,6 @@ export const manifests: ModuleManifest[] = [
   rolesManifest,
   auditManifest,
   accountManifest,
+  notificationsManifest,
+  searchManifest,
 ];

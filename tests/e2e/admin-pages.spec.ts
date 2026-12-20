@@ -93,7 +93,7 @@ test('Sản phẩm: tạo (SKU số 0 đầu, giá decimal chuỗi) → xem → 
   await page.getByRole('button', { name: 'Lưu', exact: true }).click();
   await expect(page).toHaveURL(/\/products\/p\d+$/);
   await expect(page.getByText('Đã tạo sản phẩm.')).toBeVisible();
-  await expect(page.locator('h1 + p')).toHaveText('00098765');
+  await expect(page.locator('[data-record-code]')).toHaveText('00098765');
   await expect(
     page.locator('dl > div', { has: page.locator('dt', { hasText: /^Đơn giá$/ }) }).locator('dd'),
   ).toHaveText('0.500');
@@ -188,7 +188,7 @@ test('Chi tiết sản phẩm: xóa phải gõ đúng SKU, xóa xong về danh s
   page,
 }) => {
   await go(page, '/products/p1');
-  const sku = await page.locator('h1 + p').innerText();
+  const sku = await page.locator('[data-record-code]').innerText();
   await page.getByRole('button', { name: 'Xóa', exact: true }).click();
   const dialog = page.getByRole('alertdialog');
   const confirm = dialog.getByRole('button', { name: 'Xóa sản phẩm' });

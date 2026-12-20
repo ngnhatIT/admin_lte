@@ -1,0 +1,25 @@
+{
+  "title": "Tìm kiếm",
+  "input": "Từ khóa",
+  "submit": "Tìm",
+  "prompt": "Nhập từ khóa để tìm người dùng, sản phẩm, vai trò.",
+  "summary": "{{count}} kết quả cho \"{{q}}\"",
+  "none": "Không có kết quả cho \"{{q}}\".",
+  "noneHint": "Thử từ khóa khác, mã hoặc email.",
+  "all": "Xem tất cả {{count}} {{type}}",
+  "type": {
+    "users": "Người dùng",
+    "products": "Sản phẩm",
+    "roles": "Vai trò"
+  },
+  "load": {
+    "loading": "Đang tìm",
+    "notFound": "Không tìm thấy.",
+    "notFoundHint": "Thử từ khóa khác.",
+    "forbidden": "Bạn không có quyền tìm kiếm.",
+    "error": "Không tìm được do lỗi hệ thống.",
+    "errorHint": "Vui lòng thử lại sau.",
+    "retry": "Thử lại",
+    "reference": "Mã tham chiếu"
+  }
+}

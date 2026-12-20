@@ -132,4 +132,32 @@ describe('Sidebar', () => {
     expect(screen.getByRole('link', { name })).toHaveAttribute('href', '/account');
     expect(screen.queryByRole('button', { name: 'Đăng xuất' })).not.toBeInTheDocument();
   });
+
+  it('Yêu thích/Gần đây: hiện nhóm có mục, ẩn nhóm rỗng, lọc theo ô lọc, ẩn khi thu gọn', async () => {
+    const user = userEvent.setup();
+    const shortcuts = {
+      favorites: [{ to: '/users/u1', label: 'Nguyễn Văn An' }],
+      recent: [],
+    };
+    const { unmount } = render(
+      <MemoryRouter initialEntries={['/']}>
+        <Sidebar navigation={navigation} collapsed={false} shortcuts={shortcuts} />
+      </MemoryRouter>,
+    );
+    const fav = screen.getByRole('group', { name: 'Yêu thích' });
+    expect(within(fav).getByRole('link', { name: 'Nguyễn Văn An' })).toHaveAttribute(
+      'href',
+      '/users/u1',
+    );
+    expect(screen.queryByRole('group', { name: 'Gần đây' })).not.toBeInTheDocument();
+    await user.type(screen.getByRole('searchbox', { name: 'Lọc menu' }), 'zzz');
+    expect(screen.queryByRole('group', { name: 'Yêu thích' })).not.toBeInTheDocument();
+    unmount();
+    render(
+      <MemoryRouter initialEntries={['/']}>
+        <Sidebar navigation={navigation} collapsed shortcuts={shortcuts} />
+      </MemoryRouter>,
+    );
+    expect(screen.queryByRole('group', { name: 'Yêu thích' })).not.toBeInTheDocument();
+  });
 });
