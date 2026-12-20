@@ -1,0 +1,51 @@
+{
+  "title": "Reports",
+  "export": "Export CSV",
+  "range": "From {{from}} to {{to}}",
+  "period": {
+    "label": "Period",
+    "month": "This month",
+    "quarter": "This quarter",
+    "year": "This year"
+  },
+  "metric": {
+    "newUsers": "New users",
+    "productsByCategory": "Products by category",
+    "productsByStatus": "Products by status",
+    "actionsByType": "Actions by type"
+  },
+  "table": {
+    "title": "Data",
+    "metric": "Metric",
+    "group": "Group",
+    "value": "Value"
+  },
+  "category": {
+    "hardware": "Hardware",
+    "software": "Software",
+    "service": "Service",
+    "supplies": "Supplies"
+  },
+  "status": {
+    "active": "Active",
+    "discontinued": "Discontinued"
+  },
+  "action": {
+    "sign-in": "Sign in",
+    "sign-out": "Sign out",
+    "create": "Create",
+    "update": "Update",
+    "delete": "Delete",
+    "lock": "Lock"
+  },
+  "load": {
+    "loading": "Loading report",
+    "notFound": "Report not found.",
+    "notFoundHint": "Please reload the page.",
+    "forbidden": "You do not have permission to view reports.",
+    "error": "Could not load the report.",
+    "errorHint": "Please try again later.",
+    "retry": "Retry",
+    "reference": "Reference"
+  }
+}

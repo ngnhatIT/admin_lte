@@ -26,7 +26,8 @@
     "products": "Sản phẩm",
     "settings": "Cài đặt",
     "roles": "Vai trò và quyền",
-    "audit": "Nhật ký hoạt động"
+    "audit": "Nhật ký hoạt động",
+    "reports": "Báo cáo"
   },
   "action": {
     "read": "Xem",
@@ -45,5 +46,24 @@
     "dark": "Tối",
     "system": "Theo hệ thống"
   },
-  "prefsLink": "Cài đặt giao diện"
+  "prefsLink": "Cài đặt giao diện",
+  "tabs": {
+    "label": "Hồ sơ",
+    "info": "Thông tin",
+    "activity": "Hoạt động của tôi",
+    "permissions": "Quyền"
+  },
+  "avatar": {
+    "upload": "Tải ảnh đại diện",
+    "change": "Đổi ảnh",
+    "remove": "Gỡ ảnh",
+    "hint": "PNG hoặc JPEG, tối đa 1 MB.",
+    "reference": "Mã tham chiếu",
+    "error": {
+      "type": "Chỉ nhận ảnh PNG hoặc JPEG.",
+      "size": "Ảnh vượt quá 1 MB.",
+      "read": "Không đọc được tệp ảnh.",
+      "system": "Không lưu được ảnh do lỗi hệ thống. Vui lòng thử lại."
+    }
+  }
 }

@@ -137,6 +137,12 @@
       "failedBody": "Trạng thái chưa thay đổi. Hãy thử lại.",
       "unknownTitle": "Chưa xác định được kết quả",
       "unknownBody": "Hệ thống chưa phản hồi nên chưa rõ trạng thái đã đổi hay chưa. Đừng thử lại ngay; hãy tải lại trang để kiểm tra."
+    },
+    "tabs": {
+      "label": "Chi tiết người dùng",
+      "info": "Thông tin",
+      "activity": "Hoạt động",
+      "permissions": "Quyền"
     }
   },
   "conflict": {

@@ -5,6 +5,7 @@ import { auditManifest } from '@/modules/audit';
 import { notificationsManifest } from '@/modules/notifications';
 import { overviewManifest } from '@/modules/overview';
 import { productsManifest } from '@/modules/products';
+import { reportsManifest } from '@/modules/reports';
 import { rolesManifest } from '@/modules/roles';
 import { searchManifest } from '@/modules/search';
 import { settingsManifest } from '@/modules/settings';
@@ -14,6 +15,7 @@ export const manifests: ModuleManifest[] = [
   overviewManifest,
   usersManifest,
   productsManifest,
+  reportsManifest,
   settingsManifest,
   rolesManifest,
   auditManifest,

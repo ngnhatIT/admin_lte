@@ -1,0 +1,51 @@
+{
+  "title": "Báo cáo",
+  "export": "Xuất CSV",
+  "range": "Từ {{from}} đến {{to}}",
+  "period": {
+    "label": "Kỳ",
+    "month": "Tháng này",
+    "quarter": "Quý này",
+    "year": "Năm nay"
+  },
+  "metric": {
+    "newUsers": "Người dùng mới",
+    "productsByCategory": "Sản phẩm theo danh mục",
+    "productsByStatus": "Sản phẩm theo trạng thái",
+    "actionsByType": "Thao tác theo loại"
+  },
+  "table": {
+    "title": "Số liệu",
+    "metric": "Chỉ số",
+    "group": "Nhóm",
+    "value": "Giá trị"
+  },
+  "category": {
+    "hardware": "Phần cứng",
+    "software": "Phần mềm",
+    "service": "Dịch vụ",
+    "supplies": "Vật tư"
+  },
+  "status": {
+    "active": "Đang bán",
+    "discontinued": "Ngừng bán"
+  },
+  "action": {
+    "sign-in": "Đăng nhập",
+    "sign-out": "Đăng xuất",
+    "create": "Tạo",
+    "update": "Sửa",
+    "delete": "Xóa",
+    "lock": "Khóa"
+  },
+  "load": {
+    "loading": "Đang tải báo cáo",
+    "notFound": "Không tìm thấy báo cáo.",
+    "notFoundHint": "Hãy tải lại trang.",
+    "forbidden": "Bạn không có quyền xem báo cáo.",
+    "error": "Không tải được báo cáo.",
+    "errorHint": "Vui lòng thử lại sau.",
+    "retry": "Thử lại",
+    "reference": "Mã tham chiếu"
+  }
+}

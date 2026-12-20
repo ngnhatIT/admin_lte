@@ -4,14 +4,17 @@ import { Link, useLocation, useNavigate, useParams } from 'react-router';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
 import { useTabLabel } from '@/foundation/shell';
-import { Authorized } from '@/foundation/platform/auth';
+import { Authorized, useAuthorization } from '@/foundation/platform/auth';
+import { cardCls } from '@/foundation/ui/display/cardStyles';
+import { Tabs } from '@/foundation/ui/display/Tabs';
+import { AuditTimeline } from '@/modules/audit';
+import { RolePermissionList } from '@/modules/roles';
 import { isApiError } from '@/foundation/platform/api';
 import { useFormat } from '@/foundation/platform/i18n';
 import { Button } from '@/foundation/ui/action/Button';
 import { buttonClasses } from '@/foundation/ui/action/buttonStyles';
 import { StatusBadge } from '@/foundation/ui/display/StatusBadge';
 import {
-  DetailSection,
   FactStrip,
   FieldList,
   RecordHeader,
@@ -33,6 +36,7 @@ export default function UserDetailPage() {
   const { t } = useTranslation('users');
   const roles = useRoles();
   const fmt = useFormat();
+  const { can } = useAuthorization();
   const navigate = useNavigate();
   const qc = useQueryClient();
   const { id = '' } = useParams();
@@ -232,27 +236,73 @@ export default function UserDetailPage() {
 
             <RecordLayout
               main={
-                <>
-                  <DetailSection title={t('detail.sections.contact')}>
-                    <FieldList
-                      rows={[
-                        { label: t('columns.email'), value: u.email },
-                        {
-                          label: t('columns.birthDate'),
-                          value: u.birthDate ? fmt.date(u.birthDate) : null,
-                        },
-                      ]}
-                    />
-                  </DetailSection>
-                  <DetailSection title={t('detail.sections.history')}>
-                    <FieldList
-                      rows={[
-                        { label: t('detail.created'), value: fmt.dateTime(u.createdAt) },
-                        { label: t('detail.updated'), value: fmt.dateTime(u.updatedAt) },
-                      ]}
-                    />
-                  </DetailSection>
-                </>
+                <section aria-label={t('detail.tabs.label')} className={cardCls}>
+                  <Tabs
+                    label={t('detail.tabs.label')}
+                    tabs={[
+                      {
+                        id: 'info',
+                        label: t('detail.tabs.info'),
+                        content: (
+                          <div className="flex flex-col gap-4">
+                            <div>
+                              <h2 className="text-text text-sm font-semibold">
+                                {t('detail.sections.contact')}
+                              </h2>
+                              <FieldList
+                                rows={[
+                                  { label: t('columns.email'), value: u.email },
+                                  {
+                                    label: t('columns.birthDate'),
+                                    value: u.birthDate ? fmt.date(u.birthDate) : null,
+                                  },
+                                ]}
+                              />
+                            </div>
+                            <div>
+                              <h2 className="text-text text-sm font-semibold">
+                                {t('detail.sections.history')}
+                              </h2>
+                              <FieldList
+                                rows={[
+                                  { label: t('detail.created'), value: fmt.dateTime(u.createdAt) },
+                                  { label: t('detail.updated'), value: fmt.dateTime(u.updatedAt) },
+                                ]}
+                              />
+                            </div>
+                          </div>
+                        ),
+                      },
+                      // Tab chỉ có khi đủ quyền xem dữ liệu nguồn (nhật ký, vai trò).
+                      ...(can('audit.read')
+                        ? [
+                            {
+                              id: 'activity',
+                              label: t('detail.tabs.activity'),
+                              content: (
+                                <AuditTimeline
+                                  source={{
+                                    kind: 'record',
+                                    resourceType: 'users',
+                                    resourceRef: u.code,
+                                  }}
+                                />
+                              ),
+                            },
+                          ]
+                        : []),
+                      ...(can('roles.read')
+                        ? [
+                            {
+                              id: 'permissions',
+                              label: t('detail.tabs.permissions'),
+                              content: <RolePermissionList roleId={u.role} />,
+                            },
+                          ]
+                        : []),
+                    ]}
+                  />
+                </section>
               }
               aside={
                 peers.data && (

@@ -24,6 +24,7 @@ test('Hồ sơ của tôi: mở từ tên ở chân sidebar, liệt kê quyền 
   await expect(page).toHaveURL(/\/account$/);
   await h1(page, 'Quản trị viên');
   await expect(page.getByText('admin@eaf-demo.vn').first()).toBeVisible();
+  await page.getByRole('tab', { name: 'Quyền' }).click(); // Hồ sơ v2: quyền nằm trong tab
   await expect(page.getByText('Xem, Tạo, Sửa, Xóa, Khóa')).toBeVisible(); // Người dùng
 });
 
@@ -33,6 +34,8 @@ test('Hồ sơ của tôi: Viewer chỉ thấy quyền xem và không có nút C
   await go(page, '/account', 'viewer');
   await h1(page, 'Lê Chỉ Xem');
   await expect(page.getByRole('link', { name: 'Cài đặt giao diện' })).toHaveCount(0);
+  await page.getByRole('tab', { name: 'Quyền' }).click();
+  await expect(page.getByText('Xem', { exact: true }).first()).toBeVisible();
   await expect(page.getByText('Xem, Tạo')).toHaveCount(0);
 });
 

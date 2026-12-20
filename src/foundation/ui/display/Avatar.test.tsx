@@ -16,9 +16,12 @@ describe('initials', () => {
 });
 
 describe('Avatar', () => {
-  it('có ảnh thì dùng img với alt là tên', () => {
-    render(<Avatar name="Lê Chi" src="/a.png" />);
-    expect(screen.getByRole('img', { name: 'Lê Chi' })).toHaveAttribute('src', '/a.png');
+  it('có ảnh thì dùng img trang trí (alt rỗng) vì tên đã đứng cạnh; không đọc tên hai lần', () => {
+    const { container } = render(<Avatar name="Lê Chi" src="/a.png" />);
+    const img = container.querySelector('img[data-avatar]');
+    expect(img).toHaveAttribute('src', '/a.png');
+    expect(img).toHaveAttribute('alt', '');
+    expect(screen.queryByRole('img', { name: 'Lê Chi' })).not.toBeInTheDocument();
   });
   it('không ảnh thì hiện chữ cái đầu, cùng tên cùng màu', () => {
     const { container } = render(

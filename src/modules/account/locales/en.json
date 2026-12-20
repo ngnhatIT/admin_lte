@@ -26,7 +26,8 @@
     "products": "Products",
     "settings": "Settings",
     "roles": "Roles and permissions",
-    "audit": "Activity log"
+    "audit": "Activity log",
+    "reports": "Reports"
   },
   "action": {
     "read": "View",
@@ -45,5 +46,24 @@
     "dark": "Dark",
     "system": "System"
   },
-  "prefsLink": "Display settings"
+  "prefsLink": "Display settings",
+  "tabs": {
+    "label": "Profile",
+    "info": "Information",
+    "activity": "My activity",
+    "permissions": "Permissions"
+  },
+  "avatar": {
+    "upload": "Upload profile picture",
+    "change": "Change picture",
+    "remove": "Remove picture",
+    "hint": "PNG or JPEG, up to 1 MB.",
+    "reference": "Reference",
+    "error": {
+      "type": "Only PNG or JPEG images are accepted.",
+      "size": "The image is larger than 1 MB.",
+      "read": "Could not read the image file.",
+      "system": "Could not save the picture due to a system error. Please try again."
+    }
+  }
 }

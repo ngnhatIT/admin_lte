@@ -1,3 +1,5 @@
+import { accountHandlers } from './account';
+import { reportsHandlers } from './reports';
 import { auditHandlers } from './audit';
 import { notificationsHandlers } from './notifications';
 import { searchHandlers } from './search';
@@ -16,4 +18,6 @@ export const handlers = [
   ...auditHandlers,
   ...notificationsHandlers,
   ...searchHandlers,
+  ...accountHandlers,
+  ...reportsHandlers,
 ];

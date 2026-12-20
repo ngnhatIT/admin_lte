@@ -24,6 +24,9 @@ export interface AuditListQuery {
   search?: string;
   action?: AuditAction;
   result?: AuditResult;
+  /** Lọc đúng bản ghi (tab Hoạt động của trang chi tiết). */
+  resourceType?: AuditResource;
+  resourceRef?: string;
   /** "field:asc|desc". */
   sort?: string;
   page?: number;

@@ -26,7 +26,8 @@
     "products": "製品",
     "settings": "設定",
     "roles": "役割と権限",
-    "audit": "操作履歴"
+    "audit": "操作履歴",
+    "reports": "レポート"
   },
   "action": {
     "read": "閲覧",
@@ -45,5 +46,24 @@
     "dark": "ダーク",
     "system": "システム設定に従う"
   },
-  "prefsLink": "表示設定"
+  "prefsLink": "表示設定",
+  "tabs": {
+    "label": "プロフィール",
+    "info": "情報",
+    "activity": "自分のアクティビティ",
+    "permissions": "権限"
+  },
+  "avatar": {
+    "upload": "プロフィール画像をアップロード",
+    "change": "画像を変更",
+    "remove": "画像を削除",
+    "hint": "PNG または JPEG、最大 1 MB。",
+    "reference": "参照コード",
+    "error": {
+      "type": "PNG または JPEG の画像のみ使用できます。",
+      "size": "画像が 1 MB を超えています。",
+      "read": "画像ファイルを読み込めませんでした。",
+      "system": "システムエラーのため画像を保存できませんでした。再度お試しください。"
+    }
+  }
 }

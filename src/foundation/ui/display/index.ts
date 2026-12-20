@@ -11,3 +11,4 @@ export { Avatar, initials, type AvatarProps } from './Avatar';
 export { StatBox, type StatBoxProps } from './StatBox';
 export { Timeline, type TimelineItem } from './Timeline';
 export type { StatBoxTone } from './solidTones';
+export { Tabs, type TabItem, type TabsProps } from './Tabs';

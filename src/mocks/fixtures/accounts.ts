@@ -35,6 +35,7 @@ export const accounts: MockAccount[] = [
       'roles.update',
       'roles.delete',
       'audit.read',
+      'reports.read',
     ],
   },
   {
@@ -51,6 +52,7 @@ export const accounts: MockAccount[] = [
       'products.create',
       'products.update',
       'settings.read',
+      'reports.read',
     ],
   },
   {

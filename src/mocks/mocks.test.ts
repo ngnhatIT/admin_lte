@@ -249,3 +249,47 @@ test('tra nhãn: bản ghi đã xóa hoặc loại không có quyền thì khôn
   });
   expect(after.items).toEqual([]);
 });
+
+// ---- Bước 37: báo cáo, ảnh đại diện, hoạt động của tôi ----
+test('báo cáo: kỳ tháng nhóm theo ngày tới hôm nay, quý/năm theo tháng; Manager xem được, Viewer bị 403', async () => {
+  const { periodRange } = await import('./handlers/reports');
+  const now = new Date(2026, 11, 20, 10);
+  expect(periodRange('month', now).keys).toHaveLength(20);
+  expect(periodRange('quarter', now).keys).toEqual(['2026-10', '2026-11', '2026-12']);
+  expect(periodRange('year', now).keys).toHaveLength(12);
+  mockSession.set('a2');
+  const r = await api.get<{ productsByCategory: { count: number }[] }>('/reports', {
+    query: { period: 'year' },
+  });
+  expect(r.productsByCategory.reduce((n, b) => n + b.count, 0)).toBe(320);
+  mockSession.set('a4');
+  await expect(api.get('/reports', { query: { period: 'year' } })).rejects.toMatchObject({
+    category: 'forbidden',
+  });
+});
+
+test('ảnh đại diện: server kiểm chữ ký PNG/JPEG và ≤ 1 MB, không tin MIME khai báo', async () => {
+  const { checkAvatar } = await import('./handlers/account');
+  const png = `data:image/png;base64,${btoa(String.fromCharCode(0x89, 0x50, 0x4e, 0x47, 0, 0, 0, 0))}`;
+  expect(checkAvatar(png)).toBe('ok');
+  expect(checkAvatar(png.replace('image/png', 'image/jpeg'))).toBe('type'); // khai JPEG nhưng là PNG
+  expect(checkAvatar('data:image/gif;base64,R0lGODlh')).toBe('type');
+  expect(checkAvatar(`data:image/png;base64,iVBORw${'A'.repeat(1_400_000)}`)).toBe('size');
+  await api.post('/account/avatar', { dataUrl: png });
+  expect(await api.get('/account/avatar')).toEqual({ url: png });
+  await expect(
+    api.post('/account/avatar', { dataUrl: 'javascript:alert(1)' }),
+  ).rejects.toMatchObject({
+    category: 'validation',
+  });
+  await api.delete('/account/avatar');
+  expect(await api.get('/account/avatar')).toEqual({ url: null });
+});
+
+test('hoạt động của tôi: chỉ sự kiện của chính mình, không cần audit.read', async () => {
+  mockSession.set('a4');
+  const { rows } = await api.get<{ rows: { actor: string }[] }>('/account/activity', {
+    query: { limit: 50 },
+  });
+  expect(rows.every((e) => e.actor === 'Lê Chỉ Xem')).toBe(true);
+});

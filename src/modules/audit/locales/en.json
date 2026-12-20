@@ -49,5 +49,18 @@
     "viewer": "Viewer",
     "active": "Active",
     "locked": "Locked"
+  },
+  "timeline": {
+    "empty": "No activity yet."
+  },
+  "load": {
+    "loading": "Loading activity",
+    "notFound": "Not found.",
+    "notFoundHint": "Please reload the page.",
+    "forbidden": "You do not have permission to view the activity log.",
+    "error": "Could not load activity.",
+    "errorHint": "Please try again later.",
+    "retry": "Retry",
+    "reference": "Reference"
   }
 }

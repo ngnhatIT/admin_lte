@@ -5,19 +5,19 @@ import { buttonClasses } from '@/foundation/ui/action/buttonStyles';
 import { Authorized, useSession } from '@/foundation/platform/auth';
 import { getLanguage } from '@/foundation/platform/i18n';
 import { getTheme } from '@/foundation/design-system/theme';
-import {
-  DetailSection,
-  FactStrip,
-  FieldList,
-  RecordHeader,
-  RecordLayout,
-} from '@/foundation/templates';
+import { FactStrip, FieldList, RecordHeader } from '@/foundation/templates';
+import { cardCls } from '@/foundation/ui/display/cardStyles';
+import { Tabs } from '@/foundation/ui/display/Tabs';
+import { AuditTimeline } from '@/modules/audit';
+import { useMyAvatar } from '../../api/avatar';
+import { AvatarField } from './AvatarField';
 
 const ACTION_ORDER = ['read', 'create', 'update', 'delete', 'lock'];
 
 export default function AccountPage() {
   const { t } = useTranslation('account');
   const { session } = useSession();
+  const avatar = useMyAvatar();
   if (!session) return null;
   const { user, permissions } = session;
 
@@ -34,7 +34,7 @@ export default function AccountPage() {
       <RecordHeader
         title={user.name}
         code={user.email}
-        avatar={{ name: user.name }}
+        avatar={{ name: user.name, src: avatar }}
         actions={
           <Authorized permission="settings.read">
             {() => (
@@ -53,31 +53,48 @@ export default function AccountPage() {
           { label: t('facts.theme'), value: t(`theme.${getTheme()}`) },
         ]}
       />
-      <RecordLayout
-        main={
-          <>
-            <DetailSection title={t('sections.account')}>
-              <FieldList
-                rows={[
-                  { label: t('fields.name'), value: user.name },
-                  { label: t('fields.email'), value: user.email },
-                ]}
-              />
-            </DetailSection>
-            <DetailSection title={t('sections.permissions')}>
-              <FieldList
-                rows={[...byResource.entries()].map(([res, acts]) => ({
-                  label: t(`resource.${res}`, { defaultValue: res }),
-                  value: [...acts]
-                    .sort((a, b) => rank(a) - rank(b))
-                    .map((a) => t(`action.${a}`, { defaultValue: a }))
-                    .join(', '),
-                }))}
-              />
-            </DetailSection>
-          </>
-        }
-      />
+      <section aria-label={t('tabs.label')} className={cardCls}>
+        <Tabs
+          label={t('tabs.label')}
+          tabs={[
+            {
+              id: 'info',
+              label: t('tabs.info'),
+              content: (
+                <div className="flex flex-col gap-5">
+                  <AvatarField name={user.name} />
+                  <FieldList
+                    rows={[
+                      { label: t('fields.name'), value: user.name },
+                      { label: t('fields.email'), value: user.email },
+                    ]}
+                  />
+                </div>
+              ),
+            },
+            {
+              id: 'activity',
+              label: t('tabs.activity'),
+              content: <AuditTimeline source={{ kind: 'mine' }} />,
+            },
+            {
+              id: 'permissions',
+              label: t('tabs.permissions'),
+              content: (
+                <FieldList
+                  rows={[...byResource.entries()].map(([res, acts]) => ({
+                    label: t(`resource.${res}`, { defaultValue: res }),
+                    value: [...acts]
+                      .sort((a, b) => rank(a) - rank(b))
+                      .map((a) => t(`action.${a}`, { defaultValue: a }))
+                      .join(', '),
+                  }))}
+                />
+              ),
+            },
+          ]}
+        />
+      </section>
     </div>
   );
 }

@@ -17,7 +17,8 @@
     "products": "Sản phẩm",
     "settings": "Cài đặt",
     "roles": "Vai trò và quyền",
-    "audit": "Nhật ký hoạt động"
+    "audit": "Nhật ký hoạt động",
+    "reports": "Báo cáo"
   },
   "action": {
     "read": "Xem",
@@ -85,5 +86,6 @@
     "unknownTitle": "Chưa xác định được kết quả",
     "unknownBody": "Hệ thống chưa phản hồi nên chưa rõ vai trò đã bị xóa hay chưa. Đừng xóa lại; hãy kiểm tra lại kết quả.",
     "check": "Kiểm tra lại"
-  }
+  },
+  "permissionsEmpty": "Vai trò này chưa được cấp quyền nào."
 }

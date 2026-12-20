@@ -49,5 +49,18 @@
     "viewer": "Chỉ xem",
     "active": "Hoạt động",
     "locked": "Đã khóa"
+  },
+  "timeline": {
+    "empty": "Chưa có hoạt động nào."
+  },
+  "load": {
+    "loading": "Đang tải nhật ký",
+    "notFound": "Không tìm thấy.",
+    "notFoundHint": "Hãy tải lại trang.",
+    "forbidden": "Bạn không có quyền xem nhật ký.",
+    "error": "Không tải được nhật ký.",
+    "errorHint": "Vui lòng thử lại sau.",
+    "retry": "Thử lại",
+    "reference": "Mã tham chiếu"
   }
 }

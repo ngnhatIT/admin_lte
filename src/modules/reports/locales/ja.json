@@ -1,0 +1,51 @@
+{
+  "title": "レポート",
+  "export": "CSV をエクスポート",
+  "range": "{{from}} ～ {{to}}",
+  "period": {
+    "label": "期間",
+    "month": "今月",
+    "quarter": "今四半期",
+    "year": "今年"
+  },
+  "metric": {
+    "newUsers": "新規ユーザー",
+    "productsByCategory": "カテゴリ別商品",
+    "productsByStatus": "ステータス別商品",
+    "actionsByType": "種類別操作"
+  },
+  "table": {
+    "title": "データ",
+    "metric": "指標",
+    "group": "区分",
+    "value": "値"
+  },
+  "category": {
+    "hardware": "ハードウェア",
+    "software": "ソフトウェア",
+    "service": "サービス",
+    "supplies": "消耗品"
+  },
+  "status": {
+    "active": "販売中",
+    "discontinued": "販売終了"
+  },
+  "action": {
+    "sign-in": "ログイン",
+    "sign-out": "ログアウト",
+    "create": "作成",
+    "update": "更新",
+    "delete": "削除",
+    "lock": "ロック"
+  },
+  "load": {
+    "loading": "レポートを読み込み中",
+    "notFound": "レポートが見つかりません。",
+    "notFoundHint": "ページを再読み込みしてください。",
+    "forbidden": "レポートを表示する権限がありません。",
+    "error": "レポートを読み込めませんでした。",
+    "errorHint": "しばらくしてから再度お試しください。",
+    "retry": "再試行",
+    "reference": "参照コード"
+  }
+}

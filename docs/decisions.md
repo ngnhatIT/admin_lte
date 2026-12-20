@@ -136,3 +136,6 @@
 - Đã chọn: thông báo suy từ nhật ký phía server mock, người nhận theo quy tắc design §5.5 (a)/(b); chỉ 5 sự kiện sẵn có mới nhất là chưa đọc vì tránh chuông báo hàng trăm (đổi được sau).
 - Đã chọn: Yêu thích/Gần đây lưu localStorage `eaf.shortcuts.<userId>` chỉ `{type,id}`, nhãn tra qua `/lookup` vì design §5.5 cấm lưu tên (WS-11/SEC-01) (đổi được sau).
 - Đã chọn: shell nhận chuông/tìm kiếm/shortcut qua prop do `src/app` ghép vì foundation không được import module (đổi được sau).
+- Đã chọn: Tabs tự viết theo mẫu WAI-ARIA thay vì thêm `@radix-ui/react-tabs` vì chỉ ~80 dòng và không thêm dependency (đổi được sau).
+- Đã chọn: số liệu sản phẩm trong Báo cáo là ảnh chụp hiện tại vì sản phẩm chưa có ngày tạo (đổi được sau).
+- Đã chọn: ảnh đại diện gửi dạng data URL, server mock kiểm chữ ký PNG/JPEG và ≤ 1 MB, giữ trong bộ nhớ vì design §5.5 "chỉ giữ ở mock DB" (đổi được sau).

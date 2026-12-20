@@ -17,7 +17,8 @@
     "products": "製品",
     "settings": "設定",
     "roles": "役割と権限",
-    "audit": "操作履歴"
+    "audit": "操作履歴",
+    "reports": "レポート"
   },
   "action": {
     "read": "閲覧",
@@ -84,5 +85,6 @@
     "unknownTitle": "結果を確認できません",
     "unknownBody": "応答がなく、ロールが削除されたか不明です。再度削除せず、結果を確認してください。",
     "check": "再確認"
-  }
+  },
+  "permissionsEmpty": "このロールには権限がありません。"
 }

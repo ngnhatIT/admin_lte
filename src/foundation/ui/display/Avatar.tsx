@@ -27,7 +27,7 @@ const sizeCls = { sm: 'size-7 text-xs', md: 'size-9 text-sm', lg: 'size-16 text-
 /** Ảnh đại diện; thường đứng cạnh tên nên phần chữ cái là aria-hidden. */
 export function Avatar({ name, src, size = 'md', className }: AvatarProps) {
   const cls = clsx('shrink-0 rounded-full', sizeCls[size], className);
-  if (src) return <img src={src} alt={name} className={clsx(cls, 'object-cover')} />;
+  if (src) return <img data-avatar src={src} alt="" className={clsx(cls, 'object-cover')} />;
   const tone = SOLID_TONES[hash(name) % SOLID_TONES.length]!;
   return (
     <span

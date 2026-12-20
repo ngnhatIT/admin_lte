@@ -8,6 +8,7 @@ import { SessionProvider, useSession, type SessionInfo } from '@/foundation/plat
 import { useShortcutItems } from '@/foundation/platform/shortcuts';
 import { buildRegistry, QuickActionsProvider } from '@/foundation/platform/registry';
 import { AppShell, Forbidden, notFoundRoute, type AppShellProps } from '@/foundation/shell';
+import { useMyAvatar } from '@/modules/account';
 import { NotificationBell } from '@/modules/notifications';
 import { currentTab } from '@/foundation/shell/workspace/model';
 import {
@@ -27,9 +28,11 @@ import { queryClient } from './queryClient';
 /** Shell kèm phần của module: chuông thông báo, tìm kiếm toàn cục, Yêu thích/Gần đây (bước 36). */
 function ShellRoute(props: AppShellProps) {
   const shortcuts = useShortcutItems();
+  const avatarUrl = useMyAvatar();
   return (
     <AppShell
       {...props}
+      user={props.user && { ...props.user, avatarUrl }}
       headerActions={<NotificationBell />}
       searchTo={(q) => `/search?q=${encodeURIComponent(q)}`}
       shortcuts={shortcuts}
