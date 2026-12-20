@@ -99,18 +99,18 @@
 
 Test viết trước, **chưa chạy** (CLAUDE.md §6): `src/mocks/mocks.test.ts`, `src/modules/users/features/_shared/userFormModel.test.ts`, `src/modules/products/features/_shared/productFormModel.test.ts`, `src/modules/roles/features/_shared/roleFormModel.test.ts`, `src/modules/purchase-orders/features/detail/TransitionBar.test.tsx`, `src/app/forms.integration.test.tsx`, `tests/e2e/users-rbac.spec.ts`.
 
-### Đợt 2 (commit: HASH2)
+### Đợt 2 (commit: e1c74a2)
 
 | Mục | Trạng thái |
 |---|---|
-| P0-4 | Đã sửa (HASH2): chi tiết Users/Products/Roles có `busy` (đang chạy hoặc chưa rõ kết quả thì khóa Khóa/Mở khóa/Xóa); Users có banner unknown + "Kiểm tra lại" (chỉ đọc) thay câu "tải lại trang"; bulk Users khóa thanh bulk khi đang chạy/unknown, đọc lại danh sách thì mở khóa. |
-| P0-7 | Đã sửa (HASH2): hotkey bỏ qua khi nút Lưu disabled hoặc không có nút (chỉ xem); `useEntityForm({editing})` không gửi khi form sửa chưa dirty (trừ phase conflict). |
-| P0-6 | Đã sửa (HASH2): `RouteError` (mã tham chiếu, nút Tải lại trang) làm `errorElement` ở route gốc (toàn màn) và từng route (vùng nội dung, shell + tab khác còn). |
-| P0-5 | Đã sửa (HASH2): `permKey` sort; router dựng một lần/người dùng, quyền kiểm bằng guard trong route (`buildRegistry` option `guard`), menu/tab cố định đưa vào shell qua context. Tab của route vừa bị từ chối bị đóng theo WS-13 (draft của tab đó mất, có chủ đích). E2E `tests/e2e/audit-batch2.spec.ts`. |
-| U1 | Đã sửa (HASH2): `version` + If-Match + 412 cho Products, Roles, Đơn mua hàng (mock và UI); khối xung đột dùng chung `ConflictResolver`; PO `PO_NOT_EDITABLE` (409) có lối ra "Xem đơn hiện tại". Thao tác chuyển trạng thái PO cũng tăng version. |
-| U6 | Đã sửa (HASH2): bỏ `updatedAt` khỏi `key`; form sạch tự nạp bản mới, đang dirty thì giữ draft và báo "có bản mới hơn". |
-| S1 | Đã sửa (HASH2): cờ `saving` trong `useWorkspace`, không dựng lại guard khi đang "Lưu và đóng". |
-| S4 | Đã sửa (HASH2): đăng xuất từ header hỏi khi còn form dirty, chặn khi có pending (chỉ form đăng ký dirty store). **Cần xác nhận** hành vi. |
+| P0-4 | Đã sửa (e1c74a2): chi tiết Users/Products/Roles có `busy` (đang chạy hoặc chưa rõ kết quả thì khóa Khóa/Mở khóa/Xóa); Users có banner unknown + "Kiểm tra lại" (chỉ đọc) thay câu "tải lại trang"; bulk Users khóa thanh bulk khi đang chạy/unknown, đọc lại danh sách thì mở khóa. |
+| P0-7 | Đã sửa (e1c74a2): hotkey bỏ qua khi nút Lưu disabled hoặc không có nút (chỉ xem); `useEntityForm({editing})` không gửi khi form sửa chưa dirty (trừ phase conflict). |
+| P0-6 | Đã sửa (e1c74a2): `RouteError` (mã tham chiếu, nút Tải lại trang) làm `errorElement` ở route gốc (toàn màn) và từng route (vùng nội dung, shell + tab khác còn). |
+| P0-5 | Đã sửa (e1c74a2): `permKey` sort; router dựng một lần/người dùng, quyền kiểm bằng guard trong route (`buildRegistry` option `guard`), menu/tab cố định đưa vào shell qua context. Tab của route vừa bị từ chối bị đóng theo WS-13 (draft của tab đó mất, có chủ đích). E2E `tests/e2e/audit-batch2.spec.ts`. |
+| U1 | Đã sửa (e1c74a2): `version` + If-Match + 412 cho Products, Roles, Đơn mua hàng (mock và UI); khối xung đột dùng chung `ConflictResolver`; PO `PO_NOT_EDITABLE` (409) có lối ra "Xem đơn hiện tại". Thao tác chuyển trạng thái PO cũng tăng version. |
+| U6 | Đã sửa (e1c74a2): bỏ `updatedAt` khỏi `key`; form sạch tự nạp bản mới, đang dirty thì giữ draft và báo "có bản mới hơn". |
+| S1 | Đã sửa (e1c74a2): cờ `saving` trong `useWorkspace`, không dựng lại guard khi đang "Lưu và đóng". |
+| S4 | Đã sửa (e1c74a2): đăng xuất từ header hỏi khi còn form dirty, chặn khi có pending (chỉ form đăng ký dirty store). **Cần xác nhận** hành vi. |
 
 Test viết trước, **chưa chạy**: `src/mocks/mocks.test.ts` (3 test U1; các test PATCH cũ thêm If-Match), `src/foundation/enterprise/form/p07.test.tsx`, `src/foundation/platform/registry/guard.test.tsx`, `src/foundation/shell/RouteError.test.tsx`, `tests/e2e/audit-batch2.spec.ts`.
 
