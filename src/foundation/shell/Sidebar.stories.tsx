@@ -10,11 +10,15 @@ const meta = {
   title: 'Foundation/Shell/Sidebar',
   component: Sidebar,
   parameters: { layout: 'fullscreen' },
-  args: { navigation: buildRegistry(demoManifests, allowAll).navigation, collapsed: false },
+  args: {
+    navigation: buildRegistry(demoManifests, allowAll).navigation,
+    collapsed: false,
+    user: { name: 'Quản trị viên' },
+  },
   decorators: [
     (Story) => (
       <MemoryRouter initialEntries={['/settings/audit']}>
-        <div className="border-border bg-surface h-screen w-62 border-r">
+        <div className="h-screen w-62">
           <Story />
         </div>
       </MemoryRouter>

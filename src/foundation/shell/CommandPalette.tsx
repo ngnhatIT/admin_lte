@@ -3,11 +3,10 @@ import * as RD from '@radix-ui/react-dialog';
 import { useTranslation } from 'react-i18next';
 import { useNavigate } from 'react-router';
 import { useHotkey } from '../platform/hotkeys';
-import type { NavNode, NavSection } from '../platform/registry';
+import type { NavSection } from '../platform/registry';
+import { leaves, normalize as norm } from './navFilter';
 import { overlayCls } from '../ui/overlay/styles';
 
-const leaves = (n: NavNode): NavNode[] => [...(n.to ? [n] : []), ...n.children.flatMap(leaves)];
-const norm = (s: string) => s.normalize('NFD').replace(/\p{M}/gu, '').toLowerCase();
 const KEYS = [
   ['mod+K', 'palette'],
   ['?', 'help'],

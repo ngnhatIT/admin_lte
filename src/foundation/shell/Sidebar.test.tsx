@@ -54,13 +54,25 @@ describe('Sidebar', () => {
     expect(parent).toHaveAttribute('aria-expanded', 'true');
   });
 
-  it('collapsed: vẫn có accessible name, nhãn cha trỏ tới mục con đầu tiên, tooltip khi focus', async () => {
+  it('collapsed: vẫn có accessible name, tooltip khi focus, mục cha mở flyout bằng bàn phím', async () => {
     const user = userEvent.setup();
     setup('/', true);
     expect(screen.getByRole('link', { name: 'Người dùng' })).toBeInTheDocument();
-    expect(screen.getByRole('link', { name: 'Cài đặt' })).toHaveAttribute('href', '/settings');
+    expect(screen.queryByRole('searchbox')).not.toBeInTheDocument();
     await user.tab();
     expect(await screen.findByRole('tooltip')).toHaveTextContent('Tổng quan');
+    const parent = screen.getByRole('button', { name: 'Cài đặt' });
+    expect(parent).toHaveAttribute('aria-haspopup', 'menu');
+    parent.focus();
+    await user.keyboard('{Enter}');
+    const menu = await screen.findByRole('menu');
+    expect(within(menu).getByRole('menuitem', { name: 'Nhật ký kiểm tra' })).toHaveAttribute(
+      'href',
+      '/settings/audit',
+    );
+    await user.keyboard('{Escape}');
+    expect(screen.queryByRole('menu')).not.toBeInTheDocument();
+    expect(parent).toHaveFocus();
   });
 
   it('expanded: tooltip chỉ hiện khi nhãn bị cắt (UX-07)', async () => {
@@ -86,5 +98,38 @@ describe('Sidebar', () => {
     unmount();
     setup('/', true, () => {});
     expect(screen.getByRole('button', { name: 'Mở rộng thanh điều hướng' })).toBeInTheDocument();
+  });
+
+  it('lọc menu không dấu; nhóm cha có con khớp tự mở; không khớp thì báo; Escape xóa', async () => {
+    const user = userEvent.setup();
+    setup('/');
+    const box = screen.getByRole('searchbox', { name: 'Lọc menu' });
+    await user.type(box, 'nguoi');
+    expect(screen.getAllByRole('link').map((l) => l.textContent)).toEqual(['Người dùng']);
+    await user.clear(box);
+    await user.type(box, 'kiem tra');
+    expect(screen.getByRole('button', { name: 'Cài đặt' })).toHaveAttribute(
+      'aria-expanded',
+      'true',
+    );
+    expect(screen.getByRole('link', { name: 'Nhật ký kiểm tra' })).toBeVisible();
+    expect(screen.queryByRole('link', { name: 'Chung' })).not.toBeInTheDocument();
+    await user.clear(box);
+    await user.type(box, 'zzz');
+    expect(screen.getByText('Không tìm thấy mục')).toBeVisible();
+    await user.keyboard('{Escape}');
+    expect(box).toHaveValue('');
+    expect(screen.getByRole('link', { name: 'Người dùng' })).toBeVisible();
+  });
+
+  it('khối người dùng là link tới hồ sơ với đủ tên; không còn nút đăng xuất', () => {
+    const name = 'Nguyễn Thị Quỳnh Như Phương Thảo Trần Hoàng Bảo Ngọc Lan Anh';
+    render(
+      <MemoryRouter>
+        <Sidebar navigation={navigation} collapsed={false} user={{ name }} />
+      </MemoryRouter>,
+    );
+    expect(screen.getByRole('link', { name })).toHaveAttribute('href', '/account');
+    expect(screen.queryByRole('button', { name: 'Đăng xuất' })).not.toBeInTheDocument();
   });
 });

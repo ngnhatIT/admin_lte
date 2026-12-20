@@ -62,6 +62,8 @@ export const shellLocales: Record<Locale, Record<string, unknown>> = {
       open: 'Mở menu điều hướng',
       close: 'Đóng menu điều hướng',
       mobileTitle: 'Menu điều hướng',
+      filter: 'Lọc menu',
+      noMatch: 'Không tìm thấy mục',
       groups: {
         workspace: 'Không gian làm việc',
         business: 'Nghiệp vụ',
@@ -141,6 +143,8 @@ export const shellLocales: Record<Locale, Record<string, unknown>> = {
       open: 'メニューを開きます',
       close: 'メニューを閉じます',
       mobileTitle: 'ナビゲーションメニュー',
+      filter: 'メニューを絞り込み',
+      noMatch: '該当する項目がありません',
       groups: { workspace: 'ワークスペース', business: '業務', administration: '管理' },
     },
     header: {
@@ -216,6 +220,8 @@ export const shellLocales: Record<Locale, Record<string, unknown>> = {
       open: 'Open navigation menu',
       close: 'Close navigation menu',
       mobileTitle: 'Navigation menu',
+      filter: 'Filter menu',
+      noMatch: 'No matching items',
       groups: { workspace: 'Workspace', business: 'Business', administration: 'Administration' },
     },
     header: {

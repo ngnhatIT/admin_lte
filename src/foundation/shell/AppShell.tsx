@@ -42,6 +42,7 @@ export function AppShell({
   workspace,
 }: AppShellProps) {
   const { t } = useTranslation('shell');
+  void onSignOut; // tạm: bước 33 chuyển đăng xuất sang menu người dùng ở Header
   const bp = useBreakpoint();
   const [pref, setPref] = useState(() => readPreferences().sidebarCollapsed);
   const [menuOpen, setMenuOpen] = useState(false);
@@ -82,18 +83,12 @@ export function AppShell({
       </a>
       <CommandPalette navigation={nav} />
       {bp !== 'mobile' && (
-        <div
-          className={clsx(
-            'border-border bg-surface-muted shrink-0 border-r',
-            collapsed ? 'w-16' : 'w-62',
-          )}
-        >
+        <div className={clsx('bg-sidebar shrink-0', collapsed ? 'w-16' : 'w-62')}>
           <Sidebar
             navigation={nav}
             collapsed={collapsed}
             onToggleCollapsed={bp === 'desktop' ? toggle : undefined}
             user={user}
-            onSignOut={onSignOut}
           />
         </div>
       )}
@@ -133,7 +128,7 @@ export function AppShell({
                 (opener.current as HTMLElement | null)?.focus();
               }}
               aria-describedby={undefined}
-              className="border-border bg-surface-muted text-text fixed inset-y-0 left-0 z-50 w-72 max-w-[85vw] border-r shadow-lg"
+              className="bg-sidebar fixed inset-y-0 left-0 z-50 w-72 max-w-[85vw] shadow-lg"
             >
               <RD.Title className="sr-only">{t('nav.mobileTitle')}</RD.Title>
               <Sidebar
@@ -141,11 +136,10 @@ export function AppShell({
                 collapsed={false}
                 onNavigate={() => setMenuOpen(false)}
                 user={user}
-                onSignOut={onSignOut}
               />
               <RD.Close
                 aria-label={t('nav.close')}
-                className="text-text-secondary hover:bg-surface-muted absolute top-2.5 right-3 inline-flex size-9 items-center justify-center rounded-lg"
+                className="text-sidebar-fg-muted hover:bg-sidebar-hover absolute top-2.5 right-3 inline-flex size-9 items-center justify-center rounded-lg"
               >
                 <X aria-hidden className="size-5" />
               </RD.Close>
