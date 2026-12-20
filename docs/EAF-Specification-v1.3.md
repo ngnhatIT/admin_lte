@@ -1,14 +1,14 @@
 # Enterprise Admin Foundation (EAF)
-## Đặc tả hợp nhất — v1.3 Draft
+## Đặc tả hợp nhất — v1.4 Draft
 
 | Thuộc tính | Giá trị |
 |---|---|
 | Mã tài liệu | EAF-SPEC |
-| Phiên bản | 1.3 Draft |
-| Ngày | 2026-12-18 |
+| Phiên bản | 1.4 Draft |
+| Ngày | 2026-12-20 |
 | Trạng thái | Draft — chờ phê duyệt |
 | Phạm vi | Frontend foundation; chưa implementation |
-| Thay thế | v1.2 Draft (2026-12-18) |
+| Thay thế | v1.3 Draft (2026-12-18) |
 | Ngôn ngữ chuẩn | Tiếng Việt; thuật ngữ kỹ thuật giữ nguyên tiếng Anh |
 
 ### Lịch sử phiên bản
@@ -19,6 +19,7 @@
 | 1.1 Draft | 2026-12-18 | — | Chuẩn hóa ID/Class, sửa mâu thuẫn nội tại, bổ sung đồng bộ đa cửa sổ, unknown outcome, timezone, governance; xem Phụ lục C |
 | 1.2 Draft | 2026-12-18 | — | Bộ token đầy đủ (trạng thái tương tác, disabled, grid, overlay, focus ring, chart, mock), quy tắc UX trình bày (độ dài chữ, timing, form, microcopy, định dạng locale, phím tắt, nhãn mock); xem Phụ lục D |
 | 1.3 Draft | 2026-12-18 | — | Nguyên tắc chống UI/UX dư thừa và checklist rà soát; quy tắc độ rộng vùng nội dung; xem Phụ lục E |
+| 1.4 Draft | 2026-12-20 | — | Nhận diện V2 kiểu AdminLTE thay "sổ sách" (§3.0); nới UX-17 và checklist §2.2.5; header được có ô tìm kiếm (SH-02). Lý do: người dùng chọn phương án A (nới mạnh) sau phản hồi "EAF quá sơ sài"; xem `docs/superpowers/specs/2026-12-20-eaf-v2-adminlte-redesign-design.md` |
 
 ### Phê duyệt
 
@@ -169,7 +170,7 @@ Spacing desktop: content padding 24px, section gap 24px, control gap 16px.
 | ID | Requirement | Class | Pri |
 |---|---|---|---|
 | SH-01 | Sidebar sinh từ module registry, lọc theo availability, active state theo URL, tối đa 3 cấp (đề xuất), scroll độc lập, tooltip khi collapsed | M | P0 |
-| SH-02 | Header chỉ chứa global action. Hành động CRUD thuộc page header. Ở P0 header **không** có ô search; global search/command palette xuất hiện từ P1 | M | P0 |
+| SH-02 | Header chỉ chứa global action. Hành động CRUD thuộc page header. Từ v1.4 header có ô tìm kiếm mở command palette / global search (P1) | M | P0 |
 | SH-03 | Page anatomy: header, navigation tùy chọn, toolbar, primary content, footer | M | P0 |
 | SH-04 | Page pattern chuẩn: dashboard, list, detail, form, master-detail, workflow, settings, report | S | P0 |
 | SH-05 | Không chuyển bảng ERP thành card trên màn nhỏ nếu làm mất khả năng đối chiếu. Không scroll ngang toàn trang trừ ngoại lệ có chủ đích và được ghi nhận | M | P0 |
@@ -200,7 +201,7 @@ Spacing desktop: content padding 24px, section gap 24px, control gap 16px.
 | UX-14 | **Phím tắt**: không ghi đè phím của trình duyệt/hệ điều hành (Ctrl/Cmd+W/T/N/L/R/Tab, F5, Ctrl+PgUp/PgDn). Không dùng phím tắt một ký tự khi focus đang ở ô nhập liệu; không kích hoạt phím tắt khi IME đang composition. Danh sách chuẩn ở §2.2.4; module thêm phím tắt phải đăng ký qua registry để phát hiện xung đột | M | P0 |
 | UX-15 | **Nhãn dữ liệu mock**: khi adapter là mock, header hiển thị badge cố định "MOCK DATA" (token `mock-*`), không tắt được; tiêu đề trang trình duyệt có tiền tố `[MOCK]`; file export có dòng watermark đầu tiên "MOCK DATA — không dùng cho nghiệp vụ" | M | P0 |
 | UX-16 | **Phản hồi tương tác**: mọi control tương tác có trạng thái hover, pressed, focus-visible phân biệt được. Ở dark mode, nút primary khi hover đổi màu nền **và** có viền sáng 1px (`primary-hover-ring`) vì chênh lệch màu nền đơn thuần quá thấp | M | P0 |
-| UX-17 | **Không UI/UX dư thừa**: mọi thành phần trên màn hình phải trả lời được câu hỏi "người dùng cần cái này để làm gì *ngay lúc này*?". Không đạt thì bỏ. Áp dụng checklist §2.2.5 khi thiết kế và khi review | M | P0 |
+| UX-17 | **Không UI/UX dư thừa**: mọi thành phần trên màn hình phải trả lời được câu hỏi "người dùng cần cái này để làm gì *ngay lúc này*?". Không đạt thì bỏ. Áp dụng checklist §2.2.5 khi thiết kế và khi review. Từ v1.4: dashboard và trang chi tiết được nhiều khối theo V2-05 | M | P0 |
 
 ### 2.2.2 Mẫu microcopy
 
@@ -247,6 +248,8 @@ Timezone hiển thị theo D-11; offset chỉ hiện khi khác timezone trình d
 Phím chuyển workspace tab: chưa chốt, phải không trùng phím trình duyệt (P1).
 
 ### 2.2.5 Checklist chống dư thừa (UX-17)
+
+**Từ v1.4:** chỉ R-01 và R-06 còn hiệu lực nguyên văn; các mục còn lại được thay bằng V2-05 (§3.0). Bảng dưới giữ để tham chiếu lịch sử.
 
 Mỗi màn hình phải qua checklist này trước khi coi là xong thiết kế. Một mục "Có" là một lỗi cần sửa, không phải gợi ý.
 
@@ -314,19 +317,19 @@ Nguyên tắc chung khi phân vân: **bớt một thành phần** trước, thê
 
 ## 3. Design System
 
-### 3.0 Nhận diện thị giác (v1.3.1, thay thế phong cách "Soft Structuralism")
+### 3.0 Nhận diện thị giác V2 (v1.4, thay "sổ sách" V-01…V-07)
 
-Mục tiêu: trông như công cụ nội bộ do người làm ra, không như mẫu AI sinh sẵn. Quy tắc bắt buộc:
+Mục tiêu: màn quản trị "đầy" và giàu thông tin theo tinh thần AdminLTE v4, nhưng tự vẽ bằng token của EAF, không dùng tên, logo, ảnh hay CSS của AdminLTE. Quy tắc bắt buộc:
 
 | # | Quy tắc |
 |---|---|
-| V-01 | Nền "giấy ấm" và chữ "mực" (xám ấm, không xám lạnh-xanh). Một màu nhấn duy nhất là xanh ngọc đậm; không dùng xanh dương mặc định, tím hay gradient. |
-| V-02 | Góc vuông: bo 4px (control, bảng, thẻ). Không nút dạng viên thuốc, không bo ≥12px. |
-| V-03 | Phẳng: phân tách bằng viền 1px và nền; không bóng đổ trừ lớp nổi (menu, dialog); không viền kép, không hiệu ứng xuất hiện khi mở trang. |
-| V-04 | Phông chữ hệ thống (system-ui, có Hiragino/Yu Gothic cho tiếng Nhật), không tải font ngoài. Số trong bảng dùng tabular-nums. |
-| V-05 | Trạng thái bản ghi là chữ có màu kèm icon (DS-02), không nền viên thuốc. Mã kỹ thuật trong bảng nhỏ, màu phụ. |
-| V-06 | Sidebar nền `surface-muted`, tách khỏi vùng nội dung `canvas` bằng viền; mục đang chọn nền `canvas` và vạch trái màu nhấn. |
-| V-07 | Nhãn MOCK DATA dùng màu vàng nâu, không dùng màu nhấn của sản phẩm. |
+| V2-01 | Sidebar tối, vùng nội dung sáng (dark mode: cả hai tối, sidebar tối hơn). Một màu thương hiệu (xanh ngọc) cho hành động chính; màu solid khác chỉ dùng cho ô số, biểu đồ, badge trạng thái. |
+| V2-02 | Nội dung đặt trong Card (viền 1px + bóng nhẹ, bo 6px); control bo 4px; không nút viên thuốc trừ badge đếm. |
+| V2-03 | Icon được dùng rộng rãi ở menu, ô số, header card, timeline; mỗi icon phải cùng nghĩa với chữ bên cạnh, không icon đứng một mình thiếu accessible name. |
+| V2-04 | Không gradient, không hình minh họa, không ảnh nền, không animation khi mở trang. |
+| V2-05 | Dashboard và trang chi tiết được phép nhiều khối song song, nhưng mỗi khối phải hiện dữ liệu thật của mock; không khối giữ chỗ, không số liệu bịa. |
+| V2-06 | Thông tin không lặp ở hai chỗ trên cùng màn trừ ngoại lệ đã ghi (R-01); không nút người dùng không có quyền (R-06). |
+| V2-07 | Giữ: phông chữ hệ thống, số trong bảng tabular-nums; trạng thái bản ghi có icon + chữ (DS-02); nhãn MOCK DATA màu vàng nâu. |
 
 ### 3.1 Token
 

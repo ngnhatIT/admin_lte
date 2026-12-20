@@ -9,3 +9,4 @@ src/foundation/design-system/tokens.generated.css
 storybook-static
 .vitest
 public/mockServiceWorker.js
+.superpowers

@@ -184,6 +184,26 @@ Prompt riêng của từng bước ở dưới chỉ bổ sung phần đặc th�
 - **Xong khi:** mọi AC P0 áp dụng được trên mock có evidence; phần không áp dụng ghi rõ lý do (ví dụ cần backend thật).
 - **Prompt:** `Thực hiện Bước 20: kiểm toàn bộ và bàn giao MVP trên mock.`
 
+
+## Giai đoạn 7 — EAF v2 (nhận diện kiểu AdminLTE, spec v1.4)
+
+Thiết kế: `docs/superpowers/specs/2026-12-20-eaf-v2-adminlte-redesign-design.md`. Kế hoạch bước 32–34: `docs/superpowers/plans/2026-12-20-eaf-v2-wave-1-2.md`. Bước 35–38 có kế hoạch riêng sau khi người dùng duyệt phần nhìn ở bước 34.
+
+| Bước | Tên | Trạng thái |
+|---|---|---|
+| 32 | Spec v1.4, token V2, component V2 | Đang làm |
+| 33 | Shell v2 (sidebar, header, breadcrumb, footer) | Chưa làm |
+| 34 | Tổng quan v2 + điểm dừng duyệt phần nhìn | Chưa làm |
+| 35 | Làm lại các màn còn lại + Đăng nhập/Quên mật khẩu/500/bảo trì | Chưa làm |
+| 36 | Thông báo, tìm kiếm toàn cục, yêu thích/gần đây | Chưa làm |
+| 37 | Báo cáo, Hồ sơ v2 | Chưa làm |
+| 38 | Đơn mua hàng | Bị chặn (chờ quy tắc nghiệp vụ: trạng thái, người duyệt, hạn mức, thuế/làm tròn D-09) |
+
+- **Prompt bước 32–34:** `Thực thi docs/superpowers/plans/2026-12-20-eaf-v2-wave-1-2.md theo CLAUDE.md.`
+- **Prompt bước 35:** `Viết kế hoạch và thực hiện Bước 35 theo bản thiết kế EAF v2 §5.4, bám ảnh đã duyệt ở docs/evidence/step-34/.`
+- **Prompt bước 36:** `Viết kế hoạch và thực hiện Bước 36 theo bản thiết kế EAF v2 §5.5 (thông báo, tìm kiếm, yêu thích/gần đây).`
+- **Prompt bước 37:** `Viết kế hoạch và thực hiện Bước 37 theo bản thiết kế EAF v2 §5.5 (Báo cáo, Hồ sơ v2).`
+
 ---
 
 ## Nhật ký tiến độ
