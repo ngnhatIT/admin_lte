@@ -189,33 +189,21 @@ export default function UserDetailPage() {
                       </Link>
                     )}
                   </Authorized>
-                  {u.status === 'active' ? (
-                    <Authorized permission="users.lock">
-                      {() => (
-                        <Button
-                          variant="secondary"
-                          loading={statusBusy}
-                          disabled={busy}
-                          onClick={() => setLockOpen(true)}
-                        >
-                          {t('detail.lock')}
-                        </Button>
-                      )}
-                    </Authorized>
-                  ) : (
-                    <Authorized permission="users.lock">
-                      {() => (
-                        <Button
-                          variant="secondary"
-                          loading={statusBusy}
-                          disabled={busy}
-                          onClick={() => void changeStatus('unlock')}
-                        >
-                          {t('detail.unlock')}
-                        </Button>
-                      )}
-                    </Authorized>
-                  )}
+                  {/* A1: một nút đổi nhãn (không gỡ/dựng lại) để focus còn nguyên sau Khóa/Mở khóa. */}
+                  <Authorized permission="users.lock">
+                    {() => (
+                      <Button
+                        variant="secondary"
+                        loading={statusBusy}
+                        disabled={busy && !statusBusy}
+                        onClick={() =>
+                          u.status === 'active' ? setLockOpen(true) : void changeStatus('unlock')
+                        }
+                      >
+                        {u.status === 'active' ? t('detail.lock') : t('detail.unlock')}
+                      </Button>
+                    )}
+                  </Authorized>
                   <Authorized permission="users.delete">
                     {() => (
                       <Button variant="danger" disabled={busy} onClick={() => setConfirmOpen(true)}>

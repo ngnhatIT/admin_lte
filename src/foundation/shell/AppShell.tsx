@@ -15,6 +15,7 @@ import { Footer } from './Footer';
 import { Header } from './Header';
 import { Sidebar, type Shortcuts } from './Sidebar';
 import { useBreakpoint } from './useBreakpoint';
+import { useFocusRescue, useRouteFocus } from './useFocusRescue';
 import { useBreadcrumbs, useDocumentTitle } from './useBreadcrumbs';
 import { GuardDialog, KeepAlive, TabBar, useWorkspace, WorkspaceProvider } from './workspace';
 
@@ -42,6 +43,8 @@ export interface AppShellProps {
     resolve?: (url: string) => Tab | null;
   };
 }
+
+const mainEl = () => document.getElementById('main');
 
 /** AR-03: không import module/adapter; nhận menu đã sinh và render route con qua <Outlet />. */
 export function AppShell({
@@ -81,6 +84,8 @@ export function AppShell({
   // Không có Dialog.Trigger nên tự trả focus về nút đã mở menu.
   const opener = useRef<Element | null>(null);
   useDocumentTitle(titlePrefix);
+  useFocusRescue(mainEl);
+  useRouteFocus(mainEl);
   const ws = useWorkspace(workspace ?? {});
   // Menu mở lại tab bằng đúng URL (kèm filter) đang có của tab, nên không cần ghi đè URL sau khi đã điều hướng.
   const nav = useMemo(() => {

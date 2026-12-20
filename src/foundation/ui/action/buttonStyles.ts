@@ -32,6 +32,7 @@ export function buttonClasses(variant: ButtonVariant, size: ButtonSize, iconOnly
   return clsx(
     'eaf-btn relative inline-flex shrink-0 items-center justify-center gap-2 rounded-md border text-sm font-medium whitespace-nowrap select-none',
     'disabled:cursor-not-allowed disabled:border-disabled-border disabled:bg-disabled-bg disabled:text-disabled-fg',
+    'aria-disabled:cursor-not-allowed aria-disabled:border-disabled-border aria-disabled:bg-disabled-bg aria-disabled:text-disabled-fg',
     buttonSizeBox[size],
     iconOnly ? 'p-0' : sizePadding[size],
     variants[variant],

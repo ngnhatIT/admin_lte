@@ -6,6 +6,7 @@ import { useHotkey } from '../platform/hotkeys';
 import type { NavSection } from '../platform/registry';
 import { leaves, normalize as norm } from './navFilter';
 import { overlayCls } from '../ui/overlay/styles';
+import { useReturnFocus } from '../ui/overlay/useReturnFocus';
 
 const KEYS = [
   ['mod+K', 'palette'],
@@ -37,6 +38,7 @@ export function CommandPalette({
   const [q, setQ] = useState('');
   const [active, setActive] = useState(0);
   const listId = useId();
+  const returnFocus = useReturnFocus(mode !== null, false);
 
   useHotkey('mod+k', () => (setMode('palette'), true));
   // Dọn khi đóng để lần mở sau (phím tắt hoặc nút header) bắt đầu từ ô trống.
@@ -67,6 +69,7 @@ export function CommandPalette({
         <RD.Overlay className={overlayCls} />
         <RD.Content
           aria-describedby={undefined}
+          onCloseAutoFocus={returnFocus}
           className="border-border bg-surface text-text fixed top-[15vh] left-1/2 z-50 flex max-h-[70dvh] w-[calc(100%-2rem)] max-w-lg -translate-x-1/2 flex-col gap-3 rounded-xl border p-4 shadow-lg"
         >
           <RD.Title className="text-lg font-semibold">

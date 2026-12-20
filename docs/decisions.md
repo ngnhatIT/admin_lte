@@ -155,3 +155,6 @@
 - Đã chọn (rà soát P0-5): router cố định trong phiên, quyền kiểm bằng guard trong route; route vừa mất quyền hiện Forbidden và tab bị đóng theo WS-13 (draft tab đó bỏ) vì không giữ nội dung người dùng không còn quyền xem (đổi được sau).
 - Đã chọn (rà soát S4; chờ xác nhận): đăng xuất khi còn draft thì hỏi "Bỏ thay đổi và đăng xuất", có thao tác chưa rõ kết quả thì chặn vì tránh mất dữ liệu im lặng (đổi được sau).
 - Đã chọn (rà soát P0-4): bulk Users unknown được mở khóa khi người dùng đọc lại danh sách hoặc đóng thông báo vì đó là bước kiểm tra chỉ đọc (đổi được sau).
+- Đã chọn (rà soát A1): lưới an toàn `useFocusRescue` (MutationObserver) đưa focus về `<main>` khi phần tử đang focus bị gỡ, cộng xử lý riêng cho tab (tab kế), dòng PO (SKU dòng kế), Khóa/Mở khóa (một nút đổi nhãn), phân trang (`aria-disabled`) vì không phải sửa từng nơi gỡ nút (đổi được sau).
+- Đã chọn (rà soát P2 đổi route): đổi pathname thì focus vào `<main>` (trừ khi trang mới đã focus ô nhập) vì WCAG 2.4.3 và để screen reader đọc nội dung trang mới (đổi được sau).
+- Đã chọn (rà soát P2 phím tắt một ký tự 2.1.4; chưa sửa, chờ xác nhận): `?` và `/` vẫn bật mặc định; cần chủ sản phẩm chọn cách tắt/đổi phím (công tắc trong Cài đặt cá nhân) vì thêm UI ngoài thiết kế (đổi được sau).

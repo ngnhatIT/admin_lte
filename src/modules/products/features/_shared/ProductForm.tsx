@@ -176,7 +176,9 @@ export function ProductForm({ mode, initial, product }: Props) {
           name="category"
           render={({ field }) => (
             <Select
+              ref={field.ref}
               label={t('columns.category')}
+              error={err('category')}
               value={field.value}
               onValueChange={field.onChange}
               options={PRODUCT_CATEGORIES.map((c) => ({ value: c, label: t(`category.${c}`) }))}
@@ -189,7 +191,9 @@ export function ProductForm({ mode, initial, product }: Props) {
           name="status"
           render={({ field }) => (
             <Select
+              ref={field.ref}
               label={t('columns.status')}
+              error={err('status')}
               value={field.value}
               onValueChange={field.onChange}
               options={(['active', 'discontinued'] as const).map((s) => ({

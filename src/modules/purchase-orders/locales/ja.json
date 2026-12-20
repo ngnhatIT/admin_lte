@@ -110,6 +110,7 @@
     "subtotal": "小計",
     "tax": "税",
     "total": "合計",
+    "announce": "合計: {{total}}",
     "previewNote": "プレビューです。正式な金額は保存時にシステムが計算します（明細ごとに四捨五入）。"
   },
   "transition": {

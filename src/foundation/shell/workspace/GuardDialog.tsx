@@ -1,5 +1,6 @@
 import * as RA from '@radix-ui/react-alert-dialog';
 import { useTranslation } from 'react-i18next';
+import { useReturnFocus } from '../../ui/overlay/useReturnFocus';
 import type { useWorkspace } from './useWorkspace';
 
 type Workspace = ReturnType<typeof useWorkspace>;
@@ -10,6 +11,7 @@ const btn = 'min-h-10 rounded-md border px-4 text-sm border-control-border hover
 export function GuardDialog({ ws }: { ws: Workspace }) {
   const { t } = useTranslation();
   const g = ws.guard;
+  const returnFocus = useReturnFocus(g !== null, false);
   const name =
     g && ws.labels[g.scopeId]
       ? ws.labels[g.scopeId]
@@ -20,7 +22,10 @@ export function GuardDialog({ ws }: { ws: Workspace }) {
     <RA.Root open={g !== null} onOpenChange={(o) => !o && ws.guardContinue()}>
       <RA.Portal>
         <RA.Overlay className="bg-scrim fixed inset-0 z-[60]" />
-        <RA.Content className="border-border bg-surface text-text fixed top-1/2 left-1/2 z-[60] flex w-[min(30rem,92vw)] -translate-x-1/2 -translate-y-1/2 flex-col gap-4 rounded-lg border p-6 shadow-lg">
+        <RA.Content
+          onCloseAutoFocus={returnFocus}
+          className="border-border bg-surface text-text fixed top-1/2 left-1/2 z-[60] flex w-[min(30rem,92vw)] -translate-x-1/2 -translate-y-1/2 flex-col gap-4 rounded-lg border p-6 shadow-lg"
+        >
           <RA.Title className="text-lg font-semibold">
             {t(
               g?.mode === 'signout'

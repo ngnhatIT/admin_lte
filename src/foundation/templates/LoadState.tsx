@@ -21,7 +21,8 @@ export function LoadState({ ns, loading, error, onRetry, children }: LoadStatePr
   const showSkeleton = useDelayedVisible(loading);
   if (loading) {
     return showSkeleton ? (
-      <div aria-busy="true" className="flex flex-col gap-3">
+      <div aria-busy="true" role="status" className="flex flex-col gap-3">
+        <span className="sr-only">{t('load.loading')}</span>
         <Skeleton className="h-8 w-64" />
         <Skeleton className="h-40 w-full" />
       </div>

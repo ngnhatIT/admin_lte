@@ -110,6 +110,7 @@
     "subtotal": "Subtotal",
     "tax": "Tax",
     "total": "Total",
+    "announce": "Total: {{total}}",
     "previewNote": "Preview; the official amounts are calculated by the system on save (rounded half-up per line)."
   },
   "transition": {

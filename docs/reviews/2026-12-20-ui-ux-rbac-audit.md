@@ -114,6 +114,19 @@ Test viết trước, **chưa chạy** (CLAUDE.md §6): `src/mocks/mocks.test.ts
 
 Test viết trước, **chưa chạy**: `src/mocks/mocks.test.ts` (3 test U1; các test PATCH cũ thêm If-Match), `src/foundation/enterprise/form/p07.test.tsx`, `src/foundation/platform/registry/guard.test.tsx`, `src/foundation/shell/RouteError.test.tsx`, `tests/e2e/audit-batch2.spec.ts`.
 
+### Đợt 3 (commit: xem git log, "Đợt 3")
+
+| Mục | Trạng thái |
+|---|---|
+| A1 | Đã sửa: `useFocusRescue` (lưới an toàn về `<main>`); tab đóng chuyển focus sang tab kế; xóa dòng PO focus SKU dòng kế; Khóa/Mở khóa là một nút đổi nhãn; phân trang dùng `aria-disabled`; bulk/TransitionBar dùng lưới an toàn (về `<main>`, chưa vào đúng heading). |
+| A2 | Đã sửa: `useReturnFocus` + `onCloseAutoFocus` cho CommandPalette, GuardDialog, hộp thoại workspace đầy. |
+| A3 | Đã sửa: Select nhận `ref` + `error` (Users role/status/department, Products category/status, PO taxRate); PermissionPicker `forwardRef`, `role=group`, `aria-labelledby`, `aria-describedby` tới lỗi. |
+| A4 | Đã sửa: `focus-within:outline-*` cho nhãn ô lọc sidebar (như ô tìm ở Header). |
+| P2 a11y đã sửa | focus vào `<main>` khi đổi route; `aria-rowcount` (+hàng tiêu đề) và `aria-rowindex`; `aria-controls` Tabs chỉ khi panel render; chuông thông báo: trạng thái lỗi/đang tải/rỗng là chữ đọc được thay item disabled; Toast viewport có focus ring; `bg-black/10` thành `bg-scrim/20`; tổng PO đọc debounce 1s (bỏ `aria-live` trên dl và `<output>` từng dòng); lỗi lý do PO nhận focus; skeleton có chữ "Đang tải" (`role=status`); tên grid: bỏ `aria-label` thừa ở `<section>` (còn 2 tên: vùng cuộn và caption); popover Chế độ xem không tràn trái ở < 640px (`max-sm:fixed`). |
+| P2 a11y không sửa | Phím tắt `?` `/` (2.1.4): cần công tắc/đổi phím, chờ chủ sản phẩm. Chữ cắt breadcrumb/tab/StatBox và ô grid cắt "…": cần quyết định thiết kế (tooltip/wrap). Màu chart chỉ phân biệt bằng màu, chart-4 ~2:1: đổi token và thêm mẫu/nhãn là việc thiết kế. Trang không `h1` khi loading/lỗi: cần tiêu đề theo từng trang. Live region mount cùng nội dung: cần xử lý từng chỗ, chưa có ca tái hiện chắc chắn. |
+
+Test viết trước, **chưa chạy**: `src/foundation/shell/useFocusRescue.test.tsx`, `src/foundation/shell/workspace/TabBar.test.tsx`, `src/foundation/shell/CommandPalette.test.tsx` (A2, A4), `src/foundation/ui/input/Select.a11y.test.tsx`, `src/modules/roles/features/_shared/PermissionPicker.a11y.test.tsx`, `DataGrid.test.tsx` (phân trang, rowcount; test cũ "Prev disabled" đổi sang `aria-disabled`), `Tabs.test.tsx`, `TransitionBar.test.tsx`.
+
 ## Thứ tự sửa đề xuất
 
 1. **Đợt 1 — bảo mật & thành công giả:** P0-1, P0-2, P0-8, R1, R2, P0-3, U5, U4.

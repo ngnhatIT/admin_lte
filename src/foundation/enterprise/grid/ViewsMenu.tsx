@@ -61,7 +61,7 @@ export function ViewsMenu({
           id={panelId}
           role="group"
           aria-label={t('views.title')}
-          className="bg-surface border-border absolute right-0 z-20 mt-1 flex w-72 flex-col gap-2 rounded-lg border p-3 shadow-md"
+          className="bg-surface border-border absolute right-0 z-20 mt-1 flex w-72 max-sm:fixed max-sm:inset-x-4 max-sm:w-auto flex-col gap-2 rounded-lg border p-3 shadow-md"
         >
           {views.length === 0 && <p className="text-text-secondary text-sm">{t('views.empty')}</p>}
           {views.map((v) => (

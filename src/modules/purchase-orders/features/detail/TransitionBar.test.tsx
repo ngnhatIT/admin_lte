@@ -68,3 +68,20 @@ describe('TransitionBar: Kiểm tra lại (U4)', () => {
     expect(screen.getByRole('button', { name: 'Submit for approval' })).toBeDisabled();
   });
 });
+
+// A (P2, 3.3.1): lỗi "lý do bắt buộc" khi từ chối phải nhận focus.
+describe('TransitionBar: lỗi lý do nhận focus', () => {
+  test('từ chối không có lý do → focus vào ô lý do', async () => {
+    const u = userEvent.setup();
+    const o = { ...order, actions: ['reject'] } as unknown as PurchaseOrder;
+    render(<TransitionBar order={o} onDone={() => undefined} reload={() => Promise.resolve(o)} />);
+    await u.click(screen.getByRole('button', { name: 'Reject' }));
+    const dlg = await screen.findByRole('dialog');
+    await u.click(
+      within(dlg)
+        .getAllByRole('button', { name: /Reject/ })
+        .at(-1)!,
+    );
+    expect(within(dlg).getByRole('textbox')).toHaveFocus();
+  });
+});

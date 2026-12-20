@@ -1,8 +1,10 @@
 import clsx from 'clsx';
 import * as RD from '@radix-ui/react-dialog';
 import { X } from 'lucide-react';
+import { useEffect, useRef } from 'react';
 import { Link } from 'react-router';
 import { useTranslation } from 'react-i18next';
+import { useReturnFocus } from '../../ui/overlay/useReturnFocus';
 import type { Tab } from './model';
 import type { useWorkspace } from './useWorkspace';
 
@@ -20,11 +22,23 @@ export function TabBar({ ws }: { ws: Workspace }) {
   const { t } = useTranslation('shell');
   const label = useLabel(ws.labels);
   const closable = ws.tabs.filter((x) => !x.fixed);
+  const returnFocus = useReturnFocus(ws.overflow !== null, false);
+  const navRef = useRef<HTMLElement>(null);
+  const closing = useRef<{ identity: string; index: number } | null>(null);
+  // A1 (2.4.3): tab vừa đóng biến mất cùng nút đang focus; chuyển focus sang tab kế (hoặc tab trước).
+  useEffect(() => {
+    const c = closing.current;
+    if (!c || ws.tabs.some((x) => x.identity === c.identity)) return;
+    closing.current = null;
+    const links = navRef.current?.querySelectorAll<HTMLElement>('li > a');
+    links?.[Math.min(c.index, links.length - 1)]?.focus();
+  }, [ws.tabs]);
   if (ws.tabs.length === 0) return null;
 
   return (
     <>
       <nav
+        ref={navRef}
         aria-label={t('workspace.label')}
         className="border-border bg-surface shrink-0 overflow-x-auto border-b"
       >
@@ -54,7 +68,10 @@ export function TabBar({ ws }: { ws: Workspace }) {
                   <button
                     type="button"
                     aria-label={t('workspace.close', { name: label(tab) })}
-                    onClick={() => ws.closeTab(tab.identity)}
+                    onClick={() => {
+                      closing.current = { identity: tab.identity, index: ws.tabs.indexOf(tab) };
+                      ws.closeTab(tab.identity);
+                    }}
                     className="hover:bg-surface-muted mr-1 inline-flex size-7 items-center justify-center rounded-md"
                   >
                     <X aria-hidden className="size-4" />
@@ -68,7 +85,10 @@ export function TabBar({ ws }: { ws: Workspace }) {
       <RD.Root open={ws.overflow !== null} onOpenChange={(o) => !o && ws.resolveOverflow(null)}>
         <RD.Portal>
           <RD.Overlay className="bg-scrim fixed inset-0 z-50" />
-          <RD.Content className="border-border bg-surface text-text fixed top-1/2 left-1/2 z-50 flex max-h-[80dvh] w-[min(32rem,92vw)] -translate-x-1/2 -translate-y-1/2 flex-col gap-4 rounded-lg border p-6 shadow-lg">
+          <RD.Content
+            onCloseAutoFocus={returnFocus}
+            className="border-border bg-surface text-text fixed top-1/2 left-1/2 z-50 flex max-h-[80dvh] w-[min(32rem,92vw)] -translate-x-1/2 -translate-y-1/2 flex-col gap-4 rounded-lg border p-6 shadow-lg"
+          >
             <RD.Title className="text-lg font-semibold">
               {t('workspace.full.title', { max: ws.maxTabs })}
             </RD.Title>

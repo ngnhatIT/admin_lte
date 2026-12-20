@@ -110,6 +110,7 @@
     "subtotal": "Tạm tính",
     "tax": "Thuế",
     "total": "Tổng cộng",
+    "announce": "Tổng cộng: {{total}}",
     "previewNote": "Xem trước; số chính thức do hệ thống tính khi lưu (làm tròn half-up từng dòng)."
   },
   "transition": {

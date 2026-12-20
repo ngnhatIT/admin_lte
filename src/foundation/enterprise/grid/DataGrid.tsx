@@ -211,7 +211,7 @@ export function DataGrid<Row>({
   const forbidden = isApiError(grid.error) && grid.error.category === 'forbidden';
 
   return (
-    <section aria-label={caption} className={`${cardCls} flex w-full min-w-0 flex-col gap-3 p-4`}>
+    <section className={`${cardCls} flex w-full min-w-0 flex-col gap-3 p-4`}>
       {urlSync && <GridUrlSync query={query} replaceQuery={grid.replaceQuery} spec={urlSpec} />}
       <div className="flex flex-wrap items-end gap-3">
         <div className="min-w-48 flex-1 sm:max-w-sm">
@@ -320,12 +320,12 @@ export function DataGrid<Row>({
         >
           <table
             aria-busy={grid.loading}
-            aria-rowcount={grid.totalCount}
+            aria-rowcount={grid.totalCount + 1}
             className="w-full border-collapse text-sm"
           >
             <caption className="sr-only">{caption}</caption>
             <thead>
-              <tr>
+              <tr aria-rowindex={1}>
                 {selectable && (
                   <th
                     scope="col"
@@ -398,13 +398,14 @@ export function DataGrid<Row>({
                   </tr>
                 ))}
               {!showSkeleton &&
-                grid.rows.map((row) => {
+                grid.rows.map((row, ri) => {
                   const id = getRowId(row);
                   const checked = selection.isSelected(id);
                   const can = !isSelectable || isSelectable(row);
                   return (
                     <tr
                       key={id}
+                      aria-rowindex={(query.page - 1) * query.pageSize + ri + 2}
                       aria-selected={selectable ? checked : undefined}
                       className={clsx(
                         ROW_H[density],
@@ -500,14 +501,14 @@ export function DataGrid<Row>({
             <IconButton
               label={t('first')}
               icon={<ChevronsLeft aria-hidden className="size-4" />}
-              disabled={query.page <= 1}
-              onClick={() => grid.setPage(1)}
+              aria-disabled={query.page <= 1 || undefined}
+              onClick={() => !(query.page <= 1) && grid.setPage(1)}
             />
             <IconButton
               label={t('prev')}
               icon={<ChevronLeft aria-hidden className="size-4" />}
-              disabled={query.page <= 1}
-              onClick={() => grid.setPage(query.page - 1)}
+              aria-disabled={query.page <= 1 || undefined}
+              onClick={() => !(query.page <= 1) && grid.setPage(query.page - 1)}
             />
             <span className="text-text px-2 text-sm leading-8">
               {t('pageOf', { page: query.page, pages })}
@@ -515,14 +516,14 @@ export function DataGrid<Row>({
             <IconButton
               label={t('next')}
               icon={<ChevronRight aria-hidden className="size-4" />}
-              disabled={query.page >= pages}
-              onClick={() => grid.setPage(query.page + 1)}
+              aria-disabled={query.page >= pages || undefined}
+              onClick={() => !(query.page >= pages) && grid.setPage(query.page + 1)}
             />
             <IconButton
               label={t('last')}
               icon={<ChevronsRight aria-hidden className="size-4" />}
-              disabled={query.page >= pages}
-              onClick={() => grid.setPage(pages)}
+              aria-disabled={query.page >= pages || undefined}
+              onClick={() => !(query.page >= pages) && grid.setPage(pages)}
             />
           </div>
         </div>

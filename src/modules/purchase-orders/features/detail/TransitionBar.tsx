@@ -1,5 +1,5 @@
 // Nút chuyển trạng thái theo `actions` server trả (PO-R01, R04–R07, R11). Không retry khi mất kết quả (PC-25).
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { isApiError } from '@/foundation/platform/api';
 import { useFormat } from '@/foundation/platform/i18n';
@@ -41,6 +41,11 @@ export function TransitionBar({ order, onDone, reload }: Props) {
   const [outcome, setOutcome] = useState<Outcome | null>(null);
   const [checking, setChecking] = useState(false);
   const [checkNote, setCheckNote] = useState<'notDone' | 'checkFailed' | null>(null);
+  const reasonRef = useRef<HTMLTextAreaElement>(null);
+  // Lỗi lý do (bắt buộc / quá dài / từ server) phải nhận focus để người dùng sửa ngay (FM-11, 3.3.1).
+  useEffect(() => {
+    if (reasonError) reasonRef.current?.focus();
+  }, [reasonError]);
   const has = (a: TransitionAction) => order.actions.includes(a);
 
   const run = async (action: TransitionAction, why?: string) => {
@@ -238,6 +243,7 @@ export function TransitionBar({ order, onDone, reload }: Props) {
         }
       >
         <Textarea
+          ref={reasonRef}
           label={dialog === 'reject' ? t('transition.rejectReason') : t('transition.cancelReason')}
           required={dialog === 'reject'}
           rows={3}

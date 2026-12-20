@@ -30,7 +30,7 @@ export function StatBox({ tone, value, label, icon: Icon, linkLabel, className }
         <Icon aria-hidden className="size-12 shrink-0 opacity-40" />
       </div>
       {linkLabel && (
-        <p className="flex items-center justify-center gap-1 bg-black/10 py-1.5 text-xs font-medium">
+        <p className="flex items-center justify-center gap-1 bg-scrim/20 py-1.5 text-xs font-medium">
           {linkLabel}
           <ArrowRight aria-hidden className="size-3.5" />
         </p>

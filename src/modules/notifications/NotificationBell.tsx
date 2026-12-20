@@ -8,6 +8,9 @@ import { notificationsService } from './api';
 import { messageOf, targetOf } from './message';
 import { NOTIFICATIONS_KEY, useMarkRead, useNotificationsSync } from './sync';
 
+// A11y: trạng thái là chữ đọc được (không phải item disabled, tương phản thấp, không đọc được).
+const noteCls = 'text-text-secondary px-2 py-2 text-sm';
+
 /** Chuông ở header: 10 thông báo mới nhất, polling 30s, đánh dấu đã đọc (design §5.5). */
 export function NotificationBell() {
   const { t } = useTranslation('notifications');
@@ -42,11 +45,13 @@ export function NotificationBell() {
           {unread ? t('bell.titleUnread', { count: unread }) : t('bell.title')}
         </DropdownMenu.Label>
         {q.isPending ? (
-          <DropdownMenu.Item disabled>{t('load.loading')}</DropdownMenu.Item>
+          <p className={noteCls}>{t('load.loading')}</p>
         ) : q.isError ? (
-          <DropdownMenu.Item disabled>{t('bell.error')}</DropdownMenu.Item>
+          <p role="alert" className={noteCls}>
+            {t('bell.error')}
+          </p>
         ) : q.data.rows.length === 0 ? (
-          <DropdownMenu.Item disabled>{t('empty.title')}</DropdownMenu.Item>
+          <p className={noteCls}>{t('empty.title')}</p>
         ) : (
           q.data.rows.map((n) => (
             <DropdownMenu.Item
@@ -75,9 +80,9 @@ export function NotificationBell() {
         )}
         <DropdownMenu.Separator />
         {markRead.isError && (
-          <DropdownMenu.Item disabled className="text-danger-fg">
+          <p role="alert" className="text-danger-fg px-2 py-2 text-sm">
             {t('markFailed')}
-          </DropdownMenu.Item>
+          </p>
         )}
         <DropdownMenu.Item disabled={!unread} onSelect={() => markRead.mutate({ all: true })}>
           {t('markAll')}

@@ -181,10 +181,36 @@ describe('DataGrid', () => {
     const user = userEvent.setup();
     render(ui());
     await screen.findByText('0000000001');
-    expect(screen.getByRole('button', { name: 'Previous page' })).toBeDisabled();
+    // A1: aria-disabled (không `disabled`) để nút đang focus không làm focus rơi về <body>.
+    expect(screen.getByRole('button', { name: 'Previous page' })).toHaveAttribute(
+      'aria-disabled',
+      'true',
+    );
     expect(screen.getByText('Showing 1–25 of 60')).toBeInTheDocument();
     await user.click(screen.getByRole('button', { name: 'Last page' }));
     await screen.findByText('0000000051');
+    expect(screen.getByText('Page 3 of 3')).toBeInTheDocument();
+  });
+
+  it('aria-rowcount gồm hàng tiêu đề; mỗi hàng có aria-rowindex theo trang', async () => {
+    render(ui());
+    await screen.findByText('0000000001');
+    const table = screen.getByRole('table');
+    expect(table).toHaveAttribute('aria-rowcount', '61');
+    expect(screen.getAllByRole('row')[0]).toHaveAttribute('aria-rowindex', '1');
+    expect(screen.getAllByRole('row')[1]).toHaveAttribute('aria-rowindex', '2');
+  });
+
+  it('A1: nhấn Next tới trang cuối, nút Next giữ focus và không đổi trang nữa', async () => {
+    const user = userEvent.setup();
+    render(ui());
+    await screen.findByText('0000000001');
+    await user.click(screen.getByRole('button', { name: 'Last page' }));
+    await screen.findByText('0000000051');
+    const next = screen.getByRole('button', { name: 'Next page' });
+    next.focus();
+    await user.keyboard('{Enter}');
+    expect(next).toHaveFocus();
     expect(screen.getByText('Page 3 of 3')).toBeInTheDocument();
   });
 });

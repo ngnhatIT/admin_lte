@@ -1,5 +1,5 @@
 // Form master-detail: đầu đơn + dòng hàng (SKU, số lượng, đơn giá, thuế suất). Tiền chỉ xem trước, server tính lại (PO-R10).
-import { useMemo, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { Link, useNavigate } from 'react-router';
 import { useQueryClient } from '@tanstack/react-query';
 import { Controller, useFieldArray, useWatch } from 'react-hook-form';
@@ -122,6 +122,13 @@ export function PurchaseOrderForm({ mode, initial, order }: Props) {
           })),
         )
       : null;
+  // Tổng đọc cho screen reader sau khi ngừng gõ ~1s, không đọc lại sau mỗi phím.
+  const totalText = totals ? money(totals.total) : '';
+  const [announced, setAnnounced] = useState('');
+  useEffect(() => {
+    const id = setTimeout(() => setAnnounced(totalText), 1000);
+    return () => clearTimeout(id);
+  }, [totalText]);
   // Gợi ý đơn giá từ giá sản phẩm khi nhập SKU và ô đơn giá còn trống (PO-R08).
   const suggestPrice = (i: number, sku: string) => {
     if (!/^\d{4,12}$/.test(sku) || form.getValues(`lines.${i}.unitPrice`)) return;
@@ -315,7 +322,9 @@ export function PurchaseOrderForm({ mode, initial, order }: Props) {
                 name={`lines.${i}.taxRate`}
                 render={({ field: f2 }) => (
                   <Select
+                    ref={f2.ref}
                     label={t('lines.taxRateOf', { n: i + 1 })}
+                    error={errors.lines?.[i]?.taxRate?.message}
                     value={f2.value}
                     onValueChange={f2.onChange}
                     options={TAX_RATES.map((r) => ({ value: String(r), label: `${r}%` }))}
@@ -325,22 +334,27 @@ export function PurchaseOrderForm({ mode, initial, order }: Props) {
               />
               <div className="flex flex-col gap-1 text-sm">
                 <span className="text-text-secondary">{t('lines.amountOf', { n: i + 1 })}</span>
-                <output className="text-text py-2 text-right tabular-nums lg:text-left">
+                <span className="text-text py-2 text-right tabular-nums lg:text-left">
                   {money(preview[i] ?? null)}
-                </output>
+                </span>
               </div>
               <IconButton
                 className="lg:mt-6"
                 label={t('lines.remove', { n: i + 1 })}
                 icon={<Trash2 aria-hidden className="size-4" />}
                 disabled={lines.fields.length === 1}
-                onClick={() => lines.remove(i)}
+                onClick={() => {
+                  lines.remove(i);
+                  // A1: nút xóa biến mất cùng dòng; đưa focus sang mã SKU của dòng kế (hoặc dòng trước).
+                  const next = Math.min(i, lines.fields.length - 2);
+                  requestAnimationFrame(() => form.setFocus(`lines.${next}.sku`));
+                }}
               />
             </li>
           ))}
         </ol>
         <div className="ml-auto w-full max-w-xs text-sm">
-          <dl aria-live="polite" className="grid grid-cols-2 gap-x-4 gap-y-1">
+          <dl className="grid grid-cols-2 gap-x-4 gap-y-1">
             <dt className="text-text-secondary">{t('totals.subtotal')}</dt>
             <dd className="text-right tabular-nums">{money(totals?.subtotal ?? null)}</dd>
             <dt className="text-text-secondary">{t('totals.tax')}</dt>
@@ -350,6 +364,9 @@ export function PurchaseOrderForm({ mode, initial, order }: Props) {
               {money(totals?.total ?? null)}
             </dd>
           </dl>
+          <p role="status" className="sr-only">
+            {announced && t('totals.announce', { total: announced })}
+          </p>
           <p className="text-text-secondary mt-1 text-xs">{t('totals.previewNote')}</p>
         </div>
         <div>

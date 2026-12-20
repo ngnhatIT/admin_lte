@@ -49,4 +49,22 @@ describe('CommandPalette (§2.2.4)', () => {
     expect(options).toHaveLength(1);
     expect(options[0]).toHaveTextContent('Nguyễn Văn AnYêu thích');
   });
+
+  it('A2: đóng bảng lệnh mở bằng phím tắt thì trả focus về phần tử đã focus trước đó', async () => {
+    const user = userEvent.setup();
+    render(<ShellHarness path="/" />);
+    const main = await screen.findByRole('main');
+    main.focus();
+    await user.keyboard('{Control>}k{/Control}');
+    await screen.findByRole('combobox', { name: 'Đi tới trang' });
+    await user.keyboard('{Escape}');
+    expect(main).toHaveFocus();
+  });
+
+  it('A4: ô lọc menu có focus ring khi focus (nhãn bọc dùng focus-within)', async () => {
+    render(<ShellHarness path="/" />);
+    await screen.findByRole('main');
+    const box = screen.getAllByRole('searchbox')[0]!;
+    expect(box.closest('label')).toHaveClass('focus-within:outline-2');
+  });
 });

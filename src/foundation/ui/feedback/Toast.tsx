@@ -79,7 +79,7 @@ export function ToastProvider({
         })}
         <RadixToast.Viewport
           label={`${regionLabel} ({hotkey})`}
-          className="fixed right-4 bottom-4 z-50 m-0 flex w-96 max-w-[calc(100vw-2rem)] list-none flex-col-reverse gap-2 p-0 outline-none"
+          className="fixed right-4 bottom-4 z-50 m-0 flex w-96 max-w-[calc(100vw-2rem)] list-none flex-col-reverse gap-2 p-0 outline-offset-2 focus-visible:outline-2 focus-visible:outline-focus"
         />
       </RadixToast.Provider>
     </ToastContext>

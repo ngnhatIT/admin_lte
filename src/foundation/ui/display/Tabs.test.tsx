@@ -39,3 +39,9 @@ it('defaultTab chọn sẵn tab; danh sách rỗng không render gì', () => {
   rerender(<Tabs label="Hồ sơ" tabs={[]} />);
   expect(container).toBeEmptyDOMElement();
 });
+
+it('aria-controls chỉ trỏ tới panel đã render (tab đang chọn)', () => {
+  render(<Tabs label="Hồ sơ" tabs={tabs} />);
+  expect(screen.getByRole('tab', { name: 'Thông tin' })).toHaveAttribute('aria-controls');
+  expect(screen.getByRole('tab', { name: 'Hoạt động' })).not.toHaveAttribute('aria-controls');
+});

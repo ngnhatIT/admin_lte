@@ -68,7 +68,7 @@ export function Tabs({ label, tabs, defaultTab }: TabsProps) {
               role="tab"
               id={`${uid}-tab-${t.id}`}
               aria-selected={on}
-              aria-controls={`${uid}-panel-${t.id}`}
+              aria-controls={on ? `${uid}-panel-${t.id}` : undefined}
               tabIndex={on ? 0 : -1}
               onClick={() => setSelected(t.id)}
               className={clsx(

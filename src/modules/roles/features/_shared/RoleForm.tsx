@@ -205,6 +205,8 @@ export function RoleForm({ mode, initial, catalog, role, readOnly = false }: Pro
           name="permissions"
           render={({ field }) => (
             <PermissionPicker
+              ref={field.ref}
+              labelledBy="perm-h"
               catalog={catalog}
               value={field.value}
               onChange={field.onChange}

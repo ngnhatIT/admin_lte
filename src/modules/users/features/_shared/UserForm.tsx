@@ -230,7 +230,9 @@ export function UserForm({ mode, initial, user, source, onSaved, onCancel }: Pro
           name="role"
           render={({ field }) => (
             <Select
+              ref={field.ref}
               label={t('columns.role')}
+              error={err('role')}
               value={field.value}
               onValueChange={field.onChange}
               options={roles.assignable}
@@ -247,7 +249,9 @@ export function UserForm({ mode, initial, user, source, onSaved, onCancel }: Pro
             name="status"
             render={({ field }) => (
               <Select
+                ref={field.ref}
                 label={t('columns.status')}
+                error={err('status')}
                 value={field.value}
                 onValueChange={field.onChange}
                 options={(['active', 'locked'] as const).map((s) => ({
@@ -264,7 +268,9 @@ export function UserForm({ mode, initial, user, source, onSaved, onCancel }: Pro
           name="department"
           render={({ field }) => (
             <Select
+              ref={field.ref}
               label={t('columns.department')}
+              error={err('department')}
               value={field.value ?? NONE}
               onValueChange={(v) => field.onChange(v === NONE ? null : v)}
               options={deptOptions}
