@@ -62,6 +62,7 @@
     "saving": "Saving",
     "cancel": "Cancel",
     "rejectedNote": "This order was rejected. Saving changes returns it to Draft and clears the rejection reason.",
+    "viewCurrent": "View current order",
     "notEditableTitle": "This order cannot be edited",
     "notEditable": "The order is {{status}}; only Draft or Rejected orders can be edited."
   },

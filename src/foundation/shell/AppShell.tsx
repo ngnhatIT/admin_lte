@@ -137,7 +137,7 @@ export function AppShell({
           onSearch={searchTo && ((q) => void navigate(searchTo(q)))}
           actions={headerActions}
           user={user}
-          onSignOut={onSignOut}
+          onSignOut={onSignOut && (() => ws.askSignOut(onSignOut))}
           onOpenMenu={
             bp === 'mobile'
               ? () => {

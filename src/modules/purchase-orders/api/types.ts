@@ -40,6 +40,8 @@ export interface PurchaseOrder {
   createdBy: string;
   createdAt: string;
   updatedAt: string;
+  /** Dùng cho If-Match / ETag; không hiển thị (U1). */
+  version: string;
   submittedAt: string | null;
   decidedBy: string | null;
   decidedAt: string | null;

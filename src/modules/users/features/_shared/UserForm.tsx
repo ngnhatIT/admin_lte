@@ -5,6 +5,7 @@ import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
 import { Controller } from 'react-hook-form';
 import {
+  ConflictResolver,
   ErrorSummary,
   FormOutcome,
   useEntityForm,
@@ -72,6 +73,7 @@ export function UserForm({ mode, initial, user, source, onSaved, onCancel }: Pro
   const f = useEntityForm({
     schema,
     defaultValues: initial,
+    editing: mode === 'edit',
     submit: (v) =>
       mode === 'edit' && user
         ? usersService.update(user.id, toRequestPatch(baseline, v), version.current)
@@ -173,55 +175,30 @@ export function UserForm({ mode, initial, user, source, onSaved, onCancel }: Pro
       />
 
       {f.phase === 'conflict' && latest && user && (
-        <Alert tone="warning" title={t('conflict.title')}>
-          <table className="my-2 w-full text-left">
-            <thead>
-              <tr>
-                <th scope="col">{t('conflict.field')}</th>
-                <th scope="col">{t('conflict.original')}</th>
-                <th scope="col">{t('conflict.mine')}</th>
-                <th scope="col">{t('conflict.latest')}</th>
-              </tr>
-            </thead>
-            <tbody>
-              {FIELDS.filter(
-                (k) => baseline[k] !== values[k] || baseline[k] !== toForm(latest)[k],
-              ).map((k) => (
-                <tr key={k}>
-                  <th scope="row">{labels[k]}</th>
-                  <td>{String(baseline[k] ?? '') || '—'}</td>
-                  <td>{String(values[k] ?? '') || '—'}</td>
-                  <td>{String(toForm(latest)[k] ?? '') || '—'}</td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-          <div className="flex flex-wrap gap-2">
-            <Button
-              size="sm"
-              onClick={() => {
-                setBaseline(toForm(latest));
-                version.current = latest.version;
-                f.resetTo(toForm(latest));
-                setLatest(null);
-              }}
-            >
-              {t('conflict.useLatest')}
-            </Button>
-            <Button
-              size="sm"
-              onClick={() => {
-                // Người dùng chủ động ghi đè: dùng version mới nhất nhưng giữ baseline gốc,
-                // nên chỉ gửi field TÔI đã đổi và không đè thay đổi của người kia ở field khác.
-                version.current = latest.version;
-                setLatest(null);
-                void f.onSubmit();
-              }}
-            >
-              {t('conflict.overwrite')}
-            </Button>
-          </div>
-        </Alert>
+        <ConflictResolver
+          rows={FIELDS.filter(
+            (k) => baseline[k] !== values[k] || baseline[k] !== toForm(latest)[k],
+          ).map((k) => ({
+            key: k,
+            label: labels[k]!,
+            original: String(baseline[k] ?? ''),
+            mine: String(values[k] ?? ''),
+            latest: String(toForm(latest)[k] ?? ''),
+          }))}
+          onUseLatest={() => {
+            setBaseline(toForm(latest));
+            version.current = latest.version;
+            f.resetTo(toForm(latest));
+            setLatest(null);
+          }}
+          onOverwrite={() => {
+            // Người dùng chủ động ghi đè: dùng version mới nhất nhưng giữ baseline gốc,
+            // nên chỉ gửi field TÔI đã đổi và không đè thay đổi của người kia ở field khác.
+            version.current = latest.version;
+            setLatest(null);
+            void f.onSubmit();
+          }}
+        />
       )}
 
       <div className="grid gap-4 sm:grid-cols-2">

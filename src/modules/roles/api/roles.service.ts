@@ -6,7 +6,9 @@ export const rolesService = {
   get: (id: string, signal?: AbortSignal) =>
     api.get<RoleDetail>(`/roles/${encodeURIComponent(id)}`, { signal }),
   create: (input: RoleInput) => api.post<Role>('/roles', input),
-  update: (id: string, input: RoleInput) =>
-    api.patch<Role>(`/roles/${encodeURIComponent(id)}`, input),
+  update: (id: string, input: RoleInput, version: string) =>
+    api.patch<Role>(`/roles/${encodeURIComponent(id)}`, input, {
+      headers: { 'If-Match': version },
+    }),
   remove: (id: string) => api.delete<null>(`/roles/${encodeURIComponent(id)}`),
 };

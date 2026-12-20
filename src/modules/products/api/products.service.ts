@@ -8,8 +8,10 @@ export const productsService = {
     api.get<Product>(`/products/${encodeURIComponent(id)}`, { signal }),
   /** Mutation: không retry; mất kết quả → ApiError.outcome === 'unknown' (UX-05). */
   create: (input: ProductInput) => api.post<Product>('/products', input),
-  update: (id: string, patch: Partial<ProductInput>) =>
-    api.patch<Product>(`/products/${encodeURIComponent(id)}`, patch),
+  update: (id: string, patch: Partial<ProductInput>, version: string) =>
+    api.patch<Product>(`/products/${encodeURIComponent(id)}`, patch, {
+      headers: { 'If-Match': version },
+    }),
   /** Mutation: không retry; mất kết quả → ApiError.outcome === 'unknown' (UX-05). */
   remove: (id: string) => api.delete(`/products/${encodeURIComponent(id)}`),
 };

@@ -20,6 +20,7 @@ export const buildRoles = (): Role[] =>
     userCount: 0,
     createdAt: T0,
     updatedAt: T0,
+    version: '1',
   }));
 
 export let rolesDb: Role[] = buildRoles();

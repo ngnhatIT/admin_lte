@@ -43,6 +43,9 @@ export default function ProductDetailPage() {
     null,
   );
   const [checking, setChecking] = useState(false);
+  const [deleting, setDeleting] = useState(false);
+  // P0-4 (PC-25, FM-18): đang xóa hoặc chưa rõ kết quả thì không cho xóa lần nữa.
+  const busy = deleting || outcome?.kind === 'unknown';
   const done = () => {
     qc.removeQueries({ queryKey: ['products'] });
     void qc.invalidateQueries({ queryKey: ['lookup'] }); // Yêu thích/Gần đây bỏ bản ghi đã xóa
@@ -50,6 +53,8 @@ export default function ProductDetailPage() {
   };
   // UX-05/PC-25: mất kết quả thì không tự xóa lại; chỉ cho đọc kiểm tra bản ghi còn không.
   const remove = async () => {
+    if (busy) return;
+    setDeleting(true);
     setOutcome(null);
     try {
       await productsService.remove(id);
@@ -59,6 +64,8 @@ export default function ProductDetailPage() {
         kind: isApiError(e) && e.outcome === 'unknown' ? 'unknown' : 'failed',
         reference: isApiError(e) ? e.correlationId : undefined,
       });
+    } finally {
+      setDeleting(false);
     }
   };
   const check = async () => {
@@ -109,7 +116,7 @@ export default function ProductDetailPage() {
                   </Authorized>
                   <Authorized permission="products.delete">
                     {() => (
-                      <Button variant="danger" onClick={() => setConfirmOpen(true)}>
+                      <Button variant="danger" disabled={busy} onClick={() => setConfirmOpen(true)}>
                         {t('detail.delete')}
                       </Button>
                     )}

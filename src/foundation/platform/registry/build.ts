@@ -1,4 +1,4 @@
-import type { ComponentType } from 'react';
+import { createElement, type ComponentType, type ReactNode } from 'react';
 import type { RouteObject } from 'react-router';
 import { resolveAvailability, resolveDenied } from './availability';
 import {
@@ -40,6 +40,17 @@ export interface BuildOptions {
    */
   forbidden?: ComponentType;
   concealForbidden?: boolean;
+  /** P0-6: lỗi tải chunk/render của một route hiện ở vùng nội dung, shell và các tab khác còn nguyên. */
+  errorElement?: ReactNode;
+  /**
+   * P0-5: router dựng một lần cho cả phiên. Thay vì lọc route theo quyền lúc dựng, mỗi route kiểm
+   * quyền ngay khi render (hook) và hiện `forbidden`; tab/breadcrumb đọc quyền hiện tại qua `isPermitted`.
+   * Dùng cùng `ctx.can = () => true` để có đủ route.
+   */
+  guard?: {
+    usePermitted: (permission?: string) => boolean;
+    isPermitted: (permission?: string) => boolean;
+  };
 }
 
 export function buildRegistry(
@@ -53,21 +64,48 @@ export function buildRegistry(
 
   const available = resolveAvailability(manifests, ctx);
 
+  const { guard } = options;
   const routes = available.flatMap((m) =>
     m.routes.map((r): RouteObject => {
-      const handle: RouteHandle = {
-        breadcrumb: { namespace: m.namespace, key: r.breadcrumbKey ?? m.labelKey },
-        ...(r.tab ? { tab: { ...r.tab, resource: m.id } } : null),
-      };
+      const crumb = { namespace: m.namespace, key: r.breadcrumbKey ?? m.labelKey };
+      const handle: RouteHandle = guard
+        ? ({} as RouteHandle)
+        : { breadcrumb: crumb, ...(r.tab ? { tab: { ...r.tab, resource: m.id } } : null) };
+      if (guard) {
+        Object.defineProperty(handle, 'breadcrumb', {
+          enumerable: true,
+          get: () =>
+            guard.isPermitted(r.permission)
+              ? crumb
+              : { namespace: 'shell', key: 'forbidden.crumb' },
+        });
+        // AC-11: route đang bị từ chối không tạo tab.
+        if (r.tab)
+          Object.defineProperty(handle, 'tab', {
+            enumerable: true,
+            get: () =>
+              guard.isPermitted(r.permission) ? { ...r.tab!, resource: m.id } : undefined,
+          });
+      }
       return {
         path: r.path,
         handle,
-        lazy: async () => ({ Component: (await r.lazy()).default }),
+        errorElement: options.errorElement,
+        lazy: async () => {
+          const Page = (await r.lazy()).default;
+          if (!guard || !options.forbidden) return { Component: Page };
+          const Forbidden = options.forbidden;
+          return {
+            Component: function Guarded() {
+              return createElement(guard.usePermitted(r.permission) ? Page : Forbidden);
+            },
+          };
+        },
       };
     }),
   );
 
-  if (options.forbidden && !options.concealForbidden) {
+  if (options.forbidden && !options.concealForbidden && !guard) {
     for (const { route: r } of resolveDenied(manifests, ctx)) {
       routes.push({
         path: r.path,

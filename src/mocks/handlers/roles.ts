@@ -105,6 +105,7 @@ export const rolesHandlers = [
       userCount: 0,
       createdAt: now,
       updatedAt: now,
+      version: '1',
     };
     rolesDb.push(role);
     record('create', 'roles', role.name);
@@ -118,6 +119,8 @@ export const rolesHandlers = [
     const r = rolesDb.find((x) => x.id === params.id);
     if (!r) return fail(request, 404, 'NOT_FOUND');
     if (r.system) return fail(request, 409, 'ROLE_SYSTEM');
+    // U1: lệch hoặc thiếu version → 412.
+    if (request.headers.get('If-Match') !== r.version) return fail(request, 412, 'CONFLICT');
     const input = (await request.json()) as Partial<RoleInput>;
     const errors = validate(input, r);
     if (Object.keys(errors).length) return fail(request, 422, 'VALIDATION', errors);
@@ -133,6 +136,7 @@ export const rolesHandlers = [
       ...(input.name !== undefined && { name: input.name.trim() }),
       ...(input.description !== undefined && { description: input.description?.trim() || null }),
       ...(input.permissions !== undefined && { permissions: [...input.permissions] }),
+      version: String(Number(r.version) + 1),
       updatedAt: new Date().toISOString(),
     });
     record('update', 'roles', r.name, {

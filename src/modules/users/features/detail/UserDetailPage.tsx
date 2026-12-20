@@ -35,6 +35,8 @@ type DeleteOutcome = {
   reference?: string;
   /** R2: lý do server từ chối vì bảo vệ quản trị viên cuối / chính mình. */
   code?: Protected;
+  /** Thao tác trạng thái đang chưa rõ kết quả (để "Kiểm tra lại" biết đích). */
+  action?: StatusAction;
 } | null;
 const asProtected = (c?: string): Protected | undefined =>
   c === 'LAST_ADMIN' || c === 'SELF_PROTECT' ? c : undefined;
@@ -57,7 +59,12 @@ export default function UserDetailPage() {
   const [statusBusy, setStatusBusy] = useState(false);
   const [statusDone, setStatusDone] = useState<StatusAction | null>(null);
   const [statusFail, setStatusFail] = useState<DeleteOutcome>(null);
+  const [statusNote, setStatusNote] = useState<'notDone' | 'checkFailed' | null>(null);
+  const [deleting, setDeleting] = useState(false);
   const u = q.data;
+  // P0-4 (PC-25, FM-18): đang chạy hoặc chưa rõ kết quả thì khóa mọi thao tác ghi, kể cả thao tác khác.
+  const busy =
+    statusBusy || deleting || outcome?.kind === 'unknown' || statusFail?.kind === 'unknown';
   useTabLabel(u?.name);
   // Danh sách liên quan chỉ là phụ: lỗi thì ẩn khối này, không chặn trang chính.
   const peers = useQuery({
@@ -72,6 +79,8 @@ export default function UserDetailPage() {
     void navigate('/users', { replace: true });
   };
   const remove = async () => {
+    if (busy) return;
+    setDeleting(true);
     setOutcome(null);
     try {
       await usersService.remove(id);
@@ -83,14 +92,17 @@ export default function UserDetailPage() {
         reference: isApiError(e) ? e.correlationId : undefined,
         code: isApiError(e) ? asProtected(e.code) : undefined,
       });
+    } finally {
+      setDeleting(false);
     }
   };
   // Đổi trạng thái (khóa/mở khóa): không tự gửi lại khi chưa rõ kết quả (PC-25); người dùng tải lại để kiểm tra.
   const changeStatus = async (action: StatusAction) => {
-    if (!u || statusBusy) return;
+    if (!u || busy) return;
     setStatusBusy(true);
     setStatusFail(null);
     setStatusDone(null);
+    setStatusNote(null);
     try {
       if (action === 'lock') {
         const { results } = await usersService.bulk('lock', [u.id]);
@@ -108,9 +120,28 @@ export default function UserDetailPage() {
         kind: isApiError(e) && e.outcome === 'unknown' ? 'unknown' : 'failed',
         reference: isApiError(e) ? e.correlationId : undefined,
         code: isApiError(e) ? asProtected(e.code) : undefined,
+        action,
       });
     } finally {
       setStatusBusy(false);
+    }
+  };
+  // "Kiểm tra lại" sau khi chưa rõ kết quả: chỉ đọc, không gửi lại (PC-25).
+  const checkStatus = async () => {
+    const action = statusFail?.action;
+    setChecking(true);
+    setStatusNote(null);
+    try {
+      const { data: cur } = await q.refetch();
+      if (!cur) throw new Error('empty');
+      const applied = cur.status === (action === 'lock' ? 'locked' : 'active');
+      setStatusFail(null);
+      if (applied && action) setStatusDone(action);
+      else setStatusNote('notDone');
+    } catch {
+      setStatusNote('checkFailed'); // vẫn chưa rõ kết quả: giữ khóa thao tác
+    } finally {
+      setChecking(false);
     }
   };
   const check = async () => {
@@ -164,6 +195,7 @@ export default function UserDetailPage() {
                         <Button
                           variant="secondary"
                           loading={statusBusy}
+                          disabled={busy}
                           onClick={() => setLockOpen(true)}
                         >
                           {t('detail.lock')}
@@ -176,6 +208,7 @@ export default function UserDetailPage() {
                         <Button
                           variant="secondary"
                           loading={statusBusy}
+                          disabled={busy}
                           onClick={() => void changeStatus('unlock')}
                         >
                           {t('detail.unlock')}
@@ -185,7 +218,7 @@ export default function UserDetailPage() {
                   )}
                   <Authorized permission="users.delete">
                     {() => (
-                      <Button variant="danger" onClick={() => setConfirmOpen(true)}>
+                      <Button variant="danger" disabled={busy} onClick={() => setConfirmOpen(true)}>
                         {t('detail.delete')}
                       </Button>
                     )}
@@ -196,7 +229,25 @@ export default function UserDetailPage() {
 
             {notice && <Alert tone="success">{t(`detail.notice.${notice}`)}</Alert>}
             {statusDone && <Alert tone="success">{t(`detail.status.${statusDone}`)}</Alert>}
-            {statusFail && (
+            {statusNote && (
+              <Alert tone={statusNote === 'notDone' ? 'info' : 'warning'}>
+                {t(`detail.status.${statusNote}`)}
+              </Alert>
+            )}
+            {statusFail?.kind === 'unknown' && (
+              <OutcomeBanner
+                title={t('detail.status.unknownTitle')}
+                message={t('detail.status.unknownBody')}
+                reference={statusFail.reference ?? ''}
+                referenceLabel={t('load.reference')}
+                actions={
+                  <Button size="sm" loading={checking} onClick={() => void checkStatus()}>
+                    {t('detail.check')}
+                  </Button>
+                }
+              />
+            )}
+            {statusFail?.kind === 'failed' && (
               <Alert tone="danger" title={t(`detail.status.${statusFail.kind}Title`)}>
                 {statusFail.code
                   ? t(`detail.protected.${statusFail.code}`)

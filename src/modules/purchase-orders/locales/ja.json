@@ -62,6 +62,7 @@
     "saving": "保存中",
     "cancel": "キャンセル",
     "rejectedNote": "この発注書は却下されています。保存すると下書きに戻り、却下理由は削除されます。",
+    "viewCurrent": "現在の注文を見る",
     "notEditableTitle": "この発注書は編集できません",
     "notEditable": "ステータスが「{{status}}」です。下書きまたは却下のときのみ編集できます。"
   },

@@ -138,7 +138,9 @@
       "failedTitle": "Could not change the status",
       "failedBody": "The status was not changed. Try again.",
       "unknownTitle": "Outcome unknown",
-      "unknownBody": "The system did not respond, so it is unclear whether the status changed. Do not retry right away; reload the page to check."
+      "unknownBody": "The system did not respond, so it is unclear whether the status changed. Do not retry right away; press Check again.",
+      "notDone": "Checked: the status did not change. You can try again.",
+      "checkFailed": "Could not check right now, so the outcome is still unclear. Try checking again later; do not resend."
     },
     "tabs": {
       "label": "User details",

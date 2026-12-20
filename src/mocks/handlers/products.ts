@@ -92,6 +92,7 @@ export const productsHandlers = [
       id,
       createdAt: now,
       updatedAt: now,
+      version: '1',
     };
     productsDb.push(product);
     record('create', 'products', product.sku);
@@ -104,11 +105,16 @@ export const productsHandlers = [
     if (sim) return sim;
     const p = productsDb.find((x) => x.id === params.id);
     if (!p) return fail(request, 404, 'NOT_FOUND');
+    // U1: ghi đè im lặng bị chặn; thiếu hoặc lệch version → 412.
+    if (request.headers.get('If-Match') !== p.version) return fail(request, 412, 'CONFLICT');
     const patch = clean(await request.json().catch(() => null));
     const errors = validate(patch, p);
     if (Object.keys(errors).length) return fail(request, 422, 'VALIDATION', errors);
     const change = changeOf(p, patch);
-    Object.assign(p, patch, { updatedAt: new Date().toISOString() });
+    Object.assign(p, patch, {
+      version: String(Number(p.version) + 1),
+      updatedAt: new Date().toISOString(),
+    });
     record('update', 'products', p.sku, { change });
     await maybeNoReply();
     return respond(request, p);
@@ -129,7 +135,9 @@ export const productsHandlers = [
     const sim = await guard(request, 'products.read');
     if (sim) return sim;
     const p = productsDb.find((x) => x.id === params.id);
-    return p ? respond(request, p) : fail(request, 404, 'NOT_FOUND');
+    return p
+      ? respond(request, p, { headers: { ETag: p.version } })
+      : fail(request, 404, 'NOT_FOUND');
   }),
 
   http.get('*/api/products', async ({ request }) => {

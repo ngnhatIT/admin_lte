@@ -62,6 +62,7 @@
     "saving": "Đang lưu",
     "cancel": "Hủy",
     "rejectedNote": "Đơn đang bị từ chối. Lưu thay đổi sẽ đưa đơn về Nháp và xóa lý do từ chối.",
+    "viewCurrent": "Xem đơn hiện tại",
     "notEditableTitle": "Không sửa được đơn này",
     "notEditable": "Đơn đang ở trạng thái {{status}}; chỉ sửa được khi Nháp hoặc Bị từ chối."
   },

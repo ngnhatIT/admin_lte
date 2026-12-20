@@ -19,6 +19,8 @@ export interface Role extends RoleSummary {
   userCount: number;
   createdAt: string;
   updatedAt: string;
+  /** Dùng cho If-Match / ETag; không hiển thị (U1). */
+  version: string;
 }
 
 export interface RoleInput {

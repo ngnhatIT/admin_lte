@@ -6,9 +6,11 @@ import { Controller, useFieldArray, useWatch } from 'react-hook-form';
 import { useTranslation } from 'react-i18next';
 import { Plus, Trash2 } from 'lucide-react';
 import {
+  ConflictResolver,
   ErrorSummary,
   FormOutcome,
   useEntityForm,
+  useLatestOnConflict,
   useSubmitHotkeys,
 } from '@/foundation/enterprise/form';
 import { useDirtyGuard } from '@/foundation/shell';
@@ -34,6 +36,10 @@ import {
 import { MAX_LINES, type PurchaseOrder } from '../../api/types';
 import { emptyLine, makePoSchema, toForm, toRequest, type PoFormValues } from './poFormModel';
 
+/** Tóm tắt một field (kể cả khối dòng hàng) thành chuỗi để so sánh/hiển thị trong bảng xung đột. */
+const summarize = (k: 'supplier' | 'expectedDate' | 'note' | 'lines', v: PoFormValues) =>
+  k === 'lines' ? v.lines.map((l) => `${l.sku} × ${l.quantity} @ ${l.unitPrice}`).join('; ') : v[k];
+
 interface Props {
   mode: 'create' | 'edit';
   initial: PoFormValues;
@@ -46,6 +52,7 @@ export function PurchaseOrderForm({ mode, initial, order }: Props) {
   const qc = useQueryClient();
   const schema = useMemo(() => makePoSchema(t), [t]);
   const [baseline, setBaseline] = useState(initial);
+  const version = useRef(order?.version ?? '');
   const savedOk = useRef(false);
   const req = {
     required: true,
@@ -56,9 +63,10 @@ export function PurchaseOrderForm({ mode, initial, order }: Props) {
   const f = useEntityForm({
     schema,
     defaultValues: initial,
+    editing: mode === 'edit',
     submit: (v) =>
       mode === 'edit' && order
-        ? purchaseOrdersService.update(order.id, toRequest(v))
+        ? purchaseOrdersService.update(order.id, toRequest(v), version.current)
         : purchaseOrdersService.create(toRequest(v)),
     toFormValues: (saved: PurchaseOrder) => toForm(saved),
     // Chỉ sửa mới kiểm lại được (so bản trên server với bản đã gửi). Tạo mới không có khóa tự nhiên
@@ -74,6 +82,7 @@ export function PurchaseOrderForm({ mode, initial, order }: Props) {
         : undefined,
     onSaved: (saved) => {
       setBaseline(toForm(saved));
+      version.current = saved.version;
       savedOk.current = true;
       void qc.invalidateQueries({ queryKey: ['purchaseOrders'] });
       void navigate(`/purchase-orders/${encodeURIComponent(saved.id)}`, {
@@ -146,6 +155,14 @@ export function PurchaseOrderForm({ mode, initial, order }: Props) {
       return savedOk.current;
     },
   });
+  // Conflict: 412 (đơn đã đổi nội dung) → chọn lấy bản mới / ghi đè; 409 PO_NOT_EDITABLE (đơn đã sang trạng thái
+  // không sửa được) → không có gì để ghi đè, chỉ có lối ra là xem đơn hiện tại (U1).
+  const [latest, setLatest] = useLatestOnConflict(
+    f.phase,
+    order ? () => purchaseOrdersService.get(order.id) : null,
+    order?.id,
+  );
+  const values = form.watch();
   const errors = form.formState.errors;
   const labels: Record<string, string> = {
     supplier: t('fields.supplier'),
@@ -179,7 +196,7 @@ export function PurchaseOrderForm({ mode, initial, order }: Props) {
         onSelect={(n) => form.setFocus(n as 'supplier')}
       />
       <FormOutcome
-        phase={f.phase}
+        phase={f.phase === 'conflict' && latest ? 'ready' : f.phase}
         failure={f.failure}
         onCheck={() => void f.check()}
         checking={f.checking}
@@ -187,6 +204,46 @@ export function PurchaseOrderForm({ mode, initial, order }: Props) {
         notSaved={f.notSaved}
         checkFailed={f.checkFailed}
       />
+
+      {f.phase === 'conflict' && latest && order && !latest.actions.includes('edit') && (
+        <Alert tone="warning" title={t('form.notEditableTitle')}>
+          <p>{t('form.notEditable', { status: t(`status.${latest.status}`) })}</p>
+          <Button
+            size="sm"
+            className="mt-2"
+            onClick={() => {
+              f.resetTo(baseline); // bỏ draft: đơn không còn sửa được
+              void navigate(cancelTo);
+            }}
+          >
+            {t('form.viewCurrent')}
+          </Button>
+        </Alert>
+      )}
+      {f.phase === 'conflict' && latest && order && latest.actions.includes('edit') && (
+        <ConflictResolver
+          rows={(['supplier', 'expectedDate', 'note', 'lines'] as const)
+            .map((k) => ({
+              key: k,
+              label: labels[k]!,
+              original: summarize(k, baseline),
+              mine: summarize(k, values),
+              latest: summarize(k, toForm(latest)),
+            }))
+            .filter((r) => r.original !== r.mine || r.original !== r.latest)}
+          onUseLatest={() => {
+            setBaseline(toForm(latest));
+            version.current = latest.version;
+            f.resetTo(toForm(latest));
+            setLatest(null);
+          }}
+          onOverwrite={() => {
+            version.current = latest.version;
+            setLatest(null);
+            void f.onSubmit();
+          }}
+        />
+      )}
 
       <div className="grid gap-4 sm:grid-cols-2">
         <Input
@@ -315,7 +372,7 @@ export function PurchaseOrderForm({ mode, initial, order }: Props) {
           variant="primary"
           loading={f.phase === 'submitting'}
           loadingLabel={t('form.saving')}
-          disabled={f.submitDisabled || (mode === 'edit' && !f.isDirty)}
+          disabled={f.submitDisabled || (mode === 'edit' && !f.isDirty && f.phase !== 'conflict')}
         >
           {t('form.save')}
         </Button>

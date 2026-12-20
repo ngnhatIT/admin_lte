@@ -1,4 +1,4 @@
-import { createContext, useContext, useMemo } from 'react';
+import { createContext, useContext, useMemo, useRef } from 'react';
 import { QueryClientProvider } from '@tanstack/react-query';
 import { createBrowserRouter, matchRoutes, RouterProvider } from 'react-router';
 import { useTranslation } from 'react-i18next';
@@ -7,7 +7,13 @@ import { isApiError } from '@/foundation/platform/api';
 import { SessionProvider, useSession, type SessionInfo } from '@/foundation/platform/auth';
 import { useShortcutItems } from '@/foundation/platform/shortcuts';
 import { buildRegistry, QuickActionsProvider } from '@/foundation/platform/registry';
-import { AppShell, Forbidden, notFoundRoute, type AppShellProps } from '@/foundation/shell';
+import {
+  AppShell,
+  Forbidden,
+  notFoundRoute,
+  RouteError,
+  type AppShellProps,
+} from '@/foundation/shell';
 import { useMyAvatar } from '@/modules/account';
 import { NotificationBell } from '@/modules/notifications';
 import { currentTab } from '@/foundation/shell/workspace/model';
@@ -25,8 +31,12 @@ import { manifests } from './modules';
 import { isMockMode } from './mode';
 import { queryClient } from './queryClient';
 
+/** Props của shell đổi theo quyền (menu, tab cố định) nhưng router thì không dựng lại (P0-5). */
+const ShellCtx = createContext<AppShellProps | null>(null);
+
 /** Shell kèm phần của module: chuông thông báo, tìm kiếm toàn cục, Yêu thích/Gần đây (bước 36). */
-function ShellRoute(props: AppShellProps) {
+function ShellRoute() {
+  const props = useContext(ShellCtx)!;
   const shortcuts = useShortcutItems();
   const avatarUrl = useMyAvatar();
   return (
@@ -40,10 +50,16 @@ function ShellRoute(props: AppShellProps) {
   );
 }
 
+function usePermitted(permission?: string) {
+  const s = useSession();
+  return !permission || !!s.session?.permissions.includes(permission);
+}
+
 function Authenticated({ session, onSignOut }: { session: SessionInfo; onSignOut: () => void }) {
   const { t } = useTranslation('auth');
-  const permKey = session.permissions.join('|');
-  // Router và registry dựng theo quyền của session; đăng xuất thì cả hai bị bỏ (WS-13).
+  // Sắp xếp để đổi thứ tự quyền không bị coi là đổi quyền (P0-5).
+  const permKey = [...session.permissions].sort().join('|');
+  // Menu, tab cố định và resolve theo quyền hiện tại; đăng xuất thì bị bỏ (WS-13).
   const registry = useMemo(
     () =>
       buildRegistry(
@@ -54,6 +70,14 @@ function Authenticated({ session, onSignOut }: { session: SessionInfo; onSignOut
     // eslint-disable-next-line react-hooks/exhaustive-deps
     [session.user.id, permKey],
   );
+  const perms = useMemo(
+    () => new Set(session.permissions),
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [permKey],
+  );
+  const permsRef = useRef(perms);
+  // eslint-disable-next-line react-hooks/refs -- handle của route đọc quyền hiện tại, phải đúng ngay trong lần render này
+  permsRef.current = perms;
   // AC-11: URL đã lưu chỉ thành tab nếu vẫn khớp một route có khai báo tab (thiếu quyền thì route là Forbidden, không có tab).
   const resolve = useMemo(
     () => (url: string) => {
@@ -68,29 +92,42 @@ function Authenticated({ session, onSignOut }: { session: SessionInfo; onSignOut
     },
     [registry],
   );
-  const router = useMemo(
-    () =>
-      createBrowserRouter([
-        {
-          // Route lazy tải xong mới render; fallback rỗng giữ hành vi hiện tại và bỏ cảnh báo console của react-router.
-          HydrateFallback: () => null,
-          element: (
-            <ShellRoute
-              navigation={registry.navigation}
-              titlePrefix={isMockMode ? '[MOCK] ' : ''}
-              showMockBadge={isMockMode}
-              user={{ name: session.user.name }}
-              onSignOut={onSignOut}
-              version={__APP_VERSION__}
-              workspace={{ fixedTabs: registry.fixedTabs, scope: session.user.id, resolve }}
-            />
-          ),
-          children: [...registry.routes, notFoundRoute],
-        },
-      ]),
+  const shellProps = useMemo<AppShellProps>(
+    () => ({
+      navigation: registry.navigation,
+      titlePrefix: isMockMode ? '[MOCK] ' : '',
+      showMockBadge: isMockMode,
+      user: { name: session.user.name },
+      onSignOut,
+      version: __APP_VERSION__,
+      workspace: { fixedTabs: registry.fixedTabs, scope: session.user.id, resolve },
+    }),
     // eslint-disable-next-line react-hooks/exhaustive-deps
-    [registry, session.user.id],
+    [registry, resolve, session.user.id],
   );
+  // P0-5: router dựng một lần cho mỗi người dùng; quyền kiểm bằng guard trong từng route nên đổi quyền
+  // không unmount shell và không mất draft.
+  const router = useMemo(() => {
+    const all = buildRegistry(
+      manifests,
+      { can: () => true, isFeatureEnabled: () => true },
+      {
+        forbidden: Forbidden,
+        errorElement: <RouteError />,
+        guard: { usePermitted, isPermitted: (p) => !p || permsRef.current.has(p) },
+      },
+    );
+    return createBrowserRouter([
+      {
+        // Route lazy tải xong mới render; fallback rỗng giữ hành vi hiện tại và bỏ cảnh báo console của react-router.
+        HydrateFallback: () => null,
+        // P0-6: lỗi ở chính shell → trang lỗi toàn màn có mã tham chiếu; lỗi ở route con hiện trong vùng nội dung.
+        errorElement: <RouteError fullPage />,
+        element: <ShellRoute />,
+        children: [...all.routes, { ...notFoundRoute, errorElement: <RouteError /> }],
+      },
+    ]);
+  }, []);
 
   // PC-15, PC-01: manifest sai → màn lỗi an toàn, không dựng route nào.
   if (registry.errors.length) {
@@ -106,7 +143,9 @@ function Authenticated({ session, onSignOut }: { session: SessionInfo; onSignOut
   }
   return (
     <QuickActionsProvider actions={registry.quickActions}>
-      <RouterProvider router={router} />
+      <ShellCtx.Provider value={shellProps}>
+        <RouterProvider router={router} />
+      </ShellCtx.Provider>
     </QuickActionsProvider>
   );
 }
@@ -145,7 +184,11 @@ function Gate() {
     const locked = s.status !== 'authenticated';
     return (
       <>
-        <Authenticated session={s.session} onSignOut={() => void s.signOut()} />
+        <Authenticated
+          key={s.session.user.id}
+          session={s.session}
+          onSignOut={() => void s.signOut()}
+        />
         {locked && (
           <ReauthDialog
             email={s.session.user.email}

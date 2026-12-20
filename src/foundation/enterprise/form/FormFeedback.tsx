@@ -99,3 +99,59 @@ export function FormOutcome({
     </Alert>
   );
 }
+
+export interface ConflictRow {
+  key: string;
+  label: string;
+  original: string;
+  mine: string;
+  latest: string;
+}
+
+/**
+ * Xung đột phiên bản (412): cho người dùng chọn rõ ràng, không mặc định last-write-wins (FM-25, AC-21).
+ * Dùng chung cho mọi form có version/ETag.
+ */
+export function ConflictResolver({
+  rows,
+  onUseLatest,
+  onOverwrite,
+}: {
+  rows: ConflictRow[];
+  onUseLatest: () => void;
+  onOverwrite: () => void;
+}) {
+  const { t } = useTranslation('form');
+  return (
+    <Alert tone="warning" title={t('conflictTitle')}>
+      <table className="my-2 w-full text-left">
+        <thead>
+          <tr>
+            <th scope="col">{t('conflictField')}</th>
+            <th scope="col">{t('conflictOriginal')}</th>
+            <th scope="col">{t('conflictMine')}</th>
+            <th scope="col">{t('conflictLatest')}</th>
+          </tr>
+        </thead>
+        <tbody>
+          {rows.map((r) => (
+            <tr key={r.key}>
+              <th scope="row">{r.label}</th>
+              <td>{r.original || '—'}</td>
+              <td>{r.mine || '—'}</td>
+              <td>{r.latest || '—'}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+      <div className="flex flex-wrap gap-2">
+        <Button size="sm" onClick={onUseLatest}>
+          {t('conflictUseLatest')}
+        </Button>
+        <Button size="sm" onClick={onOverwrite}>
+          {t('conflictOverwrite')}
+        </Button>
+      </div>
+    </Alert>
+  );
+}

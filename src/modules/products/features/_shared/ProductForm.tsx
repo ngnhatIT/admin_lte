@@ -1,13 +1,15 @@
-// Form Products dùng chung cho tạo / sửa. Cùng form core với Users; mock chưa có version nên không có xung đột 412.
+// Form Products dùng chung cho tạo / sửa. Cùng form core với Users; sửa gửi If-Match, lệch version → 412 (U1).
 import { useMemo, useRef, useState } from 'react';
 import { Link, useNavigate } from 'react-router';
 import { useQueryClient } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
 import { Controller } from 'react-hook-form';
 import {
+  ConflictResolver,
   ErrorSummary,
   FormOutcome,
   useEntityForm,
+  useLatestOnConflict,
   useSubmitHotkeys,
 } from '@/foundation/enterprise/form';
 import { useDirtyGuard } from '@/foundation/shell';
@@ -40,6 +42,7 @@ export function ProductForm({ mode, initial, product }: Props) {
   const qc = useQueryClient();
   const schema = useMemo(() => makeProductSchema(t), [t]);
   const [baseline, setBaseline] = useState(initial);
+  const version = useRef(product?.version ?? '');
   const savedOk = useRef(false);
   const ja = i18n.language === 'ja';
   const req = {
@@ -51,9 +54,10 @@ export function ProductForm({ mode, initial, product }: Props) {
   const f = useEntityForm({
     schema,
     defaultValues: initial,
+    editing: mode === 'edit',
     submit: (v) =>
       mode === 'edit' && product
-        ? productsService.update(product.id, toRequestPatch(baseline, v))
+        ? productsService.update(product.id, toRequestPatch(baseline, v), version.current)
         : productsService.create(toRequest(v)),
     toFormValues: (saved: Product) => toForm(saved),
     // Chỉ đọc: hỏi lại xem SKU đã được ghi chưa, không gửi lại mutation (UX-05, PC-25).
@@ -67,6 +71,7 @@ export function ProductForm({ mode, initial, product }: Props) {
     },
     onSaved: (saved) => {
       setBaseline(toForm(saved));
+      version.current = saved.version;
       savedOk.current = true;
       void qc.invalidateQueries({ queryKey: ['products'] });
       void navigate(`/products/${encodeURIComponent(saved.id)}`, {
@@ -89,6 +94,13 @@ export function ProductForm({ mode, initial, product }: Props) {
       return savedOk.current;
     },
   });
+  // Conflict (412): lấy bản mới nhất để người dùng chọn rõ ràng, không mặc định last-write-wins.
+  const [latest, setLatest] = useLatestOnConflict(
+    f.phase,
+    product ? () => productsService.get(product.id) : null,
+    product?.id,
+  );
+  const values = form.watch();
   const err = (n: keyof ProductFormValues) => form.formState.errors[n]?.message;
   const labels = Object.fromEntries(FIELDS.map((k) => [k, t(`columns.${k}`)]));
   const cancelTo = product ? `/products/${encodeURIComponent(product.id)}` : '/products';
@@ -108,7 +120,7 @@ export function ProductForm({ mode, initial, product }: Props) {
         onSelect={(n) => form.setFocus(n as keyof ProductFormValues)}
       />
       <FormOutcome
-        phase={f.phase}
+        phase={f.phase === 'conflict' && latest ? 'ready' : f.phase}
         failure={f.failure}
         onCheck={() => void f.check()}
         checking={f.checking}
@@ -116,6 +128,32 @@ export function ProductForm({ mode, initial, product }: Props) {
         notSaved={f.notSaved}
         checkFailed={f.checkFailed}
       />
+
+      {f.phase === 'conflict' && latest && product && (
+        <ConflictResolver
+          rows={FIELDS.filter(
+            (k) => baseline[k] !== values[k] || baseline[k] !== toForm(latest)[k],
+          ).map((k) => ({
+            key: k,
+            label: labels[k]!,
+            original: baseline[k],
+            mine: values[k],
+            latest: toForm(latest)[k],
+          }))}
+          onUseLatest={() => {
+            setBaseline(toForm(latest));
+            version.current = latest.version;
+            f.resetTo(toForm(latest));
+            setLatest(null);
+          }}
+          onOverwrite={() => {
+            // Chủ động ghi đè: dùng version mới nhất, giữ baseline gốc nên chỉ gửi field TÔI đã đổi.
+            version.current = latest.version;
+            setLatest(null);
+            void f.onSubmit();
+          }}
+        />
+      )}
 
       <div className="grid gap-4 sm:grid-cols-2">
         <Input
@@ -200,7 +238,7 @@ export function ProductForm({ mode, initial, product }: Props) {
           variant="primary"
           loading={f.phase === 'submitting'}
           loadingLabel={t('form.saving')}
-          disabled={f.submitDisabled || (mode === 'edit' && !f.isDirty)}
+          disabled={f.submitDisabled || (mode === 'edit' && !f.isDirty && f.phase !== 'conflict')}
         >
           {t('form.save')}
         </Button>

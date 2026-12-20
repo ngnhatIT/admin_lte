@@ -44,6 +44,7 @@ interface Stored {
   createdBy: string;
   createdAt: string;
   updatedAt: string;
+  version: string;
   submittedAt: string | null;
   decidedBy: string | null;
   decidedAt: string | null;
@@ -72,6 +73,7 @@ export function resetPurchaseOrders() {
       code: code(n),
       editorIds: [s.createdById],
       updatedAt: s.createdAt,
+      version: '1',
       submittedAt: s.status === 'draft' ? null : s.createdAt,
       decidedAt: decided ? s.createdAt : null,
     };
@@ -227,6 +229,7 @@ export const purchaseOrdersHandlers = [
       createdBy: me.name,
       createdAt: now,
       updatedAt: now,
+      version: '1',
       submittedAt: null,
       decidedBy: null,
       decidedAt: null,
@@ -244,6 +247,8 @@ export const purchaseOrdersHandlers = [
     const o = db.find((x) => x.id === params.id);
     if (!o) return fail(request, 404, 'NOT_FOUND');
     if (!EDITABLE.includes(o.status)) return fail(request, 409, 'PO_NOT_EDITABLE');
+    // U1: lệch hoặc thiếu version → 412.
+    if (request.headers.get('If-Match') !== o.version) return fail(request, 412, 'CONFLICT');
     const input = (await request.json()) as PurchaseOrderInput;
     const errors = validatePo(input);
     if (Object.keys(errors).length) return fail(request, 422, 'VALIDATION', errors);
@@ -255,6 +260,7 @@ export const purchaseOrdersHandlers = [
       decidedBy: null,
       decidedAt: null,
       editorIds: o.editorIds.includes(me.id) ? o.editorIds : [...o.editorIds, me.id],
+      version: String(Number(o.version) + 1),
       updatedAt: new Date().toISOString(),
     });
     record('update', 'purchaseOrders', o.code);
@@ -311,6 +317,7 @@ export const purchaseOrdersHandlers = [
       Object.assign(o, { status: 'cancelled', cancelReason: reason || null });
     }
     o.updatedAt = now;
+    o.version = String(Number(o.version) + 1);
     record(action, 'purchaseOrders', o.code); // PO-R12
     await maybeNoReply();
     return respond(request, view(o));

@@ -32,6 +32,8 @@ export interface UseEntityFormOptions<S extends z.ZodType<FieldValues, FieldValu
    */
   verify?: (submitted: z.infer<S>) => Promise<Saved | null>;
   onSaved?: (saved: Saved) => void;
+  /** P0-7: form sửa không gửi gì khi chưa đổi gì (tránh PATCH `{}` làm tăng version / đổi trạng thái). */
+  editing?: boolean;
 }
 
 /** Lỗi lồng nhau → danh sách phẳng theo path, dùng cho error summary (FM-11). */
@@ -87,6 +89,7 @@ export function useEntityForm<S extends z.ZodType<FieldValues, FieldValues>, Sav
   const run = async (values: V) => {
     // FM-18: khóa gửi trùng (ref để chặn cả click kép trong cùng một tick) và không gửi lại khi chưa rõ kết quả.
     if (inFlight.current || phase === 'unknown') return;
+    if (opts.current.editing && !form.formState.isDirty && phase !== 'conflict') return;
     inFlight.current = true;
     submitted.current = values;
     setCheckNote(null);

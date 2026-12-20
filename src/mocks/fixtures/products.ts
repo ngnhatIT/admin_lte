@@ -38,6 +38,7 @@ function make(n: number): Product {
     unit: UNITS[CATEGORIES[n % CATEGORIES.length]!],
     description: DESCRIPTIONS[n % DESCRIPTIONS.length]!,
     createdAt: `2026-${pad(1 + (n % 12), 2)}-${pad(1 + (n % 28), 2)}T08:00:00+07:00`,
+    version: '1',
     updatedAt: `2026-12-${pad(1 + (n % 18), 2)}T${pad(8 + (n % 9), 2)}:${pad((n * 7) % 60, 2)}:00+07:00`,
   };
 }

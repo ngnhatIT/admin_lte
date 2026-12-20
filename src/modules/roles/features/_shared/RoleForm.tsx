@@ -1,18 +1,21 @@
 // Form tạo/sửa vai trò tự tạo. Cùng form core với Users/Products; vai trò hệ thống chỉ xem (readOnly).
-import { useMemo, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { Link, useNavigate } from 'react-router';
 import { useQueryClient } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
 import { Controller } from 'react-hook-form';
 import {
+  ConflictResolver,
   ErrorSummary,
   FormOutcome,
   useEntityForm,
+  useLatestOnConflict,
   useSubmitHotkeys,
 } from '@/foundation/enterprise/form';
 import { useAuthorization } from '@/foundation/platform/auth';
 import { useDirtyGuard } from '@/foundation/shell';
 import { Button } from '@/foundation/ui/action/Button';
+import { Alert } from '@/foundation/ui/feedback/Alert';
 import { buttonClasses } from '@/foundation/ui/action/buttonStyles';
 import { Input } from '@/foundation/ui/input/Input';
 import { rolesService } from '../../api/roles.service';
@@ -39,20 +42,25 @@ interface Props {
 
 export function RoleForm({ mode, initial, catalog, role, readOnly = false }: Props) {
   const { t } = useTranslation('roles');
+  const { t: tf } = useTranslation('form');
   const navigate = useNavigate();
   const qc = useQueryClient();
   const { can } = useAuthorization();
   const schema = useMemo(() => makeRoleSchema(t), [t]);
   const [baseline, setBaseline] = useState(initial);
+  const version = useRef(role?.version ?? '');
+  /** Bản đang làm nền (state để so với bản mới refetch về, U6). */
+  const [seen, setSeen] = useState(role?.version ?? '');
   const savedOk = useRef(false);
   const req = readOnly ? {} : { required: true, requiredMark: 'asterisk' as const };
 
   const f = useEntityForm({
     schema,
     defaultValues: initial,
+    editing: mode === 'edit',
     submit: (v) =>
       mode === 'edit' && role
-        ? rolesService.update(role.id, toRequest(v))
+        ? rolesService.update(role.id, toRequest(v), version.current)
         : rolesService.create(toRequest(v)),
     toFormValues: (saved: Role) => toForm(saved),
     // Chỉ đọc: hỏi lại xem vai trò đã được ghi chưa, không gửi lại mutation (UX-05, PC-25).
@@ -69,6 +77,8 @@ export function RoleForm({ mode, initial, catalog, role, readOnly = false }: Pro
     },
     onSaved: (saved) => {
       setBaseline(toForm(saved));
+      version.current = saved.version;
+      setSeen(saved.version);
       savedOk.current = true;
       void qc.invalidateQueries({ queryKey: ['roles'] });
       void navigate(`/roles/${encodeURIComponent(saved.id)}`, {
@@ -91,6 +101,24 @@ export function RoleForm({ mode, initial, catalog, role, readOnly = false }: Pro
       return savedOk.current;
     },
   });
+  // Conflict (412): lấy bản mới nhất để người dùng chọn rõ ràng, không mặc định last-write-wins.
+  const [latest, setLatest] = useLatestOnConflict(
+    f.phase,
+    role ? async () => (await rolesService.get(role.id)).role : null,
+    role?.id,
+  );
+  const values = form.watch();
+  // U6: bản mới hơn về từ refetch. Form sạch thì nạp luôn; đang sửa dở thì giữ draft và báo (không remount).
+  const newer = !!role && Number(role.version) > Number(seen);
+  const { resetTo } = f;
+  const idle = !f.isDirty && f.phase !== 'submitting' && f.phase !== 'unknown';
+  useEffect(() => {
+    if (!role || !newer || !idle) return;
+    setBaseline(toForm(role));
+    version.current = role.version;
+    setSeen(role.version);
+    resetTo(toForm(role));
+  }, [role, newer, idle, resetTo]);
   const err = (n: keyof RoleFormValues) => form.formState.errors[n]?.message;
   const labels = Object.fromEntries(FIELDS.map((k) => [k, t(`form.${k}`)]));
   const cancelTo = role ? `/roles/${encodeURIComponent(role.id)}` : '/roles';
@@ -104,13 +132,14 @@ export function RoleForm({ mode, initial, catalog, role, readOnly = false }: Pro
       aria-label={t(`form.title.${mode}`)}
     >
       {!readOnly && <p className="text-text-secondary text-sm">{t('form.requiredNote')}</p>}
+      {newer && !idle && f.phase !== 'conflict' && <Alert tone="info">{tf('newerVersion')}</Alert>}
       <ErrorSummary
         items={f.summary}
         labels={labels}
         onSelect={(n) => form.setFocus(n as keyof RoleFormValues)}
       />
       <FormOutcome
-        phase={f.phase}
+        phase={f.phase === 'conflict' && latest ? 'ready' : f.phase}
         failure={f.failure}
         onCheck={() => void f.check()}
         checking={f.checking}
@@ -118,6 +147,35 @@ export function RoleForm({ mode, initial, catalog, role, readOnly = false }: Pro
         notSaved={f.notSaved}
         checkFailed={f.checkFailed}
       />
+
+      {f.phase === 'conflict' && latest && role && (
+        <ConflictResolver
+          rows={FIELDS.filter(
+            (k) =>
+              String(baseline[k]) !== String(values[k]) ||
+              String(baseline[k]) !== String(toForm(latest)[k]),
+          ).map((k) => ({
+            key: k,
+            label: labels[k]!,
+            original: String(baseline[k]),
+            mine: String(values[k]),
+            latest: String(toForm(latest)[k]),
+          }))}
+          onUseLatest={() => {
+            setBaseline(toForm(latest));
+            version.current = latest.version;
+            setSeen(latest.version);
+            f.resetTo(toForm(latest));
+            setLatest(null);
+          }}
+          onOverwrite={() => {
+            version.current = latest.version;
+            setSeen(latest.version);
+            setLatest(null);
+            void f.onSubmit();
+          }}
+        />
+      )}
 
       <div className="grid max-w-3xl gap-4">
         <Input
@@ -165,7 +223,7 @@ export function RoleForm({ mode, initial, catalog, role, readOnly = false }: Pro
             variant="primary"
             loading={f.phase === 'submitting'}
             loadingLabel={t('form.saving')}
-            disabled={f.submitDisabled || (mode === 'edit' && !f.isDirty)}
+            disabled={f.submitDisabled || (mode === 'edit' && !f.isDirty && f.phase !== 'conflict')}
           >
             {t('form.save')}
           </Button>

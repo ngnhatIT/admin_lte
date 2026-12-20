@@ -41,6 +41,10 @@ beforeEach(() => {
 afterEach(() => server.resetHandlers());
 afterAll(() => server.close());
 
+/** Đợt 2 (U1): version hiện tại để gửi If-Match. */
+const verOf = async (path: string) => (await api.get<{ version: string }>(path)).version;
+const ifMatch = (version: string) => ({ headers: { 'If-Match': version } });
+
 const catchErr = async (p: Promise<unknown>) =>
   p.then(
     () => null,
@@ -421,6 +425,7 @@ test('PO-R07, R02, R11: từ chối bắt buộc lý do; sửa đơn bị từ c
       note: null,
       lines: [L('00000014', 2)],
     },
+    ifMatch(await verOf(`/purchase-orders/${o.id}`)),
   );
   expect(edited).toMatchObject({ status: 'draft', rejectionReason: null });
   const cancelled = await act(o.id, 'cancel', 'draft');
@@ -433,12 +438,16 @@ test('PO-R05 + biên tin cậy: người sửa đơn không duyệt được; en
     fieldErrors: { action: expect.any(String) },
   });
   mockSession.set('a2'); // Manager sửa đơn của Admin rồi gửi duyệt
-  await api.patch(`/purchase-orders/${o.id}`, {
-    supplier: 'NCC',
-    expectedDate: '2099-01-01',
-    note: null,
-    lines: [L('00000014', 2)],
-  });
+  await api.patch(
+    `/purchase-orders/${o.id}`,
+    {
+      supplier: 'NCC',
+      expectedDate: '2099-01-01',
+      note: null,
+      lines: [L('00000014', 2)],
+    },
+    ifMatch(await verOf(`/purchase-orders/${o.id}`)),
+  );
   await act(o.id, 'submit', 'draft');
   await expect(act(o.id, 'approve', 'submitted')).rejects.toMatchObject({ code: 'PO_OWN_ORDER' });
   mockSession.set('a1'); // Admin cũng đã lập đơn → không ai trong hai người duyệt được
@@ -510,13 +519,19 @@ test('P0-8: PATCH Users chỉ ghi field trong allowlist, kiểm enum và kiểu'
 });
 
 test('P0-8: POST/PATCH Products bỏ field thừa và từ chối status sai', async () => {
-  const bad = await catchErr(api.patch('/products/p1', { status: 'x' }));
+  const bad = await catchErr(
+    api.patch('/products/p1', { status: 'x' }, ifMatch(await verOf('/products/p1'))),
+  );
   expect(bad).toMatchObject({ status: 422 });
-  const ok = await api.patch<{ id: string; name: string }>('/products/p1', {
-    id: 'p999',
-    createdAt: '2000-01-01',
-    name: 'Tên mới',
-  });
+  const ok = await api.patch<{ id: string; name: string }>(
+    '/products/p1',
+    {
+      id: 'p999',
+      createdAt: '2000-01-01',
+      name: 'Tên mới',
+    },
+    ifMatch(await verOf('/products/p1')),
+  );
   expect(ok).toMatchObject({ id: 'p1', name: 'Tên mới' });
   const made = await api.post<{ id: string; createdAt: string }>('/products', {
     id: 'p1',
@@ -568,7 +583,7 @@ test('R1: không thêm vào vai trò quyền mà người sửa không có; nh�
   // Giả lập server thu hồi audit.read của người sửa (AC-28)
   localStorage.setItem('eaf.mock.revoked', JSON.stringify(['audit.read']));
   const e = await catchErr(
-    api.patch(`/roles/${role.id}`, { permissions: ['overview.read', 'audit.read'] }),
+    api.patch(`/roles/${role.id}`, { permissions: ['overview.read', 'audit.read'] }, ifMatch('1')),
   );
   expect(e).toMatchObject({ status: 403, code: 'PERMISSION_NOT_GRANTABLE' });
   const created = await catchErr(
@@ -580,7 +595,63 @@ test('R1: không thêm vào vai trò quyền mà người sửa không có; nh�
   );
   expect(created).toMatchObject({ status: 403 });
   localStorage.removeItem('eaf.mock.revoked');
-  await api.patch(`/roles/${role.id}`, { permissions: ['overview.read', 'users.read'] });
+  await api.patch(
+    `/roles/${role.id}`,
+    { permissions: ['overview.read', 'users.read'] },
+    ifMatch('1'),
+  );
   const last = auditDb[auditDb.length - 1]!;
   expect(last.change?.to).toBe('+users.read, -reports.read');
+});
+
+// ---- Đợt 2 báo cáo rà soát: version/ETag + If-Match + 412 cho Products, Roles, Đơn mua hàng (U1) ----
+test('U1 Products: thiếu hoặc lệch If-Match → 412; đúng thì tăng version', async () => {
+  const v = await verOf('/products/p2');
+  expect(await catchErr(api.patch('/products/p2', { name: 'A' }))).toMatchObject({ status: 412 });
+  expect(await catchErr(api.patch('/products/p2', { name: 'A' }, ifMatch('999')))).toMatchObject({
+    status: 412,
+  });
+  const ok = await api.patch<{ version: string }>('/products/p2', { name: 'A' }, ifMatch(v));
+  expect(ok.version).toBe(String(Number(v) + 1));
+  // người thứ hai còn giữ version cũ → không ghi đè im lặng
+  expect(await catchErr(api.patch('/products/p2', { name: 'B' }, ifMatch(v)))).toMatchObject({
+    status: 412,
+  });
+});
+
+test('U1 Roles: thiếu hoặc lệch If-Match → 412; đúng thì tăng version', async () => {
+  const role = await api.post<{ id: string; version: string }>('/roles', {
+    name: 'Kho 2',
+    description: null,
+    permissions: ['overview.read'],
+  });
+  expect(role.version).toBe('1');
+  const body = { description: 'mô tả' };
+  expect(await catchErr(api.patch(`/roles/${role.id}`, body))).toMatchObject({ status: 412 });
+  const ok = await api.patch<{ version: string }>(`/roles/${role.id}`, body, ifMatch('1'));
+  expect(ok.version).toBe('2');
+  expect(await catchErr(api.patch(`/roles/${role.id}`, body, ifMatch('1')))).toMatchObject({
+    status: 412,
+  });
+});
+
+test('U1 Đơn mua hàng: lệch If-Match → 412; chuyển trạng thái cũng tăng version; đơn đã khóa vẫn là 409', async () => {
+  const o = await createPo();
+  const input = {
+    supplier: 'NCC',
+    expectedDate: '2099-01-01',
+    note: null,
+    lines: [L('00000014', 2)],
+  };
+  expect(await catchErr(api.patch(`/purchase-orders/${o.id}`, input))).toMatchObject({
+    status: 412,
+  });
+  const v = await verOf(`/purchase-orders/${o.id}`);
+  await act(o.id, 'submit', 'draft'); // người khác gửi duyệt: version tăng
+  expect(await verOf(`/purchase-orders/${o.id}`)).toBe(String(Number(v) + 1));
+  // đơn đã Chờ duyệt: 409 PO_NOT_EDITABLE (không phải 412), form phải có lối ra riêng
+  expect(await catchErr(api.patch(`/purchase-orders/${o.id}`, input, ifMatch(v)))).toMatchObject({
+    status: 409,
+    code: 'PO_NOT_EDITABLE',
+  });
 });

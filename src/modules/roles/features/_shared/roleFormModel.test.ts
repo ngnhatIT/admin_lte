@@ -11,6 +11,7 @@ const role: Role = {
   userCount: 0,
   createdAt: '2026-01-01T00:00:00+07:00',
   updatedAt: '2026-01-01T00:00:00+07:00',
+  version: '1',
 };
 
 describe('Roles: Kiểm tra lại (P0-3)', () => {

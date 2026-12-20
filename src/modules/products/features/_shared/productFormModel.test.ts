@@ -14,6 +14,7 @@ const product: Product = {
   description: null,
   createdAt: '2026-01-01T00:00:00+07:00',
   updatedAt: '2026-01-01T00:00:00+07:00',
+  version: '1',
 };
 
 describe('Products: Kiểm tra lại (U5)', () => {

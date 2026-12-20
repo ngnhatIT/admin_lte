@@ -10,6 +10,12 @@ export const shellLocales: Record<Locale, Record<string, unknown>> = {
       retry: 'Thử lại',
       reference: 'Mã tham chiếu',
     },
+    routeError: {
+      title: 'Không tải được trang này.',
+      description:
+        'Có thể ứng dụng vừa được cập nhật. Các tab khác vẫn còn nguyên. Hãy tải lại trang; nếu lỗi vẫn còn, gửi mã tham chiếu cho quản trị viên.',
+      reload: 'Tải lại trang',
+    },
     skip: 'Bỏ qua điều hướng',
     forbidden: {
       crumb: 'Không có quyền',
@@ -29,6 +35,11 @@ export const shellLocales: Record<Locale, Record<string, unknown>> = {
       pendingBody:
         '"{{name}}" đang gửi dữ liệu hoặc chưa rõ kết quả. Hãy kiểm tra kết quả trước khi đóng.',
       ok: 'Đã hiểu',
+      signOutTitle: 'Đăng xuất sẽ mất thay đổi chưa lưu',
+      signOutBody: 'Còn {{count}} tab có thay đổi chưa lưu. Bạn có muốn bỏ chúng và đăng xuất?',
+      signOutConfirm: 'Bỏ thay đổi và đăng xuất',
+      signOutPendingBody:
+        'Còn thao tác đang gửi dữ liệu hoặc chưa rõ kết quả. Hãy kiểm tra kết quả trước khi đăng xuất.',
     },
     workspace: {
       label: 'Tab đang mở',
@@ -101,6 +112,12 @@ export const shellLocales: Record<Locale, Record<string, unknown>> = {
       retry: '再試行',
       reference: '参照コード',
     },
+    routeError: {
+      title: 'このページを読み込めません。',
+      description:
+        'アプリが更新された可能性があります。他のタブはそのまま残っています。ページを再読み込みしてください。解決しない場合は参照コードを管理者に連絡してください。',
+      reload: 'ページを再読み込み',
+    },
     skip: 'ナビゲーションをスキップ',
     forbidden: {
       crumb: '権限なし',
@@ -125,6 +142,11 @@ export const shellLocales: Record<Locale, Record<string, unknown>> = {
       pendingBody:
         '「{{name}}」は送信中、または結果が未確定です。結果を確認してから閉じてください。',
       ok: '了解',
+      signOutTitle: 'ログアウトすると未保存の変更が失われます',
+      signOutBody: '未保存の変更があるタブが {{count}} 件あります。破棄してログアウトしますか？',
+      signOutConfirm: '変更を破棄してログアウト',
+      signOutPendingBody:
+        '送信中、または結果が未確定の操作があります。結果を確認してからログアウトしてください。',
     },
     workspace: {
       label: '開いているタブ',
@@ -193,6 +215,12 @@ export const shellLocales: Record<Locale, Record<string, unknown>> = {
       retry: 'Try again',
       reference: 'Reference',
     },
+    routeError: {
+      title: "Couldn't load this page.",
+      description:
+        'The app may have just been updated. Your other tabs are untouched. Reload the page; if it keeps failing, send the reference code to an administrator.',
+      reload: 'Reload page',
+    },
     skip: 'Skip navigation',
     forbidden: {
       crumb: 'No access',
@@ -212,6 +240,11 @@ export const shellLocales: Record<Locale, Record<string, unknown>> = {
       pendingBody:
         '"{{name}}" is sending data or its outcome is unknown. Check the result before closing.',
       ok: 'OK',
+      signOutTitle: 'Signing out will lose unsaved changes',
+      signOutBody: '{{count}} tab(s) have unsaved changes. Discard them and sign out?',
+      signOutConfirm: 'Discard changes and sign out',
+      signOutPendingBody:
+        'An action is still sending data or its outcome is unknown. Check the result before signing out.',
     },
     workspace: {
       label: 'Open tabs',

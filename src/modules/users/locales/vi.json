@@ -138,7 +138,9 @@
       "failedTitle": "Không đổi được trạng thái",
       "failedBody": "Trạng thái chưa thay đổi. Hãy thử lại.",
       "unknownTitle": "Chưa xác định được kết quả",
-      "unknownBody": "Hệ thống chưa phản hồi nên chưa rõ trạng thái đã đổi hay chưa. Đừng thử lại ngay; hãy tải lại trang để kiểm tra."
+      "unknownBody": "Hệ thống chưa phản hồi nên chưa rõ trạng thái đã đổi hay chưa. Đừng thử lại ngay; hãy bấm Kiểm tra lại.",
+      "notDone": "Kiểm tra xong: trạng thái chưa đổi. Bạn có thể thử lại.",
+      "checkFailed": "Không kiểm tra được lúc này nên vẫn chưa rõ kết quả. Hãy thử kiểm tra lại sau; đừng gửi lại."
     },
     "tabs": {
       "label": "Chi tiết người dùng",

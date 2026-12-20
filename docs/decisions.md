@@ -151,3 +151,7 @@
 - Đã chọn (rà soát P0-8): server mock lọc body theo allowlist field (`id`, `version`, `createdAt`, `updatedAt` do client gửi bị bỏ), kiểm kiểu, enum `status` và ngày có thật vì mock là hợp đồng backend (đổi được sau).
 - Đã chọn (rà soát P0-3, U5): "Kiểm tra lại" so các field đã gửi (dạng request) với bản server thay vì so `version` hoặc chuỗi form; Roles tìm theo `id` và so name + mô tả + quyền đã sort vì tránh báo "Đã lưu" sai (đổi được sau).
 - Đã chọn (rà soát U4): sau "Kiểm tra lại" luôn báo kết quả (chưa lưu / không kiểm tra được, vẫn khóa gửi lại) thay vì im lặng (đổi được sau).
+- Đã chọn (rà soát U1; chờ xác nhận): Products, Roles, Đơn mua hàng dùng `version` + If-Match, thiếu hoặc lệch → 412; mọi thay đổi của Đơn mua hàng (kể cả chuyển trạng thái) tăng version; đơn đã khóa sửa vẫn 409 `PO_NOT_EDITABLE` kiểm trước 412 vì có lối ra riêng (đổi được sau).
+- Đã chọn (rà soát P0-5): router cố định trong phiên, quyền kiểm bằng guard trong route; route vừa mất quyền hiện Forbidden và tab bị đóng theo WS-13 (draft tab đó bỏ) vì không giữ nội dung người dùng không còn quyền xem (đổi được sau).
+- Đã chọn (rà soát S4; chờ xác nhận): đăng xuất khi còn draft thì hỏi "Bỏ thay đổi và đăng xuất", có thao tác chưa rõ kết quả thì chặn vì tránh mất dữ liệu im lặng (đổi được sau).
+- Đã chọn (rà soát P0-4): bulk Users unknown được mở khóa khi người dùng đọc lại danh sách hoặc đóng thông báo vì đó là bước kiểm tra chỉ đọc (đổi được sau).

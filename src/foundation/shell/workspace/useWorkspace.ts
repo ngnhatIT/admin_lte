@@ -52,10 +52,14 @@ function restore(scope: string | undefined, resolve: WorkspaceOptions['resolve']
 }
 
 export interface GuardView {
-  mode: 'dirty' | 'pending';
+  mode: 'dirty' | 'pending' | 'signout';
   scopeId: string;
+  /** Số tab đang dirty/pending (hộp thoại đăng xuất). */
+  count?: number;
 }
 interface GuardRequest extends GuardView {
+  /** Chặn do đăng xuất: nội dung 'pending' nói về đăng xuất. */
+  signOut?: boolean;
   /** `saved`: đã lưu xong (bất đồng bộ), trạng thái workspace có thể đã đổi (vd. form tự chuyển trang). */
   proceed: (saved?: boolean) => void;
   cancel?: () => void;
@@ -80,6 +84,8 @@ export function useWorkspace({
   const [seen, setSeen] = useState<string | null>(null);
   const [prevActive, setPrevActive] = useState<string | null>(null);
   const [guard, setGuard] = useState<GuardRequest | null>(null);
+  /** S1: đang chạy "Lưu và đóng"; blocker vẫn ở trạng thái blocked nên không được dựng lại hộp thoại. */
+  const [saving, setSaving] = useState(false);
   const [labels, setLabels] = useState<Record<string, string>>({});
   const setLabel = useCallback((id: string, label: string | null) => {
     setLabels((l) => {
@@ -142,7 +148,7 @@ export function useWorkspace({
     ({ historyAction }) =>
       historyAction === 'POP' && activeIdentity !== null && !!store.get(activeIdentity),
   );
-  if (blocker.state === 'blocked' && !guard && activeIdentity) {
+  if (blocker.state === 'blocked' && !guard && !saving && activeIdentity) {
     const entry = store.get(activeIdentity);
     setGuard({
       mode: entry?.pending ? 'pending' : 'dirty',
@@ -156,6 +162,15 @@ export function useWorkspace({
     const entry = store.get(scopeId);
     if (!entry) return proceed();
     setGuard({ mode: entry.pending ? 'pending' : 'dirty', scopeId, proceed });
+  };
+
+  /** S4 (WS-05, WS-09): đăng xuất không âm thầm bỏ draft; có thao tác chưa rõ kết quả thì chặn. */
+  const askSignOut = (proceed: () => void) => {
+    const ids = store.ids();
+    const pending = ids.find((id) => store.get(id)?.pending);
+    if (pending) return setGuard({ mode: 'pending', scopeId: pending, proceed, signOut: true });
+    if (ids.length) setGuard({ mode: 'signout', scopeId: ids[0]!, count: ids.length, proceed });
+    else proceed();
   };
 
   // `proceed` có thể chạy sau khi lưu xong (bất đồng bộ): phải đọc state/active MỚI, không dùng closure cũ.
@@ -181,10 +196,13 @@ export function useWorkspace({
     overflow: state.overflow,
     maxTabs,
     maxMounted,
+    askSignOut,
     guardApi: { askLeave } as GuardApi,
     guard: guard && {
       mode: guard.mode,
       scopeId: guard.scopeId,
+      count: guard.count,
+      signOut: guard.signOut,
       title: state.tabs.find((t) => t.identity === guard.scopeId)?.title ?? null,
       resourceId: state.tabs.find((t) => t.identity === guard.scopeId)?.resourceId,
     },
@@ -196,7 +214,7 @@ export function useWorkspace({
     /** Bỏ thay đổi rồi thực hiện điều đã định. */
     guardDiscard() {
       if (!guard) return;
-      store.get(guard.scopeId)?.discard?.();
+      if (guard.mode !== 'signout') store.get(guard.scopeId)?.discard?.();
       const go = guard.proceed;
       setGuard(null);
       go();
@@ -206,7 +224,13 @@ export function useWorkspace({
       if (!guard) return;
       const { scopeId, proceed, cancel } = guard;
       setGuard(null);
-      const ok = (await store.get(scopeId)?.save?.()) ?? false;
+      setSaving(true);
+      let ok = false;
+      try {
+        ok = (await store.get(scopeId)?.save?.()) ?? false;
+      } finally {
+        setSaving(false);
+      }
       if (ok) return proceed(true);
       cancel?.();
       const tab = state.tabs.find((t) => t.identity === scopeId);

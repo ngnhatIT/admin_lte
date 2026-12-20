@@ -63,6 +63,9 @@ export default function UsersListPage() {
   const [pending, setPending] = useState<Pending | null>(null);
   const [outcome, setOutcome] = useState<Outcome | null>(null);
   const [reload, setReload] = useState(0);
+  const [running, setRunning] = useState(false);
+  // P0-4: đang chạy hoặc chưa rõ kết quả thì khóa thanh bulk, không gửi trùng (PC-25, FM-18).
+  const blocked = running || outcome?.kind === 'unknown';
   const roles = useRoles();
 
   const columns = useMemo<GridColumn<User>[]>(
@@ -177,6 +180,8 @@ export default function UsersListPage() {
   );
 
   const run = async (p: Pending) => {
+    if (blocked) return;
+    setRunning(true);
     setOutcome(null);
     try {
       const { results } = await usersService.bulk(p.action, p.ids);
@@ -193,6 +198,8 @@ export default function UsersListPage() {
         kind: isApiError(e) && e.outcome === 'unknown' ? 'unknown' : 'failed',
         reference: isApiError(e) ? e.correlationId : undefined,
       });
+    } finally {
+      setRunning(false);
     }
     setReload((n) => n + 1);
   };
@@ -203,7 +210,7 @@ export default function UsersListPage() {
         {({ disabled, describedBy }) => (
           <Button
             size="sm"
-            disabled={disabled}
+            disabled={disabled || blocked}
             aria-describedby={describedBy}
             onClick={() =>
               setPending({ action: 'lock', ids: [...selection.ids], clear: selection.clear })
@@ -218,7 +225,7 @@ export default function UsersListPage() {
           <Button
             size="sm"
             variant="danger"
-            disabled={disabled}
+            disabled={disabled || blocked}
             aria-describedby={describedBy}
             onClick={() =>
               setPending({ action: 'delete', ids: [...selection.ids], clear: selection.clear })
@@ -240,7 +247,11 @@ export default function UsersListPage() {
         <OutcomeAlert
           outcome={outcome}
           onClose={() => setOutcome(null)}
-          onReload={() => setReload((x) => x + 1)}
+          // Đọc lại danh sách chính là kiểm tra lại (chỉ đọc); xong thì mở khóa thanh bulk.
+          onReload={() => {
+            setReload((x) => x + 1);
+            setOutcome(null);
+          }}
         />
       )}
 
