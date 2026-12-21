@@ -187,6 +187,34 @@ test('Tổng quan: Administrator thấy "Hoạt động gần đây" có link t�
   await expect(page.getByRole('heading', { name: 'Hoạt động gần đây' })).toHaveCount(0);
 });
 
+test('Sản phẩm: nhân bản (FM-03) nạp dữ liệu nguồn, bỏ SKU; lưu tạo bản ghi mới; Viewer không thấy nút', async ({
+  page,
+}) => {
+  const posts: string[] = [];
+  page.on('request', (r) => r.method() === 'POST' && posts.push(r.url()));
+  await go(page, '/products/p1');
+  const name = await page.getByRole('heading', { level: 1 }).innerText();
+  await page.getByRole('link', { name: 'Nhân bản', exact: true }).click();
+  await expect(page).toHaveURL(/\/products\/new\?from=p1$/);
+  await h1(page, 'Nhân bản sản phẩm');
+  await expect(page.getByText('Sao chép từ sản phẩm 00012345')).toBeVisible();
+  await expect(page.getByLabel(/^SKU/)).toHaveValue('');
+  await expect(page.getByLabel(/^Tên sản phẩm/)).toHaveValue(name);
+  await expect(page.getByLabel(/^Đơn giá/)).toHaveValue('128.450');
+  await expect(page.getByLabel(/^Tồn kho/)).toHaveValue('0');
+  await page.getByLabel(/^SKU/).fill('00077777');
+  await page.getByRole('button', { name: 'Lưu', exact: true }).click();
+  await expect(page.getByText('Đã tạo sản phẩm.')).toBeVisible();
+  await expect(page).toHaveURL(/\/products\/p\d+$/);
+  expect(page.url()).not.toMatch(/\/products\/p1$/);
+  await expect(page.locator('[data-record-code]')).toHaveText('00077777');
+  await h1(page, name);
+  expect(posts.filter((u) => u.endsWith('/api/products'))).toHaveLength(1);
+  await go(page, '/products/p1', 'viewer');
+  await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
+  await expect(page.getByRole('link', { name: 'Nhân bản', exact: true })).toHaveCount(0);
+});
+
 test('Chi tiết sản phẩm: xóa phải gõ đúng SKU, xóa xong về danh sách và có trong nhật ký; Manager không thấy nút Xóa', async ({
   page,
 }) => {

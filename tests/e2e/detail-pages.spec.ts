@@ -57,7 +57,8 @@ test('Người dùng: dải số liệu và danh sách cùng vai trò dẫn tớ
 test('Viewer xem được chi tiết nhưng không thấy Sửa, Nhân bản, Xóa', async ({ page }) => {
   await go(page, '/users/u5', 'viewer');
   await expect(page.getByRole('heading', { level: 1, name: 'Vũ Hữu Khánh' })).toBeVisible();
-  for (const name of ['Sửa', 'Nhân bản', 'Xóa']) {
+  // Mục 11: Nhân bản và Xóa của Users nằm trong menu "Thao tác khác"; Viewer không có cả menu.
+  for (const name of ['Sửa', 'Nhân bản', 'Xóa', 'Thao tác khác']) {
     await expect(page.getByRole('link', { name, exact: true })).toHaveCount(0);
     await expect(page.getByRole('button', { name, exact: true })).toHaveCount(0);
   }

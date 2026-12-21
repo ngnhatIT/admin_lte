@@ -54,6 +54,7 @@ export const purchaseOrdersManifest: ModuleManifest = {
     'purchase-orders.create',
     'purchase-orders.update',
     'purchase-orders.approve',
+    'purchase-orders.export',
   ],
   locales: { vi, ja, en },
 };

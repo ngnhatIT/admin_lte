@@ -1,9 +1,10 @@
 {
   "title": "Purchase orders",
-  "create": "Create purchase order",
+  "create": "Add purchase order",
   "grid": {
     "caption": "Purchase orders",
-    "filterStatus": "Status"
+    "filterStatus": "Status",
+    "empty": "No purchase orders yet."
   },
   "crumb": {
     "new": "New",
@@ -46,15 +47,16 @@
     "missing": "Product no longer exists",
     "unitPriceOf": "Line {{n}} unit price",
     "taxRateOf": "Line {{n}} tax rate",
-    "amountOf": "Line {{n}} amount",
     "unitPrice": "Unit price",
     "taxRate": "Tax rate",
     "tax": "Tax",
-    "amount": "Amount"
+    "amount": "Amount",
+    "no": "No.",
+    "ofLine": ", line {{n}}"
   },
   "form": {
     "title": {
-      "create": "Create purchase order",
+      "create": "Add purchase order",
       "edit": "Edit purchase order"
     },
     "requiredNote": "Fields marked * are required.",

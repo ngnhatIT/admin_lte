@@ -41,14 +41,14 @@
     "retry": "Retry",
     "reference": "Reference code"
   },
-  "create": "Create role",
+  "create": "Add role",
   "crumb": {
     "detail": "Details",
-    "new": "Create role"
+    "new": "Add role"
   },
   "form": {
     "title": {
-      "create": "Create role",
+      "create": "Add role",
       "edit": "Role permissions"
     },
     "requiredNote": "Fields marked * are required.",
@@ -66,7 +66,7 @@
     "permissions": "Select at least one permission."
   },
   "detail": {
-    "back": "Back to roles",
+    "back": "Roles and permissions",
     "delete": "Delete role",
     "system": "System role",
     "custom": "Custom role",

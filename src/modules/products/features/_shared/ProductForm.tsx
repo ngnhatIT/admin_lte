@@ -1,4 +1,4 @@
-// Form Products dùng chung cho tạo / sửa. Cùng form core với Users; sửa gửi If-Match, lệch version → 412 (U1).
+// Form Products dùng chung cho tạo / sửa / nhân bản (FM-03). Cùng form core với Users; sửa gửi If-Match, lệch version → 412 (U1).
 import { useMemo, useRef, useState } from 'react';
 import { Link, useNavigate } from 'react-router';
 import { useQueryClient } from '@tanstack/react-query';
@@ -15,8 +15,10 @@ import {
 import { useDirtyGuard } from '@/foundation/shell';
 import { Button } from '@/foundation/ui/action/Button';
 import { buttonClasses } from '@/foundation/ui/action/buttonStyles';
+import { Alert } from '@/foundation/ui/feedback/Alert';
 import { Input } from '@/foundation/ui/input/Input';
 import { Select } from '@/foundation/ui/input/Select';
+import { Textarea } from '@/foundation/ui/input/Textarea';
 import { productsService } from '../../api/products.service';
 import { PRODUCT_CATEGORIES, type Product } from '../../api/types';
 import {
@@ -31,12 +33,15 @@ import {
 import { cardCls } from '@/foundation/ui/display/cardStyles';
 
 interface Props {
-  mode: 'create' | 'edit';
+  mode: 'create' | 'edit' | 'duplicate';
   initial: ProductFormValues;
+  /** Bản ghi đang sửa (mode edit). */
   product?: Product;
+  /** Bản ghi gốc khi nhân bản. */
+  source?: Product;
 }
 
-export function ProductForm({ mode, initial, product }: Props) {
+export function ProductForm({ mode, initial, product, source }: Props) {
   const { t, i18n } = useTranslation('products');
   const navigate = useNavigate();
   const qc = useQueryClient();
@@ -114,6 +119,9 @@ export function ProductForm({ mode, initial, product }: Props) {
       aria-label={t(`form.title.${mode}`)}
     >
       <p className="text-text-secondary text-sm">{t('form.requiredNote')}</p>
+      {mode === 'duplicate' && source && (
+        <Alert tone="info">{t('form.duplicateNote', { sku: source.sku })}</Alert>
+      )}
       <ErrorSummary
         items={f.summary}
         labels={labels}
@@ -226,16 +234,16 @@ export function ProductForm({ mode, initial, product }: Props) {
             {...form.register('stock')}
           />
           <Input
-            label={t('detail.unit')}
+            label={t('columns.unit')}
             autoComplete="off"
             error={err('unit')}
             {...req}
             {...form.register('unit')}
           />
         </div>
-        <Input
-          label={t('detail.description')}
-          autoComplete="off"
+        <Textarea
+          label={t('columns.description')}
+          rows={3}
           error={err('description')}
           {...form.register('description')}
         />

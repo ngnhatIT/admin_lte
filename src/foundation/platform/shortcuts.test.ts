@@ -1,5 +1,11 @@
 import { expect, test } from 'vitest';
-import { MAX_SHORTCUTS, parseShortcuts, pushFront, type ShortcutRef } from './shortcuts';
+import {
+  MAX_SHORTCUTS,
+  parseShortcuts,
+  pushFront,
+  shortcutPath,
+  type ShortcutRef,
+} from './shortcuts';
 
 const u = (id: string): ShortcutRef => ({ type: 'users', id });
 
@@ -28,4 +34,31 @@ test('pushFront: đưa lên đầu, bỏ trùng, tối đa 10', () => {
   list = pushFront(list, u('u5'));
   expect(list[0]).toEqual(u('u5'));
   expect(list.filter((r) => r.id === 'u5')).toHaveLength(1);
+});
+
+test('đơn mua hàng: loại `purchase-orders` ra đúng route chi tiết, id được mã hóa', () => {
+  expect(shortcutPath({ type: 'purchase-orders', id: 'po1' })).toBe('/purchase-orders/po1');
+  expect(shortcutPath({ type: 'purchase-orders', id: 'a/b' })).toBe('/purchase-orders/a%2Fb');
+  expect(shortcutPath(u('u1'))).toBe('/users/u1');
+});
+
+test('parseShortcuts: dữ liệu cũ (chưa có đơn mua hàng) giữ nguyên, loại mới đọc được cùng version', () => {
+  const old = JSON.stringify({
+    v: 1,
+    favorites: [u('u1')],
+    recent: [{ type: 'roles', id: 'viewer' }],
+  });
+  expect(parseShortcuts(old)).toEqual({
+    favorites: [u('u1')],
+    recent: [{ type: 'roles', id: 'viewer' }],
+  });
+  const next = JSON.stringify({
+    v: 1,
+    favorites: [{ type: 'purchase-orders', id: 'po1' }, u('u1')],
+    recent: [{ type: 'purchaseOrders', id: 'po1' }],
+  });
+  expect(parseShortcuts(next)).toEqual({
+    favorites: [{ type: 'purchase-orders', id: 'po1' }, u('u1')],
+    recent: [],
+  });
 });

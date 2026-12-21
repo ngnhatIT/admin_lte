@@ -5,7 +5,8 @@ import { useQuery } from '@tanstack/react-query';
 import { api } from './api';
 import { useSession } from './auth';
 
-export const SHORTCUT_TYPES = ['users', 'products', 'roles'] as const;
+// Tên loại trùng đoạn đầu của route chi tiết (`/<type>/:id`) và tiền tố quyền đọc (`<type>.read`).
+export const SHORTCUT_TYPES = ['users', 'products', 'roles', 'purchase-orders'] as const;
 export type ShortcutType = (typeof SHORTCUT_TYPES)[number];
 export interface ShortcutRef {
   type: ShortcutType;

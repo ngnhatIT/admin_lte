@@ -23,7 +23,7 @@ test('tạo đơn: lỗi từng dòng, gợi ý đơn giá, xem trước tổng;
 }) => {
   await go(page, '/purchase-orders');
   await expect(page.getByRole('heading', { level: 1, name: 'Đơn mua hàng' })).toBeVisible();
-  await page.getByRole('link', { name: 'Tạo đơn mua hàng' }).click();
+  await page.getByRole('link', { name: 'Thêm đơn mua hàng' }).click(); // mục 12: nút tạo đều là "Thêm …"
   await save(page);
   await expect(page.getByLabel(/^Nhà cung cấp/)).toBeFocused();
   await page.getByLabel(/^Nhà cung cấp/).fill('株式会社山田商事 東京本社');
@@ -114,7 +114,7 @@ test('Operator không có menu và bị chặn; Manager tạo được', async (
   ).toHaveCount(0);
   await expect(page.getByRole('heading', { level: 1, name: 'Đơn mua hàng' })).toHaveCount(0);
   await go(page, '/purchase-orders/new', 'manager');
-  await expect(page.getByRole('heading', { level: 1, name: 'Tạo đơn mua hàng' })).toBeVisible();
+  await expect(page.getByRole('heading', { level: 1, name: 'Thêm đơn mua hàng' })).toBeVisible();
 });
 
 test('mobile 390px: form và chi tiết đơn không tràn ngang', async ({ page }) => {
