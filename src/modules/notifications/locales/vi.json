@@ -13,8 +13,16 @@
     "error": "Không tải được thông báo.",
     "viewAll": "Xem tất cả thông báo"
   },
-  "filter": { "label": "Hiển thị", "all": "Tất cả", "unread": "Chưa đọc", "read": "Đã đọc" },
-  "empty": { "title": "Không có thông báo.", "filtered": "Không có thông báo nào ở mục này." },
+  "filter": {
+    "label": "Hiển thị",
+    "all": "Tất cả",
+    "unread": "Chưa đọc",
+    "read": "Đã đọc"
+  },
+  "empty": {
+    "title": "Không có thông báo.",
+    "filtered": "Không có thông báo nào ở mục này."
+  },
   "pager": {
     "label": "Phân trang",
     "prev": "Trang trước",
@@ -32,7 +40,8 @@
     "roles": "vai trò",
     "products": "sản phẩm",
     "session": "phiên đăng nhập",
-    "settings": "cài đặt"
+    "settings": "cài đặt",
+    "purchaseOrders": "đơn mua hàng"
   },
   "load": {
     "loading": "Đang tải thông báo",

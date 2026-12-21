@@ -12,6 +12,8 @@ export interface AppNotification {
   resourceType: string;
   /** Mã nghiệp vụ của bản ghi (giữ số 0 đầu); null khi không gắn bản ghi. */
   resourceRef: string | null;
+  /** Id bản ghi khi server còn tìm thấy nó (hiện chỉ có với vai trò): cho phép mở thẳng trang chi tiết. */
+  resourceId?: string;
   actor: string;
   read: boolean;
 }

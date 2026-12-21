@@ -45,7 +45,8 @@
   "grid": {
     "caption": "Nhật ký hoạt động",
     "filterAction": "Hành động",
-    "filterResult": "Kết quả"
+    "filterResult": "Kết quả",
+    "filterResource": "Loại đối tượng"
   },
   "value": {
     "administrator": "Quản trị viên",

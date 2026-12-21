@@ -9,6 +9,7 @@ import { cardCls } from '@/foundation/ui/display/cardStyles';
 import { EmptyState } from '@/foundation/ui/display/EmptyState';
 import { Input } from '@/foundation/ui/input/Input';
 import { searchService, type SearchType } from '../api';
+import { splitMatch } from './splitMatch';
 
 const DETAIL: Record<SearchType, (id: string) => string> = {
   users: (id) => `/users/${encodeURIComponent(id)}`,
@@ -16,13 +17,30 @@ const DETAIL: Record<SearchType, (id: string) => string> = {
   roles: (id) => `/roles/${encodeURIComponent(id)}`,
   purchaseOrders: (id) => `/purchase-orders/${encodeURIComponent(id)}`,
 };
-// Danh sách Users/Products đọc `q` từ URL; Roles là ma trận, không có ô tìm kiếm.
-const LIST: Record<SearchType, (q: string) => string> = {
+// Danh sách Users/Products/Đơn mua hàng đọc `q` từ URL. Roles là ma trận, không có ô tìm kiếm:
+// "Xem tất cả" sẽ làm mất từ khóa nên nhóm Vai trò không có link này.
+const LIST: Partial<Record<SearchType, (q: string) => string>> = {
   users: (q) => `/users?q=${encodeURIComponent(q)}`,
   products: (q) => `/products?q=${encodeURIComponent(q)}`,
-  roles: () => '/roles',
   purchaseOrders: (q) => `/purchase-orders?q=${encodeURIComponent(q)}`,
 };
+
+/** Tô phần khớp từ khóa để người dùng thấy vì sao dòng này có trong kết quả. */
+function Highlight({ text, q }: { text: string; q: string }) {
+  return (
+    <>
+      {splitMatch(text, q).map((p, i) =>
+        p.match ? (
+          <mark key={i} className="bg-warning-bg text-text rounded-sm">
+            {p.text}
+          </mark>
+        ) : (
+          p.text
+        ),
+      )}
+    </>
+  );
+}
 
 /** /search?q=: kết quả nhóm theo loại. q chỉ nằm trên URL, không lưu storage (SEC-01). */
 export default function SearchPage() {
@@ -84,43 +102,46 @@ export default function SearchPage() {
             <div className="grid items-start gap-4 lg:grid-cols-2">
               {groups
                 .filter((g) => g.total > 0)
-                .map((g) => (
-                  <section key={g.type} aria-labelledby={`sg-${g.type}`} className={cardCls}>
-                    <h2
-                      id={`sg-${g.type}`}
-                      className="text-text border-border border-b px-4 py-3 text-base font-semibold"
-                    >
-                      {t(`type.${g.type}`)}{' '}
-                      <span className="text-text-secondary font-normal">({g.total})</span>
-                    </h2>
-                    <ul>
-                      {g.items.map((i) => (
-                        <li key={i.id} className="border-border border-b last:border-b-0">
-                          <Link
-                            to={DETAIL[g.type](i.id)}
-                            className="hover:bg-row-hover block min-w-0 px-4 py-2.5"
-                          >
-                            <span className="text-primary-text block truncate text-sm">
-                              {i.label}
-                            </span>
-                            {i.secondary && (
-                              <span className="text-text-secondary block truncate text-xs">
-                                {i.secondary}
+                .map((g) => {
+                  const listOf = LIST[g.type];
+                  return (
+                    <section key={g.type} aria-labelledby={`sg-${g.type}`} className={cardCls}>
+                      <h2
+                        id={`sg-${g.type}`}
+                        className="text-text border-border border-b px-4 py-3 text-base font-semibold"
+                      >
+                        {t(`type.${g.type}`)}{' '}
+                        <span className="text-text-secondary font-normal">({g.total})</span>
+                      </h2>
+                      <ul>
+                        {g.items.map((i) => (
+                          <li key={i.id} className="border-border border-b last:border-b-0">
+                            <Link
+                              to={DETAIL[g.type](i.id)}
+                              className="hover:bg-row-hover block min-w-0 px-4 py-2.5"
+                            >
+                              <span className="text-primary-text block truncate text-sm">
+                                <Highlight text={i.label} q={q} />
                               </span>
-                            )}
+                              {i.secondary && (
+                                <span className="text-text-secondary block truncate text-xs">
+                                  <Highlight text={i.secondary} q={q} />
+                                </span>
+                              )}
+                            </Link>
+                          </li>
+                        ))}
+                      </ul>
+                      {listOf && g.total > g.items.length && (
+                        <div className="border-border border-t px-4 py-2.5 text-sm">
+                          <Link to={listOf(q)} className="text-primary-text hover:underline">
+                            {t('all', { count: g.total, type: t(`type.${g.type}`) })}
                           </Link>
-                        </li>
-                      ))}
-                    </ul>
-                    {g.total > g.items.length && (
-                      <div className="border-border border-t px-4 py-2.5 text-sm">
-                        <Link to={LIST[g.type](q)} className="text-primary-text hover:underline">
-                          {t('all', { count: g.total, type: t(`type.${g.type}`) })}
-                        </Link>
-                      </div>
-                    )}
-                  </section>
-                ))}
+                        </div>
+                      )}
+                    </section>
+                  );
+                })}
             </div>
           )}
         </LoadState>

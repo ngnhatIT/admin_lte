@@ -16,13 +16,19 @@
       "create": "Created",
       "update": "Edited",
       "delete": "Deleted",
-      "lock": "Locked"
+      "lock": "Locked",
+      "submit": "Submitted",
+      "approve": "Approved",
+      "reject": "Rejected",
+      "cancel": "Cancelled"
     },
     "resource": {
       "users": "user",
       "products": "product",
       "settings": "settings",
-      "session": "session"
+      "session": "session",
+      "roles": "role",
+      "purchaseOrders": "purchase order"
     },
     "result": {
       "denied": "denied",
@@ -43,7 +49,9 @@
   },
   "chart": {
     "usersByMonth": "New users by month",
-    "productsByCategory": "Products by category"
+    "productsByCategory": "Products by category",
+    "report": "View reports",
+    "empty": "No data for this period yet."
   },
   "newest": {
     "title": "New users"

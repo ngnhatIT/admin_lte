@@ -2,17 +2,11 @@
   "title": "マイプロフィール",
   "facts": {
     "role": "役割",
-    "permissions": "付与された権限",
-    "language": "言語",
-    "theme": "テーマ"
+    "permissions": "付与された権限"
   },
   "sections": {
     "account": "アカウント",
     "permissions": "自分の権限"
-  },
-  "fields": {
-    "name": "氏名",
-    "email": "メールアドレス"
   },
   "role": {
     "administrator": "管理者",
@@ -36,17 +30,9 @@
     "update": "編集",
     "delete": "削除",
     "lock": "ロック",
-    "approve": "承認"
-  },
-  "language": {
-    "vi": "Tiếng Việt",
-    "ja": "日本語",
-    "en": "English"
-  },
-  "theme": {
-    "light": "ライト",
-    "dark": "ダーク",
-    "system": "システム設定に従う"
+    "approve": "承認",
+    "assign-role": "ロール変更",
+    "export": "エクスポート"
   },
   "prefsLink": "表示設定",
   "tabs": {
