@@ -49,6 +49,7 @@ export function buildPurchaseOrders(count = 24): PurchaseOrderSeed[] {
     const status = demo.status ?? STATUSES[n % STATUSES.length]!;
     return {
       n,
+      status, // trước đây thiếu dòng này: chỉ 4 đơn demo có trạng thái, 20 đơn còn lại là undefined
       supplier: SUPPLIERS[n % SUPPLIERS.length]!,
       expectedDate:
         n % 5 === 0 ? null : `2027-${pad(1 + (n % 12), 2)}-${pad(1 + ((n * 3) % 28), 2)}`,

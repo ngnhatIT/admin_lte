@@ -26,7 +26,8 @@
   "grid": {
     "caption": "ユーザー一覧",
     "filterRole": "ロール",
-    "filterStatus": "ステータス"
+    "filterStatus": "ステータス",
+    "empty": "ユーザーはまだいません。"
   },
   "bulk": {
     "lock": "ロック",
@@ -153,7 +154,9 @@
     "protected": {
       "SELF_PROTECT": "自分自身をロックまたは削除することはできません。",
       "LAST_ADMIN": "最後の有効な管理者はロックまたは削除できません。"
-    }
+    },
+    "cancel": "キャンセル",
+    "more": "その他の操作"
   },
   "conflict": {
     "title": "レコードが他のユーザーにより更新されました",

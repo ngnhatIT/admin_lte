@@ -1,11 +1,11 @@
 // Chi tiết Đơn mua hàng: đầu đơn, thao tác theo trạng thái, bảng dòng hàng có tiền (PO-R01…R12).
-import { useState } from 'react';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { Link, useParams } from 'react-router';
 import { useTranslation } from 'react-i18next';
 import { useAuthorization } from '@/foundation/platform/auth';
-import { useFormat } from '@/foundation/platform/i18n';
+import { EMPTY, useFormat } from '@/foundation/platform/i18n';
 import { useFlashNotice } from '@/foundation/platform/useFlashNotice';
+import { useToast } from '@/foundation/ui/feedback/Toast';
 import { useTabLabel } from '@/foundation/shell';
 import {
   DetailSection,
@@ -33,8 +33,8 @@ export default function PurchaseOrderDetailPage() {
   const { can } = useAuthorization();
   const qc = useQueryClient();
   const { id = '' } = useParams();
-  const navNotice = useFlashNotice<Notice>();
-  const [notice, setNotice] = useState<Notice | null>(null);
+  const toast = useToast();
+  useFlashNotice<Notice>((n) => toast.show({ tone: 'success', title: t(`detail.notice.${n}`) }));
   const q = useQuery({
     queryKey: ['purchaseOrders', id],
     queryFn: ({ signal }) => purchaseOrdersService.get(id, signal),
@@ -44,12 +44,11 @@ export default function PurchaseOrderDetailPage() {
   const o = q.data;
   useTabLabel(o?.code);
   const money = (v: string) => fmt.currency(v, o?.currency ?? 'USD');
-  const shown = notice ?? navNotice;
 
   const done = (saved: PurchaseOrder, action: TransitionAction) => {
     qc.setQueryData(['purchaseOrders', id], saved);
     void qc.invalidateQueries({ queryKey: ['purchaseOrders'], exact: false, refetchType: 'none' });
-    setNotice(action);
+    toast.show({ tone: 'success', title: t(`detail.notice.${action}`) });
   };
 
   return (
@@ -66,6 +65,7 @@ export default function PurchaseOrderDetailPage() {
               back={{ to: '/purchase-orders', label: t('detail.back') }}
               title={o.supplier}
               code={o.code}
+              shortcut={{ type: 'purchase-orders', id: o.id }}
               actions={
                 o.actions.includes('edit') && (
                   <Link
@@ -77,7 +77,6 @@ export default function PurchaseOrderDetailPage() {
                 )
               }
             />
-            {shown && <Alert tone="success">{t(`detail.notice.${shown}`)}</Alert>}
             {o.status === 'rejected' && o.rejectionReason && (
               <Alert tone="danger" title={t('detail.rejectedTitle', { name: o.decidedBy ?? '' })}>
                 {o.rejectionReason}
@@ -127,7 +126,7 @@ export default function PurchaseOrderDetailPage() {
                         <thead>
                           <tr className="bg-surface-muted border-border border-b text-left">
                             <th scope="col" className="w-12 px-4 py-2 font-semibold">
-                              #
+                              {t('lines.no')}
                             </th>
                             <th scope="col" className="px-4 py-2 font-semibold">
                               {t('lines.sku')}
@@ -170,11 +169,13 @@ export default function PurchaseOrderDetailPage() {
                               <td className="px-4 py-2 text-right tabular-nums">
                                 {fmt.number(l.quantity)}
                               </td>
-                              <td className="px-4 py-2">{l.unit ?? '—'}</td>
+                              <td className="px-4 py-2">{l.unit ?? EMPTY}</td>
                               <td className="px-4 py-2 text-right tabular-nums">
                                 {fmt.number(l.unitPrice)}
                               </td>
-                              <td className="px-4 py-2 text-right tabular-nums">{l.taxRate}%</td>
+                              <td className="px-4 py-2 text-right tabular-nums">
+                                {fmt.percent(l.taxRate, 'percent')}
+                              </td>
                               <td className="px-4 py-2 text-right tabular-nums">{money(l.tax)}</td>
                               <td className="px-4 py-2 text-right tabular-nums">
                                 {money(l.amount)}

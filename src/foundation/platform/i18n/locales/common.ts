@@ -13,6 +13,7 @@ const vi = {
     copyRef: 'Sao chép mã tham chiếu',
   },
   status: { loading: 'Đang tải' },
+  toast: { region: 'Thông báo ngắn' },
   form: { required: '* Bắt buộc' },
   delete: {
     title: 'Xóa {{object}} "{{name}}"?',
@@ -41,6 +42,7 @@ const ja: typeof vi = {
     copyRef: '参照コードをコピー',
   },
   status: { loading: '読み込み中' },
+  toast: { region: 'お知らせ' },
   form: { required: '* 必須' },
   delete: {
     title: '{{object}}「{{name}}」を削除しますか？',
@@ -70,6 +72,7 @@ const en: typeof vi = {
     copyRef: 'Copy reference',
   },
   status: { loading: 'Loading' },
+  toast: { region: 'Notifications' },
   form: { required: '* Required' },
   delete: {
     title: 'Delete {{object}} "{{name}}"?',

@@ -11,6 +11,8 @@ export interface ErrorStateProps {
   reference?: string;
   referenceLabel?: string;
   actions?: ReactNode;
+  /** 'h1' khi ErrorState là nội dung chính của trang (404, 403, lỗi route) để trang có tiêu đề. */
+  as?: 'h1' | 'p';
 }
 
 export function ErrorState({
@@ -20,6 +22,7 @@ export function ErrorState({
   reference,
   referenceLabel = 'Mã tham chiếu',
   actions,
+  as: Title = 'p',
 }: ErrorStateProps) {
   const Icon = variant === 'forbidden' ? Lock : CircleAlert;
   return (
@@ -29,7 +32,7 @@ export function ErrorState({
       className="flex flex-col items-center gap-2 px-4 py-12 text-center"
     >
       <Icon aria-hidden="true" className="text-text-secondary size-6" />
-      <p className="text-text text-base font-medium">{title}</p>
+      <Title className="text-text text-base font-medium">{title}</Title>
       {description && <p className="text-text-secondary text-sm">{description}</p>}
       {reference && (
         <p className="text-text-secondary text-sm">

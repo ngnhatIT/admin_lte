@@ -1,4 +1,4 @@
-import { forwardRef } from 'react';
+import { forwardRef, type ReactNode } from 'react';
 import clsx from 'clsx';
 import * as SelectPrimitive from '@radix-ui/react-select';
 import { Check, ChevronDown } from 'lucide-react';
@@ -22,6 +22,8 @@ export interface SelectProps extends FieldOwnProps {
   name?: string;
   id?: string;
   controlSize?: ControlSize;
+  /** Nội dung hiển thị trong ô thay cho nhãn của option đang chọn (vd. mã ngắn ở màn hẹp). */
+  valueLabel?: ReactNode;
   className?: string;
 }
 
@@ -42,6 +44,7 @@ export const Select = forwardRef<HTMLButtonElement, SelectProps>(function Select
     name,
     id,
     controlSize = 'md',
+    valueLabel,
     className,
   },
   ref,
@@ -74,7 +77,10 @@ export const Select = forwardRef<HTMLButtonElement, SelectProps>(function Select
               'flex items-center justify-between gap-2 text-left data-[placeholder]:text-placeholder disabled:data-[placeholder]:text-disabled-fg',
             )}
           >
-            <SelectPrimitive.Value placeholder={placeholder} />
+            {/* UX-07: giá trị dài cắt bằng dấu ba chấm, không tràn khỏi ô. */}
+            <span className="min-w-0 truncate">
+              <SelectPrimitive.Value placeholder={placeholder}>{valueLabel}</SelectPrimitive.Value>
+            </span>
             <SelectPrimitive.Icon asChild>
               <ChevronDown aria-hidden className="size-4 shrink-0" />
             </SelectPrimitive.Icon>

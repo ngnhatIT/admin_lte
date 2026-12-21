@@ -51,5 +51,7 @@
     "errorHint": "Vui lòng thử lại sau.",
     "retry": "Thử lại",
     "reference": "Mã tham chiếu"
-  }
+  },
+  "chartEmpty": "Chưa có số liệu trong kỳ này.",
+  "other": "Khác"
 }

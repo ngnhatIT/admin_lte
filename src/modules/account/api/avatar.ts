@@ -26,8 +26,9 @@ export function useMyAvatar(): string | undefined {
 export function useAvatarMutation() {
   const qc = useQueryClient();
   return useMutation({
-    mutationFn: (dataUrl: string | null) =>
-      dataUrl ? avatarService.put(dataUrl) : avatarService.remove(),
+    mutationFn: async (dataUrl: string | null): Promise<void> => {
+      await (dataUrl ? avatarService.put(dataUrl) : avatarService.remove());
+    },
     onSuccess: () => qc.invalidateQueries({ queryKey: KEY }),
     // Chưa rõ kết quả: đọc lại ảnh hiện tại (chỉ đọc) để người dùng thấy ảnh nào đang có, không tự gửi lại.
     onError: (e) => {

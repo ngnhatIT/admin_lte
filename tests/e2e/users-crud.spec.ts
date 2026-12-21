@@ -1,7 +1,7 @@
 // Bước 11: Users — chi tiết, tạo, sửa, nhân bản, xóa. AC-02 (UI), AC-06, AC-07..09 trên form thật, FM-13, FM-03.
 import AxeBuilder from '@axe-core/playwright';
 import { expect, test, type Page } from '@playwright/test';
-import { signedInAs, waitForShell, shot } from './helpers';
+import { signedInAs, waitForShell, shot, userMoreAction } from './helpers';
 
 async function go(
   page: Page,
@@ -58,7 +58,7 @@ test('luồng đầy đủ: tạo → xem → sửa → nhân bản → xóa (AC
     birth: '1990-03-05',
   });
   await page.getByRole('button', { name: 'Lưu' }).dblclick(); // AC-08 trên form thật
-  await expect(page.getByText('Đã tạo người dùng.')).toBeVisible();
+  await expect(page.getByText('Đã tạo người dùng.', { exact: true })).toBeVisible();
   expect(posts).toHaveLength(1);
   await expect(page).toHaveURL(/\/users\/u\d+$/);
   await expect(page.locator('[data-record-code]')).toHaveText('0000555555');
@@ -72,13 +72,13 @@ test('luồng đầy đủ: tạo → xem → sửa → nhân bản → xóa (AC
   await expect(page.getByRole('button', { name: 'Lưu' })).toBeDisabled(); // chưa dirty
   await fillForm(page, { name: '田中 Đã Sửa', credit: '0.500' });
   await page.getByRole('button', { name: 'Lưu' }).click();
-  await expect(page.getByText('Đã lưu thay đổi.')).toBeVisible();
+  await expect(page.getByText('Đã lưu thay đổi.', { exact: true })).toBeVisible();
   await expect(page.getByRole('heading', { level: 1 })).toHaveText('田中 Đã Sửa');
   await expect(detailRow(page, 'Hạn mức')).toHaveText('0.500');
   await expect(page.locator('[data-record-code]')).toHaveText('0000555555');
 
   // Nhân bản (FM-03): không sao chép mã, email, ngày sinh
-  await page.getByRole('link', { name: 'Nhân bản' }).click();
+  await userMoreAction(page, 'Nhân bản'); // mục 11: Nhân bản nằm trong menu "Thao tác khác"
   await expect(page.getByRole('heading', { level: 1, name: 'Nhân bản người dùng' })).toBeVisible();
   await expect(page.getByLabel(/^Họ tên/)).toHaveValue('田中 Đã Sửa');
   await expect(page.getByLabel(/^Mã/)).toHaveValue('');
@@ -87,11 +87,11 @@ test('luồng đầy đủ: tạo → xem → sửa → nhân bản → xóa (AC
   await expect(page.getByText('Sao chép từ người dùng 0000555555')).toBeVisible();
   await fillForm(page, { code: '0000555556', email: 'copy@eaf-demo.vn' });
   await page.getByRole('button', { name: 'Lưu' }).click();
-  await expect(page.getByText('Đã tạo người dùng.')).toBeVisible();
+  await expect(page.getByText('Đã tạo người dùng.', { exact: true })).toBeVisible();
   expect(page.url()).not.toBe(createdUrl);
 
   // Xóa: gõ mã để xác nhận (UX-03), xong về danh sách
-  await page.getByRole('button', { name: 'Xóa', exact: true }).click();
+  await userMoreAction(page, 'Xóa');
   const confirm = page.getByRole('button', { name: 'Xóa người dùng', exact: true });
   await expect(confirm).toBeDisabled();
   await page.getByLabel('Nhập mã 0000555556 để xác nhận').fill('0000555556');
@@ -111,7 +111,7 @@ test('AC-07 trên form thật: mã trùng → lỗi gắn đúng field, giữ dr
   await expect(page.getByLabel(/^Họ tên/)).toHaveValue('Người Mới');
   await fillForm(page, { code: '0000888888' });
   await page.getByRole('button', { name: 'Lưu' }).click();
-  await expect(page.getByText('Đã tạo người dùng.')).toBeVisible();
+  await expect(page.getByText('Đã tạo người dùng.', { exact: true })).toBeVisible();
 });
 
 test('AC-09 trên form thật: timeout sau commit → unknown outcome, "Kiểm tra lại" xác định đúng kết quả', async ({
@@ -141,7 +141,7 @@ test('AC-09 trên form thật: timeout sau commit → unknown outcome, "Kiểm t
     ),
   );
   await page.getByRole('button', { name: 'Kiểm tra lại' }).click();
-  await expect(page.getByText('Đã tạo người dùng.')).toBeVisible();
+  await expect(page.getByText('Đã tạo người dùng.', { exact: true })).toBeVisible();
   expect(posts).toHaveLength(1);
 });
 
@@ -177,7 +177,7 @@ test('Conflict: hiện bản gốc / của bạn / mới nhất; "Lưu đè" ch�
   await expect(panel.getByRole('row', { name: /Họ tên.*Tên của tôi/ })).toBeVisible();
   await expect(panel.getByRole('row', { name: /Phòng ban.*Kế toán/ })).toBeVisible();
   await panel.getByRole('button', { name: 'Lưu đè bằng bản của tôi' }).click();
-  await expect(page.getByText('Đã lưu thay đổi.')).toBeVisible();
+  await expect(page.getByText('Đã lưu thay đổi.', { exact: true })).toBeVisible();
   await expect(page.getByRole('heading', { level: 1 })).toHaveText('Tên của tôi');
   await expect(detailRow(page, 'Phòng ban')).toHaveText('Kế toán'); // thay đổi của người kia vẫn còn
 });
@@ -205,7 +205,7 @@ test('xóa: mất phản hồi sau commit → banner unknown; "Kiểm tra lại"
   const deletes: string[] = [];
   page.on('request', (r) => r.method() === 'DELETE' && deletes.push(r.url()));
   await go(page, '/users/u30?mock.unknown=1&mock.timeoutMs=800');
-  await page.getByRole('button', { name: 'Xóa', exact: true }).click();
+  await userMoreAction(page, 'Xóa');
   await page.getByRole('alertdialog').getByRole('textbox').fill('0000000030');
   await page.getByRole('button', { name: 'Xóa người dùng', exact: true }).click();
   await expect(page.getByText('Chưa xác định được kết quả')).toBeVisible({ timeout: 8000 });
@@ -224,9 +224,9 @@ test('AC-02 (UI + URL): Viewer không thấy Sửa/Nhân bản/Xóa; mở thẳn
 }) => {
   await go(page, '/users/u1', 'viewer');
   await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
-  for (const name of ['Sửa', 'Nhân bản'])
-    await expect(page.getByRole('link', { name, exact: true })).toHaveCount(0);
-  await expect(page.getByRole('button', { name: 'Xóa', exact: true })).toHaveCount(0);
+  await expect(page.getByRole('link', { name: 'Sửa', exact: true })).toHaveCount(0);
+  // Mục 11: Nhân bản và Xóa nằm trong menu "Thao tác khác"; không có quyền nào thì không có menu.
+  await expect(page.getByRole('button', { name: 'Thao tác khác' })).toHaveCount(0);
   await page.goto('/users/u1/edit');
   await expect(page.getByText('Bạn không có quyền truy cập trang này.')).toBeVisible();
   await expect(page.getByLabel(/^Họ tên/)).toHaveCount(0);
@@ -239,11 +239,14 @@ test('Operator: tạo/sửa được nhưng không xóa; Manager: sửa được
 }) => {
   await go(page, '/users/u1', 'operator');
   await expect(page.getByRole('link', { name: 'Sửa', exact: true })).toBeVisible();
-  await expect(page.getByRole('link', { name: 'Nhân bản' })).toBeVisible();
-  await expect(page.getByRole('button', { name: 'Xóa', exact: true })).toHaveCount(0);
+  // Mục 11: menu "Thao tác khác" chỉ chứa mục người dùng có quyền.
+  await page.getByRole('button', { name: 'Thao tác khác' }).click();
+  await expect(page.getByRole('menuitem', { name: 'Nhân bản' })).toBeVisible();
+  await expect(page.getByRole('menuitem', { name: 'Xóa', exact: true })).toHaveCount(0);
+  await page.keyboard.press('Escape');
   await go(page, '/users/u1', 'manager');
   await expect(page.getByRole('link', { name: 'Sửa', exact: true })).toBeVisible();
-  await expect(page.getByRole('link', { name: 'Nhân bản' })).toHaveCount(0);
+  await expect(page.getByRole('button', { name: 'Thao tác khác' })).toHaveCount(0);
 });
 
 const PAGES = [

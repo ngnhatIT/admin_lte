@@ -226,7 +226,7 @@ export function Sidebar({
       )}
       {!collapsed && (
         <Block>
-          <label className="bg-sidebar-hover text-sidebar-fg-muted focus-within:outline-focus flex h-9 items-center gap-2 rounded-md px-2 focus-within:outline-2 focus-within:outline-offset-2">
+          <label className="bg-sidebar-hover text-sidebar-fg-muted focus-within:outline-focus-on-dark flex h-9 items-center gap-2 rounded-md px-2 focus-within:outline-2 focus-within:outline-offset-2">
             <Search aria-hidden className="size-4 shrink-0" />
             <input
               type="search"

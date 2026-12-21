@@ -7,7 +7,9 @@
     "price": "Unit price",
     "stock": "Stock",
     "status": "Status",
-    "createdAt": "Created"
+    "createdAt": "Created",
+    "unit": "Unit",
+    "description": "Description"
   },
   "category": {
     "hardware": "Hardware",
@@ -22,7 +24,8 @@
   "grid": {
     "caption": "Product list",
     "filterCategory": "Category",
-    "filterStatus": "Status"
+    "filterStatus": "Status",
+    "empty": "No products yet."
   },
   "crumb": {
     "detail": "Details",
@@ -69,25 +72,46 @@
     "unknownTitle": "Outcome unknown",
     "unknownBody": "The system did not respond, so it is unclear whether the product was deleted. Do not delete again; check the result.",
     "check": "Check again",
-    "cancel": "Cancel"
+    "cancel": "Cancel",
+    "duplicate": "Duplicate"
   },
   "create": "Add product",
   "form": {
     "title": {
       "create": "Add product",
-      "edit": "Edit product"
+      "edit": "Edit product",
+      "duplicate": "Duplicate product"
     },
     "requiredNote": "Fields marked * are required.",
     "save": "Save",
     "saving": "Saving",
     "cancel": "Cancel",
     "priceHelp": "Enter a number with at most 3 decimal places (e.g. 128.450).",
-    "stockHelp": "Leave empty if stock is not tracked."
+    "stockHelp": "Leave empty if stock is not tracked.",
+    "duplicateNote": "Copied from product {{sku}}. Enter a new SKU."
   },
   "v": {
     "required": "Please enter this information.",
     "sku": "SKU must be 4–12 digits.",
     "price": "Enter a number with at most 3 decimal places (e.g. 128.450).",
     "stock": "Stock must be a whole number from 0 to 999,999,999."
+  },
+  "bulk": {
+    "discontinue": "Discontinue",
+    "delete": "Delete",
+    "discontinueTitle": "Discontinue {{count}} products?",
+    "discontinueDescription": "Discontinued products cannot be added to new purchase orders. You can put them back on sale from the edit page. Each record is checked again by the system.",
+    "discontinueConfirm": "Discontinue {{count}} products",
+    "deleteTitle": "Delete {{count}} products?",
+    "deleteDescription": "This cannot be undone. Permissions and conditions are checked again for each record.",
+    "deleteConfirm": "Delete {{count}} products",
+    "done": {
+      "discontinue": "Discontinued {{count}} products.",
+      "delete": "Deleted {{count}} products."
+    },
+    "reason": {
+      "NOT_FOUND": "No longer exists",
+      "ALREADY_DISCONTINUED": "Already discontinued"
+    }
   }
 }

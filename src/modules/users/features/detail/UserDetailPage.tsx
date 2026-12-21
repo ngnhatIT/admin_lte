@@ -1,8 +1,9 @@
 // Chi tiết (view mode): hiển thị text thay vì control disabled (FM-04). Xóa có xác nhận bằng cách nhập mã (UX-03).
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
+import { ChevronDown } from 'lucide-react';
 import { useTabLabel } from '@/foundation/shell';
 import { Authorized, useAuthorization } from '@/foundation/platform/auth';
 import { cardCls } from '@/foundation/ui/display/cardStyles';
@@ -11,6 +12,7 @@ import { AuditTimeline } from '@/modules/audit';
 import { RolePermissionList } from '@/modules/roles';
 import { isApiError } from '@/foundation/platform/api';
 import { useFlashNotice } from '@/foundation/platform/useFlashNotice';
+import { useToast } from '@/foundation/ui/feedback/Toast';
 import { useFormat } from '@/foundation/platform/i18n';
 import { Button } from '@/foundation/ui/action/Button';
 import { buttonClasses } from '@/foundation/ui/action/buttonStyles';
@@ -25,6 +27,7 @@ import {
 import { Alert } from '@/foundation/ui/feedback/Alert';
 import { OutcomeBanner } from '@/foundation/ui/feedback/OutcomeBanner';
 import { AlertDialog } from '@/foundation/ui/overlay/AlertDialog';
+import { DropdownMenu } from '@/foundation/ui/overlay/DropdownMenu';
 import { useRoles } from '../_shared/useRoles';
 import { usersService } from '../../api/users.service';
 import { LoadState } from '../_shared/LoadState';
@@ -52,17 +55,24 @@ export default function UserDetailPage() {
   const navigate = useNavigate();
   const qc = useQueryClient();
   const { id = '' } = useParams();
-  const notice = useFlashNotice<'created' | 'updated'>();
+  const toast = useToast();
+  useFlashNotice<'created' | 'updated'>((n) =>
+    toast.show({ tone: 'success', title: t(`detail.notice.${n}`) }),
+  );
   const q = useUser(id);
   const [confirmOpen, setConfirmOpen] = useState(false);
   const [outcome, setOutcome] = useState<DeleteOutcome>(null);
   const [checking, setChecking] = useState(false);
   const [lockOpen, setLockOpen] = useState(false);
   const [statusBusy, setStatusBusy] = useState(false);
-  const [statusDone, setStatusDone] = useState<StatusAction | null>(null);
+  const statusDone = (a: StatusAction) =>
+    toast.show({ tone: 'success', title: t(`detail.status.${a}`) });
   const [statusFail, setStatusFail] = useState<DeleteOutcome>(null);
   const [statusNote, setStatusNote] = useState<'notDone' | 'checkFailed' | null>(null);
   const [deleting, setDeleting] = useState(false);
+  // Xóa chọn từ menu "Thao tác khác": chờ menu đóng và focus về nút mở menu rồi mới mở hộp xác nhận,
+  // để đóng hộp thì focus trả đúng về nút đó (UX-01, AC-16).
+  const deleteAfterMenu = useRef(false);
   const u = q.data;
   // P0-4 (PC-25, FM-18): đang chạy hoặc chưa rõ kết quả thì khóa mọi thao tác ghi, kể cả thao tác khác.
   const busy =
@@ -103,7 +113,6 @@ export default function UserDetailPage() {
     if (!u || busy) return;
     setStatusBusy(true);
     setStatusFail(null);
-    setStatusDone(null);
     setStatusNote(null);
     try {
       if (action === 'lock') {
@@ -116,7 +125,7 @@ export default function UserDetailPage() {
         await usersService.update(u.id, { status: 'active' }, u.version);
       }
       await qc.invalidateQueries({ queryKey: ['users'] });
-      setStatusDone(action);
+      statusDone(action);
     } catch (e) {
       setStatusFail({
         kind: isApiError(e) && e.outcome === 'unknown' ? 'unknown' : 'failed',
@@ -138,7 +147,7 @@ export default function UserDetailPage() {
       setStatusNote('checkFailed'); // vẫn chưa rõ kết quả: giữ khóa thao tác
     else {
       setStatusFail(null);
-      if (r === 'applied' && action) setStatusDone(action);
+      if (r === 'applied' && action) statusDone(action);
       else setStatusNote('notDone');
     }
     setChecking(false);
@@ -178,16 +187,6 @@ export default function UserDetailPage() {
                       </Link>
                     )}
                   </Authorized>
-                  <Authorized permission="users.create">
-                    {() => (
-                      <Link
-                        to={`/users/new?from=${encodeURIComponent(u.id)}`}
-                        className={buttonClasses('secondary', 'md', false)}
-                      >
-                        {t('detail.duplicate')}
-                      </Link>
-                    )}
-                  </Authorized>
                   {/* A1: một nút đổi nhãn (không gỡ/dựng lại) để focus còn nguyên sau Khóa/Mở khóa. */}
                   <Authorized permission="users.lock">
                     {() => (
@@ -203,19 +202,48 @@ export default function UserDetailPage() {
                       </Button>
                     )}
                   </Authorized>
-                  <Authorized permission="users.delete">
-                    {() => (
-                      <Button variant="danger" disabled={busy} onClick={() => setConfirmOpen(true)}>
-                        {t('detail.delete')}
-                      </Button>
-                    )}
-                  </Authorized>
+                  {/* R-06: hai thao tác ít dùng (Nhân bản, Xóa) gom vào một menu; đầu trang còn Sửa và Khóa/Mở khóa. */}
+                  {(can('users.create') || can('users.delete')) && (
+                    <DropdownMenu.Root>
+                      <DropdownMenu.Trigger asChild>
+                        <Button variant="secondary">
+                          {t('detail.more')}
+                          <ChevronDown aria-hidden className="size-4" />
+                        </Button>
+                      </DropdownMenu.Trigger>
+                      <DropdownMenu.Content
+                        align="end"
+                        onCloseAutoFocus={() => {
+                          if (!deleteAfterMenu.current) return;
+                          deleteAfterMenu.current = false;
+                          setConfirmOpen(true);
+                        }}
+                      >
+                        {can('users.create') && (
+                          <DropdownMenu.Item asChild>
+                            <Link to={`/users/new?from=${encodeURIComponent(u.id)}`}>
+                              {t('detail.duplicate')}
+                            </Link>
+                          </DropdownMenu.Item>
+                        )}
+                        {can('users.delete') && (
+                          <DropdownMenu.Item
+                            disabled={busy}
+                            className="text-danger-fg"
+                            onSelect={() => {
+                              deleteAfterMenu.current = true;
+                            }}
+                          >
+                            {t('detail.delete')}
+                          </DropdownMenu.Item>
+                        )}
+                      </DropdownMenu.Content>
+                    </DropdownMenu.Root>
+                  )}
                 </>
               }
             />
 
-            {notice && <Alert tone="success">{t(`detail.notice.${notice}`)}</Alert>}
-            {statusDone && <Alert tone="success">{t(`detail.status.${statusDone}`)}</Alert>}
             {statusNote && (
               <Alert tone={statusNote === 'notDone' ? 'info' : 'warning'}>
                 {t(`detail.status.${statusNote}`)}
@@ -374,10 +402,17 @@ export default function UserDetailPage() {
                         primary: r.name,
                         secondary: r.email,
                       }))}
-                    more={{
-                      to: `/users?f.role=${u.role}`,
-                      label: t('detail.related.all', { count: peers.data.pageInfo.totalCount - 1 }),
-                    }}
+                    // Chỉ mời "Xem tất cả" khi còn ít nhất một người khác cùng vai trò.
+                    more={
+                      peers.data.pageInfo.totalCount > 1
+                        ? {
+                            to: `/users?f.role=${u.role}`,
+                            label: t('detail.related.all', {
+                              count: peers.data.pageInfo.totalCount - 1,
+                            }),
+                          }
+                        : undefined
+                    }
                   />
                 )
               }
@@ -389,7 +424,7 @@ export default function UserDetailPage() {
               title={t('detail.lockTitle', { name: u.name })}
               description={t('detail.lockDescription')}
               confirmLabel={t('detail.lockConfirm')}
-              cancelLabel={t('bulk.cancel')}
+              cancelLabel={t('detail.cancel')}
               onConfirm={() => void changeStatus('lock')}
             />
             <AlertDialog
@@ -399,7 +434,7 @@ export default function UserDetailPage() {
               title={t('detail.deleteTitle', { name: u.name })}
               description={t('detail.deleteDescription')}
               confirmLabel={t('detail.deleteConfirm')}
-              cancelLabel={t('bulk.cancel')}
+              cancelLabel={t('detail.cancel')}
               confirmText={u.code}
               confirmTextLabel={t('detail.deleteTypeCode', { code: u.code })}
               onConfirm={() => void remove()}

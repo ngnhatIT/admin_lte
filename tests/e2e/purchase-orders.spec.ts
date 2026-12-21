@@ -23,7 +23,7 @@ test('tạo đơn: lỗi từng dòng, gợi ý đơn giá, xem trước tổng;
 }) => {
   await go(page, '/purchase-orders');
   await expect(page.getByRole('heading', { level: 1, name: 'Đơn mua hàng' })).toBeVisible();
-  await page.getByRole('link', { name: 'Tạo đơn mua hàng' }).click();
+  await page.getByRole('link', { name: 'Thêm đơn mua hàng' }).click(); // mục 12: nút tạo đều là "Thêm …"
   await save(page);
   await expect(page.getByLabel(/^Nhà cung cấp/)).toBeFocused();
   await page.getByLabel(/^Nhà cung cấp/).fill('株式会社山田商事 東京本社');
@@ -49,7 +49,7 @@ test('tạo đơn: lỗi từng dòng, gợi ý đơn giá, xem trước tổng;
   await expect(page.getByText(/33,02/)).toBeVisible();
   await save(page);
   await expect(page).toHaveURL(/\/purchase-orders\/po\d+$/);
-  await expect(page.getByText('Đã tạo đơn mua hàng (nháp).')).toBeVisible();
+  await expect(page.getByText('Đã tạo đơn mua hàng (nháp).', { exact: true })).toBeVisible();
   const lines = page.getByRole('table', { name: 'Dòng hàng' });
   await expect(lines.getByRole('row', { name: /Tổng cộng.*33,02/ })).toBeVisible();
   await axeClean(page);
@@ -57,8 +57,11 @@ test('tạo đơn: lỗi từng dòng, gợi ý đơn giá, xem trước tổng;
 
   await page.getByRole('button', { name: 'Gửi duyệt' }).click();
   await page.getByRole('alertdialog').getByRole('button', { name: 'Gửi duyệt' }).click();
-  await expect(page.getByText('Đã gửi duyệt.')).toBeVisible();
-  await expect(page.getByText('Bạn lập đơn này nên không thể tự duyệt')).toBeVisible();
+  await expect(page.getByText('Đã gửi duyệt.', { exact: true })).toBeVisible();
+  // Câu này đổi ở Đợt 4 (1cd76c6) khi quy tắc mở rộng sang người sửa và người gửi duyệt.
+  await expect(
+    page.getByText('Bạn đã lập, sửa hoặc gửi duyệt đơn này nên không thể tự duyệt hoặc từ chối.'),
+  ).toBeVisible();
   await expect(page.getByRole('button', { name: 'Duyệt', exact: true })).toHaveCount(0);
   await expect(page.getByRole('link', { name: 'Sửa' })).toHaveCount(0);
 });
@@ -69,7 +72,7 @@ test('duyệt: Admin duyệt đơn do Manager lập → Đã duyệt, chỉ đ�
   await go(page, '/purchase-orders/po1');
   await page.getByRole('button', { name: 'Duyệt', exact: true }).click();
   await page.getByRole('alertdialog').getByRole('button', { name: 'Duyệt' }).click();
-  await expect(page.getByText('Đã duyệt đơn.')).toBeVisible();
+  await expect(page.getByText('Đã duyệt đơn.', { exact: true })).toBeVisible();
   await expect(page.getByText('Đã duyệt', { exact: true }).first()).toBeVisible();
   await expect(page.getByRole('button', { name: 'Hủy đơn' })).toHaveCount(0);
   await expect(page.getByText(/Duyệt · Đơn mua hàng PO-000001/)).toBeVisible();
@@ -87,7 +90,7 @@ test('từ chối bắt buộc lý do (bàn phím); Manager vượt hạn mức 
   await expect(dialog.getByText('Vui lòng nhập lý do từ chối.')).toBeVisible();
   await dialog.getByLabel(/^Lý do từ chối/).fill('Vượt ngân sách quý.');
   await dialog.getByRole('button', { name: 'Từ chối đơn' }).click();
-  await expect(page.getByText('Đã từ chối đơn.')).toBeVisible();
+  await expect(page.getByText('Đã từ chối đơn.', { exact: true })).toBeVisible();
   await expect(page.getByRole('alert').filter({ hasText: 'Vượt ngân sách quý.' })).toBeVisible();
   await axeClean(page);
   await shot(page, { path: 'docs/evidence/step-38/po-rejected-desktop-light.png', fullPage: true });
@@ -102,7 +105,8 @@ test('danh sách: lọc trạng thái, cột tổng tiền; dòng trỏ sản ph
   await go(page, '/purchase-orders/po7');
   await expect(page.getByText('Sản phẩm không còn tồn tại')).toBeVisible();
   await go(page, '/search?q=PO-000007');
-  await expect(page.getByRole('link', { name: 'PO-000007' })).toBeVisible();
+  // Sidebar cũng có link PO-000007 (mục xem gần đây) nên chỉ tìm trong vùng nội dung.
+  await expect(page.getByRole('main').getByRole('link', { name: 'PO-000007' })).toBeVisible();
 });
 
 test('Operator không có menu và bị chặn; Manager tạo được', async ({ page }) => {
@@ -114,7 +118,7 @@ test('Operator không có menu và bị chặn; Manager tạo được', async (
   ).toHaveCount(0);
   await expect(page.getByRole('heading', { level: 1, name: 'Đơn mua hàng' })).toHaveCount(0);
   await go(page, '/purchase-orders/new', 'manager');
-  await expect(page.getByRole('heading', { level: 1, name: 'Tạo đơn mua hàng' })).toBeVisible();
+  await expect(page.getByRole('heading', { level: 1, name: 'Thêm đơn mua hàng' })).toBeVisible();
 });
 
 test('mobile 390px: form và chi tiết đơn không tràn ngang', async ({ page }) => {

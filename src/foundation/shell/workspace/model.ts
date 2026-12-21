@@ -54,8 +54,11 @@ export const initialState = (
   overflow: null,
 });
 
-/** WS-11: chỉ tham số không nhạy cảm của grid/form mới được lưu lại để khôi phục sau refresh. */
-const PERSISTABLE = /^(q|sort|page|size|from|f\..+)$/;
+/**
+ * WS-11: chỉ tham số không nhạy cảm của grid/form mới được lưu lại để khôi phục sau refresh.
+ * `q` là chữ người dùng tự gõ (có thể là tên, email) nên không lưu (SEC-01); nó vẫn nằm trên URL của tab đang mở.
+ */
+const PERSISTABLE = /^(sort|page|size|from|f\..+)$/;
 
 export function persistable(url: string): string {
   const [path = '', search = ''] = url.split('?');

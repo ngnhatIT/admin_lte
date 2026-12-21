@@ -1,3 +1,4 @@
+import { useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { Bell } from 'lucide-react';
 import { Link } from 'react-router';
@@ -17,6 +18,7 @@ export function NotificationBell() {
   const fmt = useFormat();
   useNotificationsSync();
   const markRead = useMarkRead();
+  const [open, setOpen] = useState(false);
   const q = useQuery({
     queryKey: [...NOTIFICATIONS_KEY, 'bell'],
     queryFn: ({ signal }) => notificationsService.list({ filter: 'all', size: 10 }, signal),
@@ -25,19 +27,21 @@ export function NotificationBell() {
   const unread = q.data?.unreadCount ?? 0;
 
   return (
-    <DropdownMenu.Root>
+    // modal={false}: menu modal gắn aria-hidden lên phần còn lại của trang trong khi ô lọc menu, link vẫn focus được (axe aria-hidden-focus).
+    <DropdownMenu.Root modal={false} open={open} onOpenChange={setOpen}>
       <DropdownMenu.Trigger
         aria-label={unread ? t('bell.labelUnread', { count: unread }) : t('bell.label')}
         className="text-text hover:bg-surface-muted relative grid size-10 shrink-0 place-items-center rounded-md"
       >
         <Bell aria-hidden className="size-5" />
         {unread > 0 && (
+          // Số vẽ bằng pseudo-element: axe (label-content-name-mismatch) coi chữ trong nút là nhãn nhìn thấy,
+          // còn tên truy cập đầy đủ đã nằm ở aria-label.
           <span
             aria-hidden
-            className="bg-solid-danger text-on-solid-danger absolute top-1 right-0.5 min-w-4 rounded-full px-1 text-center text-[10px] leading-4 font-semibold tabular-nums"
-          >
-            {unread > 99 ? '99+' : unread}
-          </span>
+            data-count={unread > 99 ? '99+' : unread}
+            className="bg-solid-danger text-on-solid-danger absolute top-1 right-0.5 min-w-4 rounded-full px-1 text-center text-[10px] leading-4 font-semibold tabular-nums after:content-[attr(data-count)]"
+          />
         )}
       </DropdownMenu.Trigger>
       <DropdownMenu.Content align="end" className="w-80 max-w-[calc(100vw-1rem)]">
@@ -84,7 +88,14 @@ export function NotificationBell() {
             {t('markFailed')}
           </p>
         )}
-        <DropdownMenu.Item disabled={!unread} onSelect={() => markRead.mutate({ all: true })}>
+        <DropdownMenu.Item
+          disabled={!unread}
+          // Giữ menu mở tới khi xong: lỗi thì người dùng thấy câu báo ở trên, thành công mới đóng.
+          onSelect={(e) => {
+            e.preventDefault();
+            markRead.mutate({ all: true }, { onSuccess: () => setOpen(false) });
+          }}
+        >
           {t('markAll')}
         </DropdownMenu.Item>
         <DropdownMenu.Item asChild>

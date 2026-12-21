@@ -7,7 +7,9 @@
     "price": "単価",
     "stock": "在庫",
     "status": "ステータス",
-    "createdAt": "作成日"
+    "createdAt": "作成日",
+    "unit": "単位",
+    "description": "説明"
   },
   "category": {
     "hardware": "ハードウェア",
@@ -22,7 +24,8 @@
   "grid": {
     "caption": "製品一覧",
     "filterCategory": "カテゴリ",
-    "filterStatus": "ステータス"
+    "filterStatus": "ステータス",
+    "empty": "製品はまだありません。"
   },
   "crumb": {
     "detail": "詳細",
@@ -69,25 +72,46 @@
     "unknownTitle": "結果を確認できません",
     "unknownBody": "システムから応答がなく、製品が削除されたか不明です。再度削除せず、結果を確認してください。",
     "check": "再確認",
-    "cancel": "キャンセル"
+    "cancel": "キャンセル",
+    "duplicate": "複製"
   },
   "create": "製品を追加",
   "form": {
     "title": {
       "create": "製品を追加",
-      "edit": "製品を編集"
+      "edit": "製品を編集",
+      "duplicate": "製品を複製"
     },
     "requiredNote": "必須項目には「必須」が付いています。",
     "save": "保存",
     "saving": "保存中",
     "cancel": "キャンセル",
     "priceHelp": "数値を入力してください（小数点以下3桁まで。例: 128.450）。",
-    "stockHelp": "在庫を管理しない場合は空欄にします。"
+    "stockHelp": "在庫を管理しない場合は空欄にします。",
+    "duplicateNote": "製品 {{sku}} から複製しました。SKU を新しく入力してください。"
   },
   "v": {
     "required": "入力してください。",
     "sku": "SKUは4〜12桁の数字です。",
     "price": "数値を入力してください（小数点以下3桁まで。例: 128.450）。",
     "stock": "在庫は0〜999,999,999の整数です。"
+  },
+  "bulk": {
+    "discontinue": "販売終了",
+    "delete": "削除",
+    "discontinueTitle": "{{count}} 件の商品を販売終了にしますか？",
+    "discontinueDescription": "販売終了の商品は新しい発注書に追加できません。編集画面から販売を再開できます。レコードごとに再確認されます。",
+    "discontinueConfirm": "{{count}} 件を販売終了にする",
+    "deleteTitle": "{{count}} 件の商品を削除しますか？",
+    "deleteDescription": "この操作は元に戻せません。レコードごとに権限と条件が再確認されます。",
+    "deleteConfirm": "{{count}} 件の商品を削除",
+    "done": {
+      "discontinue": "{{count}} 件の商品を販売終了にしました。",
+      "delete": "{{count}} 件の商品を削除しました。"
+    },
+    "reason": {
+      "NOT_FOUND": "既に存在しません",
+      "ALREADY_DISCONTINUED": "既に販売終了です"
+    }
   }
 }

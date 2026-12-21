@@ -95,7 +95,7 @@ test('Sản phẩm: tạo (SKU số 0 đầu, giá decimal chuỗi) → xem → 
   await page.getByLabel(/^SKU/).fill('00098765');
   await page.getByRole('button', { name: 'Lưu', exact: true }).click();
   await expect(page).toHaveURL(/\/products\/p\d+$/);
-  await expect(page.getByText('Đã tạo sản phẩm.')).toBeVisible();
+  await expect(page.getByText('Đã tạo sản phẩm.', { exact: true })).toBeVisible();
   await expect(page.locator('[data-record-code]')).toHaveText('00098765');
   await expect(
     page.locator('dl > div', { has: page.locator('dt', { hasText: /^Đơn giá$/ }) }).locator('dd'),
@@ -107,7 +107,7 @@ test('Sản phẩm: tạo (SKU số 0 đầu, giá decimal chuỗi) → xem → 
   await page.getByRole('link', { name: 'Sửa', exact: true }).click();
   await page.getByLabel(/^Tồn kho/).fill('12');
   await page.getByRole('button', { name: 'Lưu', exact: true }).click();
-  await expect(page.getByText('Đã lưu thay đổi.')).toBeVisible();
+  await expect(page.getByText('Đã lưu thay đổi.', { exact: true })).toBeVisible();
   await expect(
     page.locator('dl > div', { has: page.locator('dt', { hasText: /^Tồn kho$/ }) }).locator('dd'),
   ).toHaveText('12');
@@ -134,10 +134,10 @@ test('Chi tiết người dùng: khóa có xác nhận rồi mở khóa, trạng
   await expect(status).toHaveText('Hoạt động');
   await page.getByRole('button', { name: 'Khóa', exact: true }).click();
   await page.getByRole('alertdialog').getByRole('button', { name: 'Khóa người dùng' }).click();
-  await expect(page.getByText('Đã khóa người dùng.')).toBeVisible();
+  await expect(page.getByText('Đã khóa người dùng.', { exact: true })).toBeVisible();
   await expect(status).toHaveText('Đã khóa');
   await page.getByRole('button', { name: 'Mở khóa', exact: true }).click();
-  await expect(page.getByText('Đã mở khóa người dùng.')).toBeVisible();
+  await expect(page.getByText('Đã mở khóa người dùng.', { exact: true })).toBeVisible();
   await expect(status).toHaveText('Hoạt động');
 });
 
@@ -160,7 +160,7 @@ test('Nhật ký ghi lại thao tác thật: tạo sản phẩm xong thì thấy
   await page.getByLabel(/^Đơn giá/).fill('10');
   await page.getByLabel(/^Đơn vị tính/).fill('cái');
   await page.getByRole('button', { name: 'Lưu', exact: true }).click();
-  await expect(page.getByText('Đã tạo sản phẩm.')).toBeVisible();
+  await expect(page.getByText('Đã tạo sản phẩm.', { exact: true })).toBeVisible();
   await page
     .getByRole('navigation')
     .first()
@@ -185,6 +185,35 @@ test('Tổng quan: Administrator thấy "Hoạt động gần đây" có link t�
   await go(page, '/', 'manager');
   await expect(page.getByRole('heading', { name: 'Tổng quan', level: 1 })).toBeVisible();
   await expect(page.getByRole('heading', { name: 'Hoạt động gần đây' })).toHaveCount(0);
+});
+
+test('Sản phẩm: nhân bản (FM-03) nạp dữ liệu nguồn, bỏ SKU; lưu tạo bản ghi mới; Viewer không thấy nút', async ({
+  page,
+}) => {
+  const posts: string[] = [];
+  page.on('request', (r) => r.method() === 'POST' && posts.push(r.url()));
+  await go(page, '/products/p1');
+  const name = await page.getByRole('heading', { level: 1 }).innerText();
+  await page.getByRole('link', { name: 'Nhân bản', exact: true }).click();
+  await expect(page).toHaveURL(/\/products\/new\?from=p1$/);
+  await h1(page, 'Nhân bản sản phẩm');
+  await expect(page.getByText('Sao chép từ sản phẩm 00012345')).toBeVisible();
+  await expect(page.getByLabel(/^SKU/)).toHaveValue('');
+  await expect(page.getByLabel(/^Tên sản phẩm/)).toHaveValue(name);
+  await expect(page.getByLabel(/^Đơn giá/)).toHaveValue('128.450');
+  await expect(page.getByLabel(/^Tồn kho/)).toHaveValue('0');
+  await page.getByLabel(/^SKU/).fill('00077777');
+  await page.getByRole('button', { name: 'Lưu', exact: true }).click();
+  await expect(page.getByText('Đã tạo sản phẩm.', { exact: true })).toBeVisible();
+  await expect(page).toHaveURL(/\/products\/p\d+$/);
+  expect(page.url()).not.toMatch(/\/products\/p1$/);
+  // Tab nguồn (p1) được KeepAlive giữ ẩn trong DOM nên chỉ lấy mã đang hiện.
+  await expect(page.locator('[data-record-code]:visible')).toHaveText('00077777');
+  await h1(page, name);
+  expect(posts.filter((u) => u.endsWith('/api/products'))).toHaveLength(1);
+  await go(page, '/products/p1', 'viewer');
+  await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
+  await expect(page.getByRole('link', { name: 'Nhân bản', exact: true })).toHaveCount(0);
 });
 
 test('Chi tiết sản phẩm: xóa phải gõ đúng SKU, xóa xong về danh sách và có trong nhật ký; Manager không thấy nút Xóa', async ({
@@ -250,3 +279,23 @@ for (const [name, path] of [
     }
   }
 }
+
+test('Nhật ký hoạt động: lọc theo khoảng ngày, cả hai đầu, giữ trên URL (PC-31)', async ({
+  page,
+}) => {
+  await go(page, '/audit');
+  await expect(page.getByText(/trên 240/)).toBeVisible();
+  // Fixture: sự kiện cách nhau 37 phút, lùi từ 09:00 ngày 19/12/2026 (+07:00) → 14 sự kiện ngày 19, 39 sự kiện ngày 18.
+  await page.getByLabel('Từ ngày').fill('2026-12-19');
+  await page.getByLabel('Đến ngày').fill('2026-12-19');
+  await expect(page.getByText('Hiển thị 1–14 trên 14')).toBeVisible();
+  await expect(page).toHaveURL(/f\.from=2026-12-19/);
+  await page.getByLabel('Từ ngày').fill('2026-12-18');
+  await expect(page.getByText('Hiển thị 1–25 trên 53')).toBeVisible();
+  await page.reload();
+  await waitForShell(page);
+  await expect(page.getByLabel('Từ ngày')).toHaveValue('2026-12-18');
+  await expect(page.getByText('Hiển thị 1–25 trên 53')).toBeVisible();
+  await page.getByLabel('Từ ngày').fill('2026-12-20'); // từ > đến
+  await expect(page.getByText('Không có kết quả phù hợp với bộ lọc.')).toBeVisible();
+});

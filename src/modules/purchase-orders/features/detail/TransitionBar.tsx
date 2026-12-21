@@ -178,7 +178,7 @@ export function TransitionBar({ order, onDone, reload }: Props) {
             title={t('transition.submitTitle', { code: order.code })}
             description={t('transition.submitDescription')}
             confirmLabel={t('transition.submit')}
-            cancelLabel={t('form.cancel')}
+            cancelLabel={t('transition.back')}
             onConfirm={() => void run('submit')}
             trigger={
               <Button
@@ -198,7 +198,7 @@ export function TransitionBar({ order, onDone, reload }: Props) {
               total: fmt.currency(order.total, order.currency),
             })}
             confirmLabel={t('transition.approve')}
-            cancelLabel={t('form.cancel')}
+            cancelLabel={t('transition.back')}
             onConfirm={() => void run('approve')}
             trigger={
               <Button

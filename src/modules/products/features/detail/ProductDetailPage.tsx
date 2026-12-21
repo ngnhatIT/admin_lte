@@ -5,6 +5,7 @@ import { useTranslation } from 'react-i18next';
 import { Link, useNavigate, useParams } from 'react-router';
 import { isApiError } from '@/foundation/platform/api';
 import { useFlashNotice } from '@/foundation/platform/useFlashNotice';
+import { useToast } from '@/foundation/ui/feedback/Toast';
 import { Button } from '@/foundation/ui/action/Button';
 import { OutcomeBanner } from '@/foundation/ui/feedback/OutcomeBanner';
 import { AlertDialog } from '@/foundation/ui/overlay/AlertDialog';
@@ -29,7 +30,10 @@ export default function ProductDetailPage() {
   const { t } = useTranslation('products');
   const fmt = useFormat();
   const { id = '' } = useParams();
-  const notice = useFlashNotice<'created' | 'updated'>();
+  const toast = useToast();
+  useFlashNotice<'created' | 'updated'>((n) =>
+    toast.show({ tone: 'success', title: t(`detail.notice.${n}`) }),
+  );
   const q = useQuery({
     queryKey: ['products', id],
     queryFn: ({ signal }) => productsService.get(id, signal),
@@ -115,6 +119,16 @@ export default function ProductDetailPage() {
                       </Link>
                     )}
                   </Authorized>
+                  <Authorized permission="products.create">
+                    {() => (
+                      <Link
+                        to={`/products/new?from=${encodeURIComponent(p.id)}`}
+                        className={buttonClasses('secondary', 'md', false)}
+                      >
+                        {t('detail.duplicate')}
+                      </Link>
+                    )}
+                  </Authorized>
                   <Authorized permission="products.delete">
                     {() => (
                       <Button variant="danger" disabled={busy} onClick={() => setConfirmOpen(true)}>
@@ -125,7 +139,6 @@ export default function ProductDetailPage() {
                 </>
               }
             />
-            {notice && <Alert tone="success">{t(`detail.notice.${notice}`)}</Alert>}
             {outcome?.kind === 'failed' && (
               <Alert tone="danger" title={t('detail.deleteFailedTitle')}>
                 {t('detail.deleteFailedBody')}
@@ -217,10 +230,17 @@ export default function ProductDetailPage() {
                         primary: r.name,
                         secondary: r.sku,
                       }))}
-                    more={{
-                      to: `/products?f.category=${p.category}`,
-                      label: t('detail.related.all', { count: peers.data.pageInfo.totalCount - 1 }),
-                    }}
+                    // Chỉ mời "Xem tất cả" khi còn ít nhất một sản phẩm khác cùng nhóm.
+                    more={
+                      peers.data.pageInfo.totalCount > 1
+                        ? {
+                            to: `/products?f.category=${p.category}`,
+                            label: t('detail.related.all', {
+                              count: peers.data.pageInfo.totalCount - 1,
+                            }),
+                          }
+                        : undefined
+                    }
                   />
                 )
               }

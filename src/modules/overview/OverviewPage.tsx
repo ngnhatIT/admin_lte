@@ -8,6 +8,7 @@ import {
   Ban,
   ChartArea,
   ChartPie,
+  Check,
   History,
   Lock,
   LogIn,
@@ -15,12 +16,15 @@ import {
   Package,
   Pencil,
   Plus,
+  Send,
   Trash2,
   UserPlus,
   Users,
+  X,
   type LucideIcon,
 } from 'lucide-react';
 import { isApiError } from '@/foundation/platform/api';
+import { useAuthorization } from '@/foundation/platform/auth';
 import { DEFAULT_TIME_ZONE, useFormat } from '@/foundation/platform/i18n';
 import { faultPoint } from '@/foundation/platform/faults';
 import { useQuickActions } from '@/foundation/platform/registry';
@@ -48,7 +52,12 @@ const ACTION: Record<string, { icon: LucideIcon; tone: StatBoxTone }> = {
   update: { icon: Pencil, tone: 'info' },
   delete: { icon: Trash2, tone: 'danger' },
   lock: { icon: Lock, tone: 'warning' },
+  submit: { icon: Send, tone: 'info' },
+  approve: { icon: Check, tone: 'success' },
+  reject: { icon: X, tone: 'danger' },
+  cancel: { icon: Ban, tone: 'warning' },
 };
+const linkCls = 'text-primary-text text-sm hover:underline';
 
 function Stat({ id, to, ...box }: { id: string; to: string } & Omit<StatBoxProps, 'linkLabel'>) {
   const { t } = useTranslation('overview');
@@ -76,6 +85,7 @@ function Block({ id, ...card }: { id: string } & CardProps) {
 function Recent({ items }: { items: NonNullable<OverviewData['recent']> }) {
   const { t } = useTranslation('overview');
   const fmt = useFormat();
+  const { can } = useAuthorization();
   // U8: nhóm ngày theo cùng múi giờ với fmt.dateTime (fmt.date chỉ đọc phần YYYY-MM-DD của chuỗi).
   const localDay = new Intl.DateTimeFormat('en-CA', { timeZone: DEFAULT_TIME_ZONE });
   return (
@@ -92,14 +102,31 @@ function Recent({ items }: { items: NonNullable<OverviewData['recent']> }) {
             .replace(date, '')
             .replace(/^[,\s]+/, ''),
           icon: a.icon,
-          tone: e.result === 'success' ? a.tone : 'danger',
+          tone: e.result === 'success' ? a.tone : e.result === 'denied' ? 'warning' : 'danger',
           content: (
             <span className="break-words">
               {e.actor} · {t(`recent.action.${e.action}`, { defaultValue: e.action })}
-              {e.resourceRef &&
-                ` · ${t(`recent.resource.${e.resourceType}`, { defaultValue: e.resourceType })} ${e.resourceRef}`}
+              {e.resourceRef && (
+                <>
+                  {` · ${t(`recent.resource.${e.resourceType}`, { defaultValue: e.resourceType })} `}
+                  {can('audit.read') ? (
+                    <Link
+                      to={`/audit?q=${encodeURIComponent(e.resourceRef)}`}
+                      // Link nằm giữa dòng chữ: luôn gạch chân, không chỉ khác màu (WCAG 1.4.1).
+                      className="text-primary-text underline"
+                    >
+                      {e.resourceRef}
+                    </Link>
+                  ) : (
+                    e.resourceRef
+                  )}
+                </>
+              )}
               {e.result !== 'success' && (
-                <span className="text-warning-fg"> · {t(`recent.result.${e.result}`)}</span>
+                <span className={e.result === 'failed' ? 'text-danger-fg' : 'text-warning-fg'}>
+                  {' '}
+                  · {t(`recent.result.${e.result}`)}
+                </span>
               )}
             </span>
           ),
@@ -112,6 +139,7 @@ function Recent({ items }: { items: NonNullable<OverviewData['recent']> }) {
 export default function OverviewPage() {
   const { t } = useTranslation('overview');
   const fmt = useFormat();
+  const { can } = useAuthorization();
   const actions = useQuickActions();
   const q = useQuery({
     queryKey: ['overview'],
@@ -169,6 +197,12 @@ export default function OverviewPage() {
     timeZone: 'UTC',
   });
   const chartFallback = <Skeleton className="h-64" />;
+  // Tổng quan là tóm tắt; chi tiết theo kỳ nằm ở Báo cáo (chỉ mời khi có quyền, PC-10).
+  const reportsLink = can('reports.read') && (
+    <Link to="/reports" className={linkCls}>
+      {t('chart.report')}
+    </Link>
+  );
 
   return (
     <div className="flex flex-col gap-6">
@@ -246,6 +280,7 @@ export default function OverviewPage() {
                 className="xl:col-span-2"
                 title={t('chart.usersByMonth')}
                 icon={ChartArea}
+                tools={reportsLink}
                 collapsible
                 maximizable
               >
@@ -254,6 +289,7 @@ export default function OverviewPage() {
                     kind="area"
                     title={t('chart.usersByMonth')}
                     valueFormat={num}
+                    emptyLabel={t('chart.empty')}
                     data={months.map((m) => ({
                       label: monthLabel.format(new Date(`${m.month}-01T00:00:00Z`)),
                       value: m.count,
@@ -268,6 +304,7 @@ export default function OverviewPage() {
                 id="overview.chart.products"
                 title={t('chart.productsByCategory')}
                 icon={ChartPie}
+                tools={reportsLink}
                 collapsible
                 maximizable
               >
@@ -276,6 +313,7 @@ export default function OverviewPage() {
                     kind="donut"
                     title={t('chart.productsByCategory')}
                     valueFormat={num}
+                    emptyLabel={t('chart.empty')}
                     data={categories.map((c) => ({
                       label: t(`category.${c.category}`, { defaultValue: c.category }),
                       value: c.count,
@@ -298,7 +336,7 @@ export default function OverviewPage() {
                 icon={History}
                 collapsible
                 tools={
-                  <Link to="/audit" className="text-primary-text text-sm hover:underline">
+                  <Link to="/audit" className={linkCls}>
                     {t('recent.all')}
                   </Link>
                 }

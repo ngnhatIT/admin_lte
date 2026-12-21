@@ -41,14 +41,14 @@
     "retry": "Thử lại",
     "reference": "Mã tham chiếu"
   },
-  "create": "Tạo vai trò",
+  "create": "Thêm vai trò",
   "crumb": {
     "detail": "Chi tiết",
-    "new": "Tạo vai trò"
+    "new": "Thêm vai trò"
   },
   "form": {
     "title": {
-      "create": "Tạo vai trò",
+      "create": "Thêm vai trò",
       "edit": "Quyền của vai trò"
     },
     "requiredNote": "Trường có dấu * là bắt buộc.",
@@ -66,7 +66,7 @@
     "permissions": "Chọn ít nhất một quyền."
   },
   "detail": {
-    "back": "Về danh sách vai trò",
+    "back": "Vai trò và quyền",
     "delete": "Xóa vai trò",
     "system": "Vai trò hệ thống",
     "custom": "Vai trò tự tạo",

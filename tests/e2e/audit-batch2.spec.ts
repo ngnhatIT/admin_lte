@@ -64,9 +64,15 @@ test('P0-4: khóa người dùng chưa rõ kết quả → khóa Khóa/Xóa; Ki�
   await page.getByRole('button', { name: 'Khóa người dùng', exact: true }).click();
   await expect(page.getByText('Chưa xác định được kết quả')).toBeVisible({ timeout: 8000 });
   await expect(page.getByRole('button', { name: 'Khóa', exact: true })).toBeDisabled();
-  await expect(page.getByRole('button', { name: 'Xóa', exact: true })).toBeDisabled();
+  // Mục 11: Xóa nằm trong menu "Thao tác khác"; đang chưa rõ kết quả thì mục Xóa bị khóa.
+  await page.getByRole('button', { name: 'Thao tác khác' }).click();
+  await expect(page.getByRole('menuitem', { name: 'Xóa', exact: true })).toHaveAttribute(
+    'aria-disabled',
+    'true',
+  );
+  await page.keyboard.press('Escape');
   await page.getByRole('button', { name: 'Kiểm tra lại' }).click();
-  await expect(page.getByText('Đã khóa người dùng.')).toBeVisible();
+  await expect(page.getByText('Đã khóa người dùng.', { exact: true })).toBeVisible();
   expect(patches.length).toBe(1);
 });
 

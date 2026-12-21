@@ -1,12 +1,13 @@
 {
   "title": "発注書",
-  "create": "発注書を作成",
+  "create": "発注書を追加",
   "grid": {
     "caption": "発注書一覧",
-    "filterStatus": "ステータス"
+    "filterStatus": "ステータス",
+    "empty": "発注書はまだありません。"
   },
   "crumb": {
-    "new": "新規作成",
+    "new": "新規",
     "detail": "詳細",
     "edit": "編集"
   },
@@ -46,15 +47,16 @@
     "missing": "商品が存在しません",
     "unitPriceOf": "明細 {{n}} の単価",
     "taxRateOf": "明細 {{n}} の税率",
-    "amountOf": "明細 {{n}} の金額",
     "unitPrice": "単価",
     "taxRate": "税率",
     "tax": "税額",
-    "amount": "金額"
+    "amount": "金額",
+    "no": "No.",
+    "ofLine": "（明細 {{n}}）"
   },
   "form": {
     "title": {
-      "create": "発注書を作成",
+      "create": "発注書を追加",
       "edit": "発注書を編集"
     },
     "requiredNote": "必須項目には「必須」が付いています。",
@@ -149,5 +151,33 @@
     },
     "close": "閉じる",
     "back": "戻る"
+  },
+  "bulk": {
+    "approve": "承認",
+    "cancel": "発注を取消",
+    "approveTitle": "{{count}} 件の発注書を承認しますか？",
+    "approveDescription": "発注書ごとに再確認されます。自分が作成・編集・申請した発注書、承認限度額を超える発注書、承認待ちでない発注書はスキップされます。",
+    "approveConfirm": "{{count}} 件を承認",
+    "cancelTitle": "{{count}} 件の発注書を取り消しますか？",
+    "cancelDescription": "取り消した発注書は元に戻せません。発注書ごとに再確認され、承認済みまたは取消済みのものはスキップされます。",
+    "cancelConfirm": "{{count}} 件を取消",
+    "done": {
+      "approve": "{{count}} 件の発注書を承認しました。",
+      "cancel": "{{count}} 件の発注書を取り消しました。",
+      "submit": "{{count}} 件の発注書を承認申請しました。"
+    },
+    "reason": {
+      "NOT_FOUND": "既に存在しません",
+      "PO_OWN_ORDER": "自分が作成・編集・申請した発注書です",
+      "PO_OVER_LIMIT": "承認限度額を超えています",
+      "PO_INVALID_TRANSITION": "現在のステータスでは実行できません",
+      "PO_NO_EXPECTED_DATE": "納品予定日がありません",
+      "PO_DATE_PAST": "納品予定日が過ぎています",
+      "PO_MISSING_PRODUCT": "存在しない商品が含まれています"
+    },
+    "submit": "承認申請",
+    "submitTitle": "{{count}} 件の発注書を承認申請しますか？",
+    "submitDescription": "発注書ごとに再確認されます。納品予定日がない、納品予定日が過ぎている、存在しない商品を含む、または下書きでない発注書はスキップされます。申請後、これらの発注書を自分で承認することはできません。",
+    "submitConfirm": "{{count}} 件を承認申請"
   }
 }

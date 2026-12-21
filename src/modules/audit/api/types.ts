@@ -14,8 +14,15 @@ export const AUDIT_ACTIONS = [
 export type AuditAction = (typeof AUDIT_ACTIONS)[number];
 export const AUDIT_RESULTS = ['success', 'denied', 'failed'] as const;
 export type AuditResult = (typeof AUDIT_RESULTS)[number];
-export type AuditResource =
-  'session' | 'users' | 'products' | 'roles' | 'settings' | 'purchaseOrders';
+export const AUDIT_RESOURCES = [
+  'session',
+  'users',
+  'products',
+  'roles',
+  'settings',
+  'purchaseOrders',
+] as const;
+export type AuditResource = (typeof AUDIT_RESOURCES)[number];
 
 export interface AuditEvent {
   id: string;
@@ -39,6 +46,9 @@ export interface AuditListQuery {
   /** Lọc đúng bản ghi (tab Hoạt động của trang chi tiết). */
   resourceType?: AuditResource;
   resourceRef?: string;
+  /** Khoảng ngày YYYY-MM-DD, tính cả hai đầu, theo múi giờ nghiệp vụ (D-11 chưa chốt). */
+  from?: string;
+  to?: string;
   /** "field:asc|desc". */
   sort?: string;
   page?: number;

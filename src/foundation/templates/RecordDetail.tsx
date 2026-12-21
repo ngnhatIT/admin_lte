@@ -28,7 +28,8 @@ export function RecordHeader({
 }) {
   return (
     <div className="flex flex-wrap items-end justify-between gap-x-6 gap-y-3">
-      <div className="min-w-0 flex-1">
+      {/* basis 16rem: màn hẹp thì nhóm nút xuống dòng, không ép tiêu đề về rộng 0. */}
+      <div className="min-w-0 grow basis-64">
         {back && (
           <Link
             to={back.to}
@@ -128,10 +129,12 @@ export function FieldList({ rows }: { rows: { label: string; value: ReactNode }[
       {rows.map((r) => (
         <div
           key={r.label}
-          className="border-border grid gap-1 border-b py-2.5 last:border-b-0 sm:grid-cols-[9rem_1fr]"
+          className="border-border grid grid-cols-[minmax(0,1fr)] gap-1 border-b py-2.5 last:border-b-0 sm:grid-cols-[9rem_minmax(0,1fr)]"
         >
           <dt className="text-text-secondary text-sm">{r.label}</dt>
-          <dd className="text-text text-sm break-words">{isEmpty(r.value) ? EMPTY : r.value}</dd>
+          <dd className="text-text min-w-0 text-sm break-words">
+            {isEmpty(r.value) ? EMPTY : r.value}
+          </dd>
         </div>
       ))}
     </dl>

@@ -262,6 +262,17 @@ test('tra nhãn: bản ghi đã xóa hoặc loại không có quyền thì khôn
   expect(after.items).toEqual([]);
 });
 
+test('tra nhãn đơn mua hàng: trả số đơn khi có purchase-orders.read, Viewer không nhận được', async () => {
+  type L = { items: { ref: string; label: string }[] };
+  const order = await api.get<{ id: string; code: string }>('/purchase-orders/po1');
+  const refs = `purchase-orders:${order.id},purchase-orders:khong-co`;
+  const admin = await api.get<L>('/lookup', { query: { refs } });
+  expect(admin.items).toEqual([{ ref: `purchase-orders:${order.id}`, label: order.code }]);
+  mockSession.set('a4');
+  const viewer = await api.get<L>('/lookup', { query: { refs } });
+  expect(viewer.items).toEqual([]);
+});
+
 // ---- Bước 37: báo cáo, ảnh đại diện, hoạt động của tôi ----
 test('báo cáo: kỳ tháng nhóm theo ngày tới hôm nay, quý/năm theo tháng; Manager xem được, Viewer bị 403', async () => {
   const { periodRange } = await import('./handlers/reports');

@@ -2,17 +2,11 @@
   "title": "My profile",
   "facts": {
     "role": "Role",
-    "permissions": "Permissions granted",
-    "language": "Language",
-    "theme": "Theme"
+    "permissions": "Permissions granted"
   },
   "sections": {
     "account": "Account",
     "permissions": "My permissions"
-  },
-  "fields": {
-    "name": "Name",
-    "email": "Email"
   },
   "role": {
     "administrator": "Administrator",
@@ -36,17 +30,9 @@
     "update": "Edit",
     "delete": "Delete",
     "lock": "Lock",
-    "approve": "Approve"
-  },
-  "language": {
-    "vi": "Tiếng Việt",
-    "ja": "日本語",
-    "en": "English"
-  },
-  "theme": {
-    "light": "Light",
-    "dark": "Dark",
-    "system": "System"
+    "approve": "Approve",
+    "assign-role": "Assign role",
+    "export": "Export"
   },
   "prefsLink": "Display settings",
   "tabs": {

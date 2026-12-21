@@ -151,13 +151,30 @@ export function useWorkspace({
     ({ historyAction }) =>
       historyAction === 'POP' && activeIdentity !== null && !!store.get(activeIdentity),
   );
-  if (blocker.state === 'blocked' && !guard && !saving && activeIdentity) {
+  // Lần chặn đã xử lý xong: router bỏ chặn chậm hơn một nhịp render so với setSaving(false), không hỏi lại lần đó.
+  const [handled, setHandled] = useState<unknown>(null);
+  if (
+    blocker.state === 'blocked' &&
+    blocker.location !== handled &&
+    !guard &&
+    !saving &&
+    activeIdentity
+  ) {
     const entry = store.get(activeIdentity);
+    const loc = blocker.location;
     setGuard({
       mode: entry?.pending ? 'pending' : 'dirty',
       scopeId: activeIdentity,
-      proceed: () => blocker.proceed(),
-      cancel: () => blocker.reset(),
+      // Đã lưu thì form tự chuyển trang rồi: thực hiện tiếp lệnh Back cũ sẽ bị chặn lần nữa (hộp thoại "Chưa thể đóng" thừa).
+      proceed: (saved) => {
+        setHandled(loc);
+        if (saved) blocker.reset();
+        else blocker.proceed();
+      },
+      cancel: () => {
+        setHandled(loc);
+        blocker.reset();
+      },
     });
   }
 
@@ -228,7 +245,7 @@ export function useWorkspace({
       const { scopeId, proceed, cancel } = guard;
       setGuard(null);
       setSaving(true);
-      let ok = false;
+      let ok: boolean;
       try {
         ok = (await store.get(scopeId)?.save?.()) ?? false;
       } finally {

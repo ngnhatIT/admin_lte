@@ -177,6 +177,23 @@ describe('DataGrid', () => {
     expect(screen.queryByRole('button', { name: 'Retry' })).toBeNull();
   });
 
+  it('lỗi tải: không hiện thanh phân trang; tải được thì có', async () => {
+    const failed = new ApiError({
+      category: 'server',
+      safeMessage: 'x',
+      correlationId: 'req-9',
+      retryable: false,
+      outcome: 'failed',
+    });
+    const { unmount } = render(ui(() => Promise.reject(failed)));
+    expect(await screen.findByText('req-9')).toBeInTheDocument();
+    expect(screen.queryByRole('navigation', { name: 'Pagination' })).toBeNull();
+    unmount();
+    render(ui());
+    await screen.findByText('0000000001');
+    expect(screen.getByRole('navigation', { name: 'Pagination' })).toBeInTheDocument();
+  });
+
   it('phân trang: trang đầu disable Prev, đổi page size về trang 1', async () => {
     const user = userEvent.setup();
     render(ui());

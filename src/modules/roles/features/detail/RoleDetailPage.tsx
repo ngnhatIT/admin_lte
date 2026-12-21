@@ -5,6 +5,7 @@ import { useTranslation } from 'react-i18next';
 import { useNavigate, useParams } from 'react-router';
 import { isApiError } from '@/foundation/platform/api';
 import { useFlashNotice } from '@/foundation/platform/useFlashNotice';
+import { useToast } from '@/foundation/ui/feedback/Toast';
 import { Authorized, useAuthorization } from '@/foundation/platform/auth';
 import { useTabActive, useTabLabel } from '@/foundation/shell';
 import { LoadState, RecordHeader } from '@/foundation/templates';
@@ -20,7 +21,10 @@ import { toForm } from '../_shared/roleFormModel';
 export default function RoleDetailPage() {
   const { t } = useTranslation('roles');
   const { id = '' } = useParams();
-  const notice = useFlashNotice<'created' | 'updated'>();
+  const toast = useToast();
+  useFlashNotice<'created' | 'updated'>((n) =>
+    toast.show({ tone: 'success', title: t(`detail.notice.${n}`) }),
+  );
   const { can } = useAuthorization();
   const q = useQuery({
     queryKey: ['roles', id],
@@ -119,7 +123,6 @@ export default function RoleDetailPage() {
               </span>
             </div>
             {r.system && <Alert tone="info">{t('detail.systemNote')}</Alert>}
-            {notice && <Alert tone="success">{t(`detail.notice.${notice}`)}</Alert>}
             {outcome?.kind === 'inUse' && (
               <Alert tone="danger" title={t('detail.inUseTitle')}>
                 {t('detail.inUseBody', { count: r.userCount })}

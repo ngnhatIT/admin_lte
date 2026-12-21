@@ -1,5 +1,6 @@
 import { Check, Copy } from 'lucide-react';
-import { useState, type ReactNode } from 'react';
+import { useEffect, useRef, useState, type ReactNode } from 'react';
+import { buttonClasses } from '../action/buttonStyles';
 import { Alert } from './Alert';
 
 export interface OutcomeBannerProps {
@@ -25,8 +26,18 @@ export function OutcomeBanner({
   copiedLabel = 'Đã sao chép',
 }: OutcomeBannerProps) {
   const [copied, setCopied] = useState(false);
+  const timer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
+  useEffect(() => () => clearTimeout(timer.current), []);
   const copy = () => {
-    void navigator.clipboard.writeText(reference).then(() => setCopied(true));
+    navigator.clipboard
+      .writeText(reference)
+      .then(() => {
+        setCopied(true);
+        clearTimeout(timer.current);
+        timer.current = setTimeout(() => setCopied(false), 2000);
+      })
+      // Trình duyệt chặn clipboard: không báo "đã sao chép"; mã vẫn hiển thị (bấm để chọn cả mã) cho người dùng tự chép.
+      .catch(() => setCopied(false));
   };
   const Icon = copied ? Check : Copy;
   return (
@@ -36,11 +47,7 @@ export function OutcomeBanner({
       actions={
         <>
           {actions}
-          <button
-            type="button"
-            onClick={copy}
-            className="border-control-border bg-surface text-text inline-flex items-center gap-1.5 rounded-md border px-3 py-1.5 text-sm font-medium hover:bg-surface-muted"
-          >
+          <button type="button" onClick={copy} className={buttonClasses('secondary', 'sm', false)}>
             <Icon aria-hidden="true" className="size-4" />
             <span aria-live="polite">{copied ? copiedLabel : copyLabel}</span>
           </button>
@@ -49,7 +56,7 @@ export function OutcomeBanner({
     >
       <p>{message}</p>
       <p className="mt-1">
-        {referenceLabel}: <code className="font-mono">{reference}</code>
+        {referenceLabel}: <code className="font-mono select-all">{reference}</code>
       </p>
     </Alert>
   );

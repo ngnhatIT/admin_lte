@@ -234,11 +234,11 @@ export const usersHandlers = [
     const now = new Date().toISOString();
     const id = `u${Math.max(0, ...db.map((u) => Number(u.id.slice(1)))) + 1}`;
     const user: User = {
-      status: 'active',
-      department: null,
-      creditLimit: null,
-      birthDate: null,
       ...input,
+      status: input.status ?? 'active',
+      department: input.department ?? null,
+      creditLimit: input.creditLimit ?? null,
+      birthDate: input.birthDate ?? null,
       id,
       createdAt: now,
       updatedAt: now,

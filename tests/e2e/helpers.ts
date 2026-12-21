@@ -36,3 +36,12 @@ export const tabKey = (page: Page) =>
   page.context().browser()?.browserType().name() === 'webkit' && process.platform === 'darwin'
     ? 'Alt+Tab'
     : 'Tab';
+
+/**
+ * Chi tiết Users: Nhân bản và Xóa nằm trong menu "Thao tác khác" (R-06, đợt hoàn thiện MVP mục 11);
+ * trước đó là hai nút ngang hàng ở đầu trang nên các test bấm thẳng phải đi qua menu.
+ */
+export async function userMoreAction(page: Page, name: 'Nhân bản' | 'Xóa') {
+  await page.getByRole('button', { name: 'Thao tác khác' }).click();
+  await page.getByRole('menuitem', { name, exact: true }).click();
+}

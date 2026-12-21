@@ -48,7 +48,8 @@ export function ToastProvider({
 
   return (
     <ToastContext value={ctx}>
-      <RadixToast.Provider swipeDirection="right">
+      {/* label: tiền tố trình đọc màn hình đọc trước nội dung toast; mặc định của Radix là tiếng Anh */}
+      <RadixToast.Provider swipeDirection="right" label={regionLabel}>
         {children}
         {items.map((t) => {
           const Icon = toneIcon[t.tone];

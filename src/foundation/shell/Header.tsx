@@ -44,6 +44,7 @@ const ICONS = { light: Sun, dark: Moon, system: Monitor };
 // Tên ngôn ngữ luôn viết bằng chính ngôn ngữ đó để nhận ra dù đang ở ngôn ngữ nào.
 const LANGUAGE_NAMES: Record<Locale, string> = { vi: 'Tiếng Việt', ja: '日本語', en: 'English' };
 const languageOptions = LOCALES.map((l) => ({ value: l, label: LANGUAGE_NAMES[l] }));
+const LANGUAGE_CODES: Record<Locale, string> = { vi: 'VI', ja: 'JA', en: 'EN' };
 
 function ThemeToggle() {
   const { t } = useTranslation('shell');
@@ -91,7 +92,8 @@ function UserMenu({
 }: Required<Pick<HeaderProps, 'user' | 'onSignOut'>> & Pick<HeaderProps, 'showSettings'>) {
   const { t } = useTranslation('shell');
   return (
-    <DropdownMenu.Root>
+    // modal={false}: "Đăng xuất" mở hộp thoại xác nhận; menu modal đóng cùng lúc sẽ để body kẹt pointer-events: none.
+    <DropdownMenu.Root modal={false}>
       <DropdownMenu.Trigger className="hover:bg-surface-muted flex h-10 max-w-56 items-center gap-2 rounded-md px-1.5">
         <Avatar name={user.name} src={user.avatarUrl} size="sm" />
         <span className="sr-only min-w-0 truncate text-sm lg:not-sr-only">{user.name}</span>
@@ -138,12 +140,13 @@ export function Header({
 }: HeaderProps) {
   const { t } = useTranslation('shell');
   const [q, setQ] = useState('');
+  const language = getLanguage();
   const submit = (e: FormEvent) => {
     e.preventDefault();
     if (q.trim()) onSearch?.(q.trim());
   };
   return (
-    <header className="border-border bg-surface shadow-card relative z-10 flex h-14 shrink-0 items-center gap-3 border-b px-4">
+    <header className="border-border bg-surface shadow-card relative z-10 flex h-14 shrink-0 items-center gap-3 border-b px-4 max-sm:gap-2 max-sm:px-2">
       {onOpenMenu && (
         <IconButton
           label={t('nav.open')}
@@ -190,12 +193,20 @@ export function Header({
         <span className="hidden sm:contents">
           <FullscreenToggle />
         </span>
-        {/* Dưới 640px: ô hẹp hơn, bỏ nút tìm kiếm và toàn màn hình để header không tràn (AC-29). */}
+        {/* Dưới 640px: ô ngôn ngữ chỉ hiện mã (tên đầy đủ vẫn có cho screen reader), bỏ nút tìm kiếm và toàn màn hình để header không tràn ở 320px (AC-29). */}
         <Select
           label={t('header.language')}
-          className="w-24 sm:w-36 [&>label]:sr-only"
+          className="w-14 max-sm:[&_button]:gap-1 max-sm:[&_button]:px-2 sm:w-36 [&>label]:sr-only"
+          valueLabel={
+            <>
+              <span aria-hidden className="sm:hidden">
+                {LANGUAGE_CODES[language]}
+              </span>
+              <span className="max-sm:sr-only">{LANGUAGE_NAMES[language]}</span>
+            </>
+          }
           options={languageOptions}
-          value={getLanguage()}
+          value={language}
           onValueChange={(v) => void setLanguage(v as Locale)}
         />
         <ThemeToggle />

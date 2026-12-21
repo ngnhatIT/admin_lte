@@ -13,7 +13,7 @@ import { cardCls } from '@/foundation/ui/display/cardStyles';
 import { Skeleton } from '@/foundation/ui/display/Skeleton';
 import { RadioGroup } from '@/foundation/ui/input/RadioGroup';
 import { PERIODS, reportsService, type Period } from '../api';
-import { reportRows, type ReportRow } from './reportRows';
+import { reportRows, topSlices, type ReportRow } from './reportRows';
 
 const Chart = lazy(() => import('@/foundation/ui/display/Chart'));
 
@@ -47,7 +47,7 @@ export default function ReportsPage() {
         ? day.format(new Date(`${key}T00:00:00Z`))
         : month.format(new Date(`${key}-01T00:00:00Z`));
   }, [fmt.locale]);
-  const rows: ReportRow[] = q.data ? reportRows(q.data, t, bucketLabel) : [];
+  const rows: ReportRow[] = q.data ? reportRows(q.data, t) : [];
 
   const exportCsv = () => {
     const csv = toCsv(
@@ -68,7 +68,13 @@ export default function ReportsPage() {
     data: { label: string; value: number }[],
   ) => (
     <Suspense fallback={<Skeleton className="h-64" />}>
-      <Chart kind={kind} title={title} data={data} valueFormat={(n) => fmt.number(n)} />
+      <Chart
+        kind={kind}
+        title={title}
+        data={data}
+        valueFormat={(n) => fmt.number(n)}
+        emptyLabel={t('chartEmpty')}
+      />
     </Suspense>
   );
 
@@ -124,12 +130,13 @@ export default function ReportsPage() {
                   {chart(
                     t('metric.actionsByType'),
                     'donut',
-                    q.data.actionsByType
-                      .filter((b) => b.count > 0)
-                      .map((b) => ({
+                    topSlices(
+                      q.data.actionsByType.map((b) => ({
                         label: t(`action.${b.key}`, { defaultValue: b.key }),
                         value: b.count,
                       })),
+                      t('other'),
+                    ),
                   )}
                 </Card>
               )}

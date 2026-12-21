@@ -47,6 +47,9 @@ export function notificationsFor(a: MockAccount): AppNotification[] {
     kind,
     resourceType: e.resourceType,
     resourceRef: e.resourceRef,
+    // Nhật ký chỉ ghi tên vai trò; còn tìm được vai trò theo tên thì trả id để mở thẳng trang chi tiết.
+    resourceId:
+      e.resourceType === 'roles' ? rolesDb.find((r) => r.name === e.resourceRef)?.id : undefined,
     actor: e.actor,
     read: read.has(e.id) || (i < seedLength && !seedTop.has(e.id)),
   }));

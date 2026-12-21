@@ -1,7 +1,7 @@
 // Bước 36: thông báo, tìm kiếm toàn cục, Yêu thích/Gần đây (design §5.5).
 import AxeBuilder from '@axe-core/playwright';
 import { expect, test, type Page } from '@playwright/test';
-import { shot, signedInAs, waitForShell } from './helpers';
+import { shot, signedInAs, userMoreAction, waitForShell } from './helpers';
 
 async function go(page: Page, path: string, role: 'admin' | 'viewer' = 'admin') {
   await signedInAs(page, role);
@@ -102,7 +102,7 @@ test('yêu thích/gần đây: mở chi tiết → Gần đây; bấm sao → Y�
   await expect(page.getByRole('option', { name: new RegExp(`${name}.*Yêu thích`) })).toBeVisible();
   await page.keyboard.press('Escape');
   // Xóa bản ghi → mục không còn ở sidebar và bị dọn khỏi storage.
-  await page.getByRole('button', { name: 'Xóa', exact: true }).click();
+  await userMoreAction(page, 'Xóa'); // mục 11: Xóa nằm trong menu "Thao tác khác"
   await page.getByRole('alertdialog').getByRole('textbox').fill('0000000030');
   await page.getByRole('button', { name: 'Xóa người dùng', exact: true }).click();
   await expect(page).toHaveURL(/\/users$/); // không reload: reload dựng lại mock DB

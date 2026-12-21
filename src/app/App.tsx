@@ -28,6 +28,7 @@ import {
 import { Button } from '@/foundation/ui/action/Button';
 import { Spinner } from '@/foundation/ui/display/Spinner';
 import { ErrorState } from '@/foundation/ui/feedback/ErrorState';
+import { ToastProvider } from '@/foundation/ui/feedback/Toast';
 import { manifests } from './modules';
 import { isMockMode } from './mode';
 import { queryClient } from './queryClient';
@@ -58,6 +59,7 @@ function usePermitted(permission?: string) {
 
 function Authenticated({ session, onSignOut }: { session: SessionInfo; onSignOut: () => void }) {
   const { t } = useTranslation('auth');
+  const { t: tc } = useTranslation('common');
   // Sắp xếp để đổi thứ tự quyền không bị coi là đổi quyền (P0-5).
   setGridStorageScope(session.user.id); // P2: pref/view của grid theo người dùng
   const permKey = [...session.permissions].sort().join('|');
@@ -113,9 +115,10 @@ function Authenticated({ session, onSignOut }: { session: SessionInfo; onSignOut
     const all = buildRegistry(
       manifests,
       { can: () => true, isFeatureEnabled: () => true },
+      // Ref chỉ được đọc khi guard chạy lúc điều hướng, không phải trong render (P0-5: router không dựng lại khi quyền đổi).
+      // eslint-disable-next-line react-hooks/refs
       {
         forbidden: Forbidden,
-        errorElement: <RouteError />,
         guard: { usePermitted, isPermitted: (p) => !p || permsRef.current.has(p) },
       },
     );
@@ -126,7 +129,14 @@ function Authenticated({ session, onSignOut }: { session: SessionInfo; onSignOut
         // P0-6: lỗi ở chính shell → trang lỗi toàn màn có mã tham chiếu; lỗi ở route con hiện trong vùng nội dung.
         errorElement: <RouteError fullPage />,
         element: <ShellRoute />,
-        children: [...all.routes, { ...notFoundRoute, errorElement: <RouteError /> }],
+        // react-router 8.5 không vẽ errorElement của chính route có `lazy` bị lỗi (vùng nội dung trắng), nên
+        // route con không khai errorElement; route bọc không path bắt cả lỗi tải chunk lẫn lỗi render.
+        children: [
+          {
+            errorElement: <RouteError />,
+            children: [...all.routes, notFoundRoute],
+          },
+        ],
       },
     ]);
   }, []);
@@ -146,7 +156,10 @@ function Authenticated({ session, onSignOut }: { session: SessionInfo; onSignOut
   return (
     <QuickActionsProvider actions={registry.quickActions}>
       <ShellCtx.Provider value={shellProps}>
-        <RouterProvider router={router} />
+        {/* UX-06, UX-09: xác nhận ngắn (đã lưu, đã xóa…) hiện bằng toast, một chỗ cho cả app. */}
+        <ToastProvider closeLabel={tc('action.close')} regionLabel={tc('toast.region')}>
+          <RouterProvider router={router} />
+        </ToastProvider>
       </ShellCtx.Provider>
     </QuickActionsProvider>
   );
@@ -174,7 +187,11 @@ function Gate() {
         description={t(maintenance ? 'maintenance.description' : 'boot.description')}
         reference={isApiError(s.bootError) ? s.bootError.correlationId : undefined}
         referenceLabel={t('login.reference')}
-        actions={<Button onClick={s.retryBoot}>{t('boot.retry')}</Button>}
+        actions={
+          <Button variant="primary" onClick={s.retryBoot}>
+            {t('boot.retry')}
+          </Button>
+        }
       />
     );
   }

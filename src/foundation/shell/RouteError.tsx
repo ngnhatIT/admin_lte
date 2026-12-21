@@ -29,6 +29,7 @@ export function RouteError({ fullPage = false }: { fullPage?: boolean }) {
     );
   return (
     <ErrorState
+      as="h1"
       title={t('routeError.title')}
       description={t('routeError.description')}
       reference={reference}

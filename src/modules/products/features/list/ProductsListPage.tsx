@@ -1,13 +1,25 @@
-// Danh sách sản phẩm (chỉ đọc): module thứ hai dùng lại DataGrid, chứng minh thêm module không sửa shell (AC-17).
+// Danh sách sản phẩm: module thứ hai dùng lại DataGrid, chứng minh thêm module không sửa shell (AC-17).
+// Chế độ xem đã lưu và xuất CSV trang hiện tại theo quyền products.export (DG-17).
 import { useMemo } from 'react';
 import { Plus } from 'lucide-react';
 import { Link } from 'react-router';
 import { useFlashNotice } from '@/foundation/platform/useFlashNotice';
-import { Alert } from '@/foundation/ui/feedback/Alert';
-import { Authorized } from '@/foundation/platform/auth';
+import { useToast } from '@/foundation/ui/feedback/Toast';
+import { Authorized, useAuthorization } from '@/foundation/platform/auth';
+import { isMockMode } from '@/foundation/platform/mode';
 import { buttonClasses } from '@/foundation/ui/action/buttonStyles';
 import { useTranslation } from 'react-i18next';
-import { DataGrid, type GridColumn, type GridFetcher } from '@/foundation/enterprise/grid';
+import {
+  BulkConfirm,
+  BulkOutcome,
+  DataGrid,
+  MOCK_WATERMARK,
+  useBulk,
+  type GridColumn,
+  type GridFetcher,
+  type SelectionApi,
+} from '@/foundation/enterprise/grid';
+import { Button } from '@/foundation/ui/action/Button';
 import { StatusBadge } from '@/foundation/ui/display/StatusBadge';
 import { productsService } from '../../api/products.service';
 import {
@@ -36,6 +48,7 @@ const fetcher: GridFetcher<Product> = async (q, signal) => {
 
 export default function ProductsListPage() {
   const { t, i18n } = useTranslation('products');
+  const { can } = useAuthorization();
 
   const columns = useMemo<GridColumn<Product>[]>(
     () => [
@@ -71,6 +84,7 @@ export default function ProductsListPage() {
         header: t('columns.category'),
         type: 'enum',
         accessor: (p) => p.category,
+        exportValue: (p) => t(`category.${p.category}`),
         sortable: true,
         cell: (p) => t(`category.${p.category}`),
       },
@@ -93,6 +107,7 @@ export default function ProductsListPage() {
         header: t('columns.status'),
         type: 'enum',
         accessor: (p) => p.status,
+        exportValue: (p) => t(`status.${p.status}`),
         sortable: true,
         cell: (p) => (
           <StatusBadge tone={p.status === 'active' ? 'success' : 'neutral'}>
@@ -130,31 +145,71 @@ export default function ProductsListPage() {
     [t, i18n.language],
   );
 
-  const notice = useFlashNotice<'deleted'>();
+  const bulk = useBulk(productsService.bulk);
+  const bulkActions = (selection: SelectionApi) => (
+    <>
+      <Authorized permission="products.update">
+        {({ disabled, describedBy }) => (
+          <Button
+            size="sm"
+            disabled={disabled || bulk.blocked}
+            aria-describedby={describedBy}
+            onClick={() => bulk.ask('discontinue', selection)}
+          >
+            {t('bulk.discontinue')}
+          </Button>
+        )}
+      </Authorized>
+      <Authorized permission="products.delete">
+        {({ disabled, describedBy }) => (
+          <Button
+            size="sm"
+            variant="danger"
+            disabled={disabled || bulk.blocked}
+            aria-describedby={describedBy}
+            onClick={() => bulk.ask('delete', selection)}
+          >
+            {t('bulk.delete')}
+          </Button>
+        )}
+      </Authorized>
+    </>
+  );
+  const toast = useToast();
+  useFlashNotice<'deleted'>((n) => toast.show({ tone: 'success', title: t(`detail.notice.${n}`) }));
+  // Cùng một lời mời ở thanh công cụ và ở trạng thái rỗng (§2.2.2); không có quyền tạo thì không hiện.
+  const createLink = can('products.create') ? (
+    <Link to="/products/new" className={buttonClasses('primary', 'md', false)}>
+      <Plus aria-hidden className="size-4" />
+      {t('create')}
+    </Link>
+  ) : undefined;
   return (
     <div className="flex flex-col gap-4">
       <h1 className="text-text text-xl font-semibold">{t('title')}</h1>
-      {notice && <Alert tone="success">{t(`detail.notice.${notice}`)}</Alert>}
+      <BulkOutcome bulk={bulk} t={(k, o) => t(k, o ?? {})} />
       <DataGrid<Product>
         gridId="products"
         caption={t('grid.caption')}
         urlSync
+        savedViews
         columns={columns}
         fetcher={fetcher}
         getRowId={(p) => p.id}
         getRowLabel={(p) => p.name}
         filters={filters}
-        toolbarActions={
-          <Authorized permission="products.create">
-            {() => (
-              <Link to="/products/new" className={buttonClasses('primary', 'md', false)}>
-                <Plus aria-hidden className="size-4" />
-                {t('create')}
-              </Link>
-            )}
-          </Authorized>
+        bulkActions={can('products.update') || can('products.delete') ? bulkActions : undefined}
+        reloadSignal={bulk.reloadSignal}
+        exportAs={
+          can('products.export')
+            ? { filename: 'products.csv', watermark: isMockMode ? MOCK_WATERMARK : undefined }
+            : undefined
         }
+        emptyTitle={t('grid.empty')}
+        emptyAction={createLink}
+        toolbarActions={createLink}
       />
+      <BulkConfirm bulk={bulk} t={(k, o) => t(k, o ?? {})} typed={['delete']} />
     </div>
   );
 }

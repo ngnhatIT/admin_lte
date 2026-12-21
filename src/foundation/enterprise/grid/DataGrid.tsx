@@ -20,6 +20,7 @@ import { ViewsMenu } from './ViewsMenu';
 import { readViews, upsertView, writeViews, type SavedView } from './views';
 import { IconButton } from '../../ui/action/IconButton';
 import { Checkbox } from '../../ui/input/Checkbox';
+import { Input } from '../../ui/input/Input';
 import { Select } from '../../ui/input/Select';
 import { fieldControlClasses } from '../../ui/input/controlStyles';
 import { cardCls } from '../../ui/display/cardStyles';
@@ -45,11 +46,10 @@ import { useTabActive } from '../../shell';
 import { parseGridQuery } from './urlQuery';
 import type { SelectionApi } from './types';
 
-export interface GridFilter {
-  id: string;
-  label: string;
-  options: { value: string; label: string }[];
-}
+export type GridFilter =
+  | { id: string; label: string; options: { value: string; label: string }[] }
+  /** Ô ngày (YYYY-MM-DD); khoảng thời gian là hai filter "từ" và "đến". */
+  | { id: string; label: string; type: 'date' };
 
 export interface DataGridProps<Row> {
   /** Định danh ổn định, dùng làm khóa preferences. */
@@ -73,6 +73,10 @@ export interface DataGridProps<Row> {
   /** DG-08: bật menu Chế độ xem (lưu cột ẩn, filter, sort). */
   savedViews?: boolean;
   exportAs?: { filename: string; watermark?: string };
+  /** §2.2.2: câu rỗng riêng của màn ("Chưa có người dùng nào."). Không truyền thì dùng câu chung. */
+  emptyTitle?: string;
+  /** Lời mời hành động khi chưa có dữ liệu (vd. nút Thêm). Nơi gọi chỉ truyền khi có quyền. */
+  emptyAction?: ReactNode;
   /** Nhãn truy cập cho bảng. */
   caption: string;
 }
@@ -97,6 +101,8 @@ export function DataGrid<Row>({
   urlSync = false,
   exportAs,
   savedViews = false,
+  emptyTitle,
+  emptyAction,
   caption,
 }: DataGridProps<Row>) {
   const { t } = useTranslation('grid');
@@ -231,16 +237,27 @@ export function DataGrid<Row>({
             className={clsx(fieldControlClasses(false), 'h-8')}
           />
         </div>
-        {filters.map((f) => (
-          <Select
-            key={f.id}
-            label={f.label}
-            className="w-44"
-            value={query.filters[f.id] || ALL}
-            onValueChange={(v) => grid.setFilter(f.id, v === ALL ? '' : v)}
-            options={[{ value: ALL, label: t('filterAll') }, ...f.options]}
-          />
-        ))}
+        {filters.map((f) =>
+          'type' in f ? (
+            <Input
+              key={f.id}
+              type="date"
+              label={f.label}
+              className="w-40"
+              value={query.filters[f.id] ?? ''}
+              onChange={(e) => grid.setFilter(f.id, e.target.value)}
+            />
+          ) : (
+            <Select
+              key={f.id}
+              label={f.label}
+              className="w-44"
+              value={query.filters[f.id] || ALL}
+              onValueChange={(v) => grid.setFilter(f.id, v === ALL ? '' : v)}
+              options={[{ value: ALL, label: t('filterAll') }, ...f.options]}
+            />
+          ),
+        )}
         <Select
           label={t('density')}
           className="w-36"
@@ -282,13 +299,12 @@ export function DataGrid<Row>({
         )}
         {exportAs && (
           <Button
-            size="sm"
             disabled={grid.rows.length === 0}
             onClick={() =>
               downloadCsv(exportAs.filename, toCsv(grid.rows, visible, exportAs.watermark))
             }
+            leadingIcon={<Download aria-hidden className="size-4" />}
           >
-            <Download aria-hidden className="size-4" />
             {t('export')}
           </Button>
         )}
@@ -365,7 +381,7 @@ export function DataGrid<Row>({
                           onClick={() => cycleSort(c.id)}
                           title={t('sortBy', { column: c.header })}
                           className={clsx(
-                            'inline-flex items-center gap-1 rounded-sm font-medium',
+                            'hover:text-primary-text inline-flex items-center gap-1 rounded-sm font-medium',
                             a === 'right' && 'flex-row-reverse',
                           )}
                         >
@@ -431,9 +447,12 @@ export function DataGrid<Row>({
                       )}
                       {visible.map((c) => {
                         const a = alignOf(c as GridColumn<unknown>);
+                        const raw = c.cell ? undefined : c.accessor(row);
                         return (
                           <td
                             key={c.id}
+                            // UX-07: ô bị cắt chữ vẫn đọc được đủ nội dung.
+                            title={typeof raw === 'string' && raw ? raw : undefined}
                             style={{ maxWidth: c.maxWidth }}
                             className={clsx(
                               'text-text px-3',
@@ -463,12 +482,14 @@ export function DataGrid<Row>({
           {noRows && (
             <EmptyState
               variant={grid.hasQuery ? 'no-results' : 'empty'}
-              title={grid.hasQuery ? t('noResults') : t('empty')}
+              title={grid.hasQuery ? t('noResults') : (emptyTitle ?? t('empty'))}
               description={grid.hasQuery ? t('noResultsHint') : undefined}
               action={
                 grid.hasQuery ? (
                   <Button onClick={grid.clearFilters}>{t('clearFilters')}</Button>
-                ) : undefined
+                ) : (
+                  emptyAction
+                )
               }
             />
           )}
@@ -485,49 +506,54 @@ export function DataGrid<Row>({
         </div>
       </div>
 
-      <nav aria-label={t('pagination')} className="flex flex-wrap items-end justify-between gap-3">
-        <p className="text-text-secondary py-1.5 text-sm" aria-live="polite">
-          {t('range', { from, to, total: grid.totalCount })}
-        </p>
-        <div className="flex flex-wrap items-end gap-3">
-          <Select
-            label={t('pageSize')}
-            className="w-40"
-            value={String(query.pageSize)}
-            onValueChange={(v) => grid.setPageSize(Number(v) as PageSize)}
-            options={PAGE_SIZES.map((n) => ({ value: String(n), label: String(n) }))}
-          />
-          <div className="flex items-center gap-1">
-            <IconButton
-              label={t('first')}
-              icon={<ChevronsLeft aria-hidden className="size-4" />}
-              aria-disabled={query.page <= 1 || undefined}
-              onClick={() => !(query.page <= 1) && grid.setPage(1)}
+      {grid.error == null && (
+        <nav
+          aria-label={t('pagination')}
+          className="flex flex-wrap items-end justify-between gap-3"
+        >
+          <p className="text-text-secondary py-1.5 text-sm" aria-live="polite">
+            {t('range', { from, to, total: grid.totalCount })}
+          </p>
+          <div className="flex flex-wrap items-end gap-3">
+            <Select
+              label={t('pageSize')}
+              className="w-40"
+              value={String(query.pageSize)}
+              onValueChange={(v) => grid.setPageSize(Number(v) as PageSize)}
+              options={PAGE_SIZES.map((n) => ({ value: String(n), label: String(n) }))}
             />
-            <IconButton
-              label={t('prev')}
-              icon={<ChevronLeft aria-hidden className="size-4" />}
-              aria-disabled={query.page <= 1 || undefined}
-              onClick={() => !(query.page <= 1) && grid.setPage(query.page - 1)}
-            />
-            <span className="text-text px-2 text-sm leading-8">
-              {t('pageOf', { page: query.page, pages })}
-            </span>
-            <IconButton
-              label={t('next')}
-              icon={<ChevronRight aria-hidden className="size-4" />}
-              aria-disabled={query.page >= pages || undefined}
-              onClick={() => !(query.page >= pages) && grid.setPage(query.page + 1)}
-            />
-            <IconButton
-              label={t('last')}
-              icon={<ChevronsRight aria-hidden className="size-4" />}
-              aria-disabled={query.page >= pages || undefined}
-              onClick={() => !(query.page >= pages) && grid.setPage(pages)}
-            />
+            <div className="flex items-center gap-1">
+              <IconButton
+                label={t('first')}
+                icon={<ChevronsLeft aria-hidden className="size-4" />}
+                aria-disabled={query.page <= 1 || undefined}
+                onClick={() => !(query.page <= 1) && grid.setPage(1)}
+              />
+              <IconButton
+                label={t('prev')}
+                icon={<ChevronLeft aria-hidden className="size-4" />}
+                aria-disabled={query.page <= 1 || undefined}
+                onClick={() => !(query.page <= 1) && grid.setPage(query.page - 1)}
+              />
+              <span className="text-text px-2 text-sm leading-8">
+                {t('pageOf', { page: query.page, pages })}
+              </span>
+              <IconButton
+                label={t('next')}
+                icon={<ChevronRight aria-hidden className="size-4" />}
+                aria-disabled={query.page >= pages || undefined}
+                onClick={() => !(query.page >= pages) && grid.setPage(query.page + 1)}
+              />
+              <IconButton
+                label={t('last')}
+                icon={<ChevronsRight aria-hidden className="size-4" />}
+                aria-disabled={query.page >= pages || undefined}
+                onClick={() => !(query.page >= pages) && grid.setPage(pages)}
+              />
+            </div>
           </div>
-        </div>
-      </nav>
+        </nav>
+      )}
     </section>
   );
 }
@@ -564,6 +590,10 @@ function ColumnsMenu<Row>({
     <div
       ref={root}
       className="relative"
+      // Focus rời khỏi menu (Tab ra ngoài) thì đóng; panel có tabIndex=-1 để bấm vào vùng trống không bị coi là rời.
+      onBlur={(e) => {
+        if (!e.currentTarget.contains(e.relatedTarget)) setOpen(false);
+      }}
       onKeyDown={(e) => {
         if (e.key === 'Escape' && open) {
           setOpen(false);
@@ -585,7 +615,8 @@ function ColumnsMenu<Row>({
           id={panelId}
           role="group"
           aria-label={t('columns')}
-          className="bg-surface border-border absolute right-0 z-20 mt-1 flex w-64 flex-col gap-2 rounded-lg border p-3 shadow-md"
+          tabIndex={-1}
+          className="bg-surface border-border absolute right-0 z-20 mt-1 flex max-h-80 w-64 flex-col gap-2 overflow-y-auto rounded-lg border p-3 shadow-md max-sm:fixed max-sm:inset-x-4 max-sm:w-auto"
         >
           {columns.map((c) => (
             <Checkbox

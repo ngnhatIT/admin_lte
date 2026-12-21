@@ -16,13 +16,19 @@
       "create": "Tạo",
       "update": "Sửa",
       "delete": "Xóa",
-      "lock": "Khóa"
+      "lock": "Khóa",
+      "submit": "Gửi duyệt",
+      "approve": "Duyệt",
+      "reject": "Từ chối",
+      "cancel": "Hủy"
     },
     "resource": {
       "users": "người dùng",
       "products": "sản phẩm",
       "settings": "cài đặt",
-      "session": "phiên"
+      "session": "phiên",
+      "roles": "vai trò",
+      "purchaseOrders": "đơn mua hàng"
     },
     "result": {
       "denied": "bị từ chối",
@@ -43,7 +49,9 @@
   },
   "chart": {
     "usersByMonth": "Người dùng mới theo tháng",
-    "productsByCategory": "Sản phẩm theo danh mục"
+    "productsByCategory": "Sản phẩm theo danh mục",
+    "report": "Xem báo cáo",
+    "empty": "Chưa có số liệu."
   },
   "newest": {
     "title": "Người dùng mới"

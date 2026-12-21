@@ -12,6 +12,7 @@ import {
 } from '@/foundation/enterprise/grid';
 import { Authorized, useAuthorization } from '@/foundation/platform/auth';
 import { useFlashNotice } from '@/foundation/platform/useFlashNotice';
+import { useToast } from '@/foundation/ui/feedback/Toast';
 import { isApiError } from '@/foundation/platform/api';
 import { isMockMode } from '@/foundation/platform/mode';
 import { buttonClasses } from '@/foundation/ui/action/buttonStyles';
@@ -242,12 +243,19 @@ export default function UsersListPage() {
     </>
   );
 
+  // Cùng một lời mời ở thanh công cụ và ở trạng thái rỗng (§2.2.2); không có quyền tạo thì không hiện.
+  const createLink = can('users.create') ? (
+    <Link to="/users/new" className={buttonClasses('primary', 'md', false)}>
+      <Plus aria-hidden className="size-4" />
+      {t('create')}
+    </Link>
+  ) : undefined;
   const n = pending?.ids.length ?? 0;
-  const notice = useFlashNotice<'deleted'>();
+  const toast = useToast();
+  useFlashNotice<'deleted'>((n) => toast.show({ tone: 'success', title: t(`detail.notice.${n}`) }));
   return (
     <div className="flex flex-col gap-4">
       <h1 className="text-text text-xl font-semibold">{t('title')}</h1>
-      {notice && <Alert tone="success">{t(`detail.notice.${notice}`)}</Alert>}
 
       {outcome && (
         <OutcomeAlert
@@ -281,16 +289,9 @@ export default function UsersListPage() {
               }
             : undefined
         }
-        toolbarActions={
-          <Authorized permission="users.create">
-            {() => (
-              <Link to="/users/new" className={buttonClasses('primary', 'md', false)}>
-                <Plus aria-hidden className="size-4" />
-                {t('create')}
-              </Link>
-            )}
-          </Authorized>
-        }
+        emptyTitle={t('grid.empty')}
+        emptyAction={createLink}
+        toolbarActions={createLink}
       />
 
       {pending && (

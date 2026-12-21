@@ -1,4 +1,5 @@
 import { api } from '@/foundation/platform/api';
+import type { BulkItemResult } from '@/foundation/enterprise/grid';
 import type { Product, ProductInput, ProductListQuery, ProductPage } from './types';
 
 export const productsService = {
@@ -14,4 +15,7 @@ export const productsService = {
     }),
   /** Mutation: không retry; mất kết quả → ApiError.outcome === 'unknown' (UX-05). */
   remove: (id: string) => api.delete(`/products/${encodeURIComponent(id)}`),
+  /** DG-14: kết quả theo từng bản ghi; không retry. */
+  bulk: (action: 'discontinue' | 'delete', ids: string[]) =>
+    api.post<{ results: BulkItemResult[] }>('/products/bulk', { action, ids }),
 };

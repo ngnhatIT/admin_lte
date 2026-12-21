@@ -49,7 +49,8 @@ export function Drawer({
       <RD.Portal>
         {modal && <RD.Overlay className={overlayCls} />}
         <RD.Content
-          aria-modal="true"
+          // Non-modal (UX-02) không trap focus nên không được khai aria-modal.
+          aria-modal={modal || undefined}
           onCloseAutoFocus={(e) => {
             const el = returnFocusTo?.();
             if (el) {

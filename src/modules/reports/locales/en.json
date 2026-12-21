@@ -51,5 +51,7 @@
     "errorHint": "Please try again later.",
     "retry": "Retry",
     "reference": "Reference"
-  }
+  },
+  "chartEmpty": "No data for this period yet.",
+  "other": "Other"
 }

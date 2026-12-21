@@ -106,6 +106,15 @@ function access(o: Stored, a: MockAccount | undefined, totalCents: bigint) {
   if (can('update') && CANCELLABLE.includes(o.status)) actions.push('cancel');
   return { actions, approvalBlock };
 }
+/** PO-R03: điều kiện gửi duyệt, dùng chung cho thao tác đơn lẻ và hàng loạt. */
+function submitProblem(
+  o: Stored,
+): 'PO_NO_EXPECTED_DATE' | 'PO_DATE_PAST' | 'PO_MISSING_PRODUCT' | null {
+  if (!o.expectedDate) return 'PO_NO_EXPECTED_DATE';
+  if (o.expectedDate < today()) return 'PO_DATE_PAST';
+  if (o.lines.some((l) => !productsDb.some((p) => p.sku === l.sku))) return 'PO_MISSING_PRODUCT';
+  return null;
+}
 const computeLimit = (c: bigint) => `${c / 100n}.${String(c % 100n).padStart(2, '0')}`;
 
 /** Tên và đơn vị tra lúc đọc; tiền luôn tính lại từ dòng (PO-R10). */
@@ -292,6 +301,53 @@ export const purchaseOrdersHandlers = [
     return respond(request, view(o));
   }),
 
+  // DG-14: gửi duyệt/duyệt/hủy nhiều đơn; mỗi đơn qua đúng `access()` của thao tác đơn lẻ (PO-R01, R04–R06, R12).
+  http.post('*/api/purchase-orders/bulk', async ({ request }) => {
+    const body = (await request.json().catch(() => ({}))) as { action?: string; ids?: string[] };
+    const sim = await guard(
+      request,
+      `purchase-orders.${body.action === 'approve' ? 'approve' : 'update'}`,
+    );
+    if (sim) return sim;
+    const action = body.action;
+    if (
+      (action !== 'submit' && action !== 'approve' && action !== 'cancel') ||
+      !Array.isArray(body.ids)
+    )
+      return fail(request, 400, 'BAD_REQUEST');
+    const me = currentAccount()!;
+    const now = new Date().toISOString();
+    const results = body.ids.map((id) => {
+      const o = db.find((x) => x.id === id);
+      if (!o) return { id, ok: false, code: 'NOT_FOUND' };
+      const label = `${o.code} ${o.supplier}`;
+      const { actions, approvalBlock } = access(o, me, computeTotals(o.lines).totalCents);
+      if (!actions.includes(action)) {
+        const code =
+          action === 'approve' && approvalBlock?.reason === 'own'
+            ? 'PO_OWN_ORDER'
+            : action === 'approve' && approvalBlock?.reason === 'limit'
+              ? 'PO_OVER_LIMIT'
+              : 'PO_INVALID_TRANSITION';
+        return { id, ok: false, code, label };
+      }
+      if (action === 'submit') {
+        const problem = submitProblem(o);
+        if (problem) return { id, ok: false, code: problem, label };
+        Object.assign(o, { status: 'submitted', submittedAt: now });
+        if (!o.editorIds.includes(me.id)) o.editorIds.push(me.id);
+      } else if (action === 'approve')
+        Object.assign(o, { status: 'approved', decidedBy: me.name, decidedAt: now });
+      else Object.assign(o, { status: 'cancelled', cancelReason: null });
+      o.updatedAt = now;
+      o.version = String(Number(o.version) + 1);
+      record(action, 'purchaseOrders', o.code);
+      return { id, ok: true, label };
+    });
+    await maybeNoReply();
+    return respond(request, { results });
+  }),
+
   http.post('*/api/purchase-orders/:id/transition', async ({ request, params }) => {
     const body = (await request.json().catch(() => ({}))) as Partial<TransitionInput>;
     const perm = body.action === 'approve' || body.action === 'reject' ? 'approve' : 'update';
@@ -317,15 +373,14 @@ export const purchaseOrdersHandlers = [
       return fail(request, 422, 'VALIDATION', { reason: `Tối đa ${REASON_MAX} ký tự.` });
     const now = new Date().toISOString();
     if (action === 'submit') {
-      // PO-R03
-      if (!o.expectedDate)
+      const problem = submitProblem(o);
+      if (problem === 'PO_NO_EXPECTED_DATE')
         return fail(request, 422, 'VALIDATION', {
           expectedDate: 'Cần ngày giao dự kiến trước khi gửi duyệt.',
         });
-      if (o.expectedDate < today())
+      if (problem === 'PO_DATE_PAST')
         return fail(request, 422, 'VALIDATION', { expectedDate: 'Ngày giao dự kiến đã qua.' });
-      if (o.lines.some((l) => !productsDb.some((p) => p.sku === l.sku)))
-        return fail(request, 422, 'PO_MISSING_PRODUCT');
+      if (problem) return fail(request, 422, problem);
       Object.assign(o, { status: 'submitted', submittedAt: now });
       // P2 (chờ xác nhận): người gửi duyệt cũng bị tính vào tách nhiệm vụ, không tự duyệt đơn mình gửi.
       if (!o.editorIds.includes(me.id)) o.editorIds.push(me.id);

@@ -18,7 +18,7 @@ export const productsManifest: ModuleManifest = {
     },
     {
       path: '/products/new',
-      tab: { kind: 'create' },
+      tab: { kind: 'create', duplicateFrom: 'from' },
       lazy: () => import('./features/create/CreateProductPage'),
       permission: 'products.create',
       breadcrumbKey: 'crumb.new',
@@ -48,6 +48,12 @@ export const productsManifest: ModuleManifest = {
       permission: 'products.read',
     },
   ],
-  permissions: ['products.read', 'products.create', 'products.update', 'products.delete'],
+  permissions: [
+    'products.read',
+    'products.create',
+    'products.update',
+    'products.delete',
+    'products.export',
+  ],
   locales: { vi, ja, en },
 };
