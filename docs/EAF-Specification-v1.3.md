@@ -662,7 +662,7 @@ Typed service → TanStack Query → API client → adapter → backend
 | ID | Requirement | Class | Pri |
 |---|---|---|---|
 | PC-30 | Notification qua polling/SSE/WebSocket theo adapter; read/unread, action required, warning, job result; link phải kiểm tra lại quyền | C | P1 |
-| PC-31 | Audit viewer: backend là nguồn tin cậy với event ID/time/actor/tenant/action/resource/result/correlation/change summary; không log giá trị nhạy cảm; tách audit khỏi analytics | C | P1 |
+| PC-31 | Audit viewer: backend là nguồn tin cậy với event ID/time/actor/tenant/action/resource/result/correlation/change summary; không log giá trị nhạy cảm; tách audit khỏi analytics. Lọc được theo hành động, kết quả, loại đối tượng (khoảng thời gian: khi grid có filter ngày); dòng nhật ký dẫn tới bản ghi liên quan theo quyền; xuất theo DG-17 với quyền `audit.export` (v1.5) | C | P1 |
 | PC-32 | Telemetry: P0 ghi nhận runtime tối thiểu + correlation ID; adapter monitoring bên ngoài ở P1; không xây monitoring platform | M | P0/P1 |
 | PC-33 | Job: queued/running/completed/warnings/failed/cancelling/cancelled/unknown; backend thực thi; chỉ hiện progress khi có dữ liệu thật; cancel là yêu cầu chứ không phải xác nhận; tra cứu trạng thái sau khi kết nối lại | C | P2 |
 
@@ -1049,5 +1049,6 @@ Mọi mục dưới đây là gỡ mâu thuẫn hoặc ghi lại điều đã d�
 | 6 | Wireframe và SH-03: breadcrumb trong vùng nội dung, có footer, có ô lọc menu | Trái với shell v2 đã duyệt ở Bước 33 | §2.1 |
 | 7 | Bỏ câu "chưa implementation" và "không cho phép bắt đầu viết source code" | Không còn đúng; thay bằng trỏ tới Roadmap và bản bàn giao | Đầu tài liệu, §12 |
 | 8 | Sửa thứ tự đánh số Phụ lục E | Lỗi trình bày | Phụ lục E |
+| 9 | PC-31 nêu rõ trường lọc, liên kết tới bản ghi và quyền xuất của nhật ký | Trước đó không có gì để kiểm màn Nhật ký | PC-31 |
 
 Chưa đổi và vẫn mở: D-01 … D-11. Palette chart chưa được validator chạy lại trên nền v2 (gắn D-07).

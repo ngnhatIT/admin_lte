@@ -174,7 +174,11 @@ function Gate() {
         description={t(maintenance ? 'maintenance.description' : 'boot.description')}
         reference={isApiError(s.bootError) ? s.bootError.correlationId : undefined}
         referenceLabel={t('login.reference')}
-        actions={<Button onClick={s.retryBoot}>{t('boot.retry')}</Button>}
+        actions={
+          <Button variant="primary" onClick={s.retryBoot}>
+            {t('boot.retry')}
+          </Button>
+        }
       />
     );
   }
