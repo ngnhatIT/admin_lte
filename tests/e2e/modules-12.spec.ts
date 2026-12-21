@@ -64,7 +64,8 @@ test('Products: danh sách server-side, SKU giữ số 0 đầu, giá decimal ch
   await expect(page.getByRole('cell', { name: '128.450' })).toBeVisible(); // decimal chuỗi nguyên văn
   await page.getByRole('main').getByRole('searchbox').fill('');
   await expect(page.getByText('Hiển thị 1–25 trên 320')).toBeVisible();
-  await expect(page.getByRole('cell', { name: /業務用ラベルプリンター/ })).toBeVisible();
+  // Lưới có ô chọn từ khi thêm thao tác hàng loạt (nhãn "Chọn hàng <tên>"), nên chỉ lấy ô bắt đầu bằng tên.
+  await expect(page.getByRole('cell', { name: /^業務用ラベルプリンター/ })).toBeVisible();
   await page.getByRole('combobox', { name: 'Trạng thái' }).click();
   await page.getByRole('option', { name: 'Ngừng bán' }).click();
   await expect(page.getByText('Hiển thị 1–25 trên 32')).toBeVisible();

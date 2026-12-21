@@ -151,5 +151,25 @@
     },
     "close": "Close",
     "back": "Go back"
+  },
+  "bulk": {
+    "approve": "Approve",
+    "cancel": "Cancel orders",
+    "approveTitle": "Approve {{count}} purchase orders?",
+    "approveDescription": "Each order is checked again: orders you created, edited or submitted, orders over your approval limit and orders no longer awaiting approval are skipped.",
+    "approveConfirm": "Approve {{count}} orders",
+    "cancelTitle": "Cancel {{count}} purchase orders?",
+    "cancelDescription": "Cancelled orders cannot be reopened. Each order is checked again; approved or already cancelled orders are skipped.",
+    "cancelConfirm": "Cancel {{count}} orders",
+    "done": {
+      "approve": "Approved {{count}} purchase orders.",
+      "cancel": "Cancelled {{count}} purchase orders."
+    },
+    "reason": {
+      "NOT_FOUND": "No longer exists",
+      "PO_OWN_ORDER": "You created, edited or submitted this order",
+      "PO_OVER_LIMIT": "Over your approval limit",
+      "PO_INVALID_TRANSITION": "Not allowed in its current status"
+    }
   }
 }

@@ -5,16 +5,21 @@ import { Plus } from 'lucide-react';
 import { Link } from 'react-router';
 import { useFlashNotice } from '@/foundation/platform/useFlashNotice';
 import { Alert } from '@/foundation/ui/feedback/Alert';
-import { useAuthorization } from '@/foundation/platform/auth';
+import { Authorized, useAuthorization } from '@/foundation/platform/auth';
 import { isMockMode } from '@/foundation/platform/mode';
 import { buttonClasses } from '@/foundation/ui/action/buttonStyles';
 import { useTranslation } from 'react-i18next';
 import {
+  BulkConfirm,
+  BulkOutcome,
   DataGrid,
   MOCK_WATERMARK,
+  useBulk,
   type GridColumn,
   type GridFetcher,
+  type SelectionApi,
 } from '@/foundation/enterprise/grid';
+import { Button } from '@/foundation/ui/action/Button';
 import { StatusBadge } from '@/foundation/ui/display/StatusBadge';
 import { productsService } from '../../api/products.service';
 import {
@@ -140,6 +145,36 @@ export default function ProductsListPage() {
     [t, i18n.language],
   );
 
+  const bulk = useBulk(productsService.bulk);
+  const bulkActions = (selection: SelectionApi) => (
+    <>
+      <Authorized permission="products.update">
+        {({ disabled, describedBy }) => (
+          <Button
+            size="sm"
+            disabled={disabled || bulk.blocked}
+            aria-describedby={describedBy}
+            onClick={() => bulk.ask('discontinue', selection)}
+          >
+            {t('bulk.discontinue')}
+          </Button>
+        )}
+      </Authorized>
+      <Authorized permission="products.delete">
+        {({ disabled, describedBy }) => (
+          <Button
+            size="sm"
+            variant="danger"
+            disabled={disabled || bulk.blocked}
+            aria-describedby={describedBy}
+            onClick={() => bulk.ask('delete', selection)}
+          >
+            {t('bulk.delete')}
+          </Button>
+        )}
+      </Authorized>
+    </>
+  );
   const notice = useFlashNotice<'deleted'>();
   // Cùng một lời mời ở thanh công cụ và ở trạng thái rỗng (§2.2.2); không có quyền tạo thì không hiện.
   const createLink = can('products.create') ? (
@@ -152,6 +187,7 @@ export default function ProductsListPage() {
     <div className="flex flex-col gap-4">
       <h1 className="text-text text-xl font-semibold">{t('title')}</h1>
       {notice && <Alert tone="success">{t(`detail.notice.${notice}`)}</Alert>}
+      <BulkOutcome bulk={bulk} t={(k, o) => t(k, o ?? {})} />
       <DataGrid<Product>
         gridId="products"
         caption={t('grid.caption')}
@@ -162,6 +198,8 @@ export default function ProductsListPage() {
         getRowId={(p) => p.id}
         getRowLabel={(p) => p.name}
         filters={filters}
+        bulkActions={can('products.update') || can('products.delete') ? bulkActions : undefined}
+        reloadSignal={bulk.reloadSignal}
         exportAs={
           can('products.export')
             ? { filename: 'products.csv', watermark: isMockMode ? MOCK_WATERMARK : undefined }
@@ -171,6 +209,7 @@ export default function ProductsListPage() {
         emptyAction={createLink}
         toolbarActions={createLink}
       />
+      <BulkConfirm bulk={bulk} t={(k, o) => t(k, o ?? {})} typed={['delete']} />
     </div>
   );
 }

@@ -104,6 +104,40 @@ export const productsHandlers = [
     return respond(request, product, { status: 201 });
   }),
 
+  // DG-14: kiểm lại quyền và điều kiện từng bản ghi, trả kết quả theo từng bản ghi.
+  http.post('*/api/products/bulk', async ({ request }) => {
+    const body = (await request.json().catch(() => ({}))) as { action?: string; ids?: string[] };
+    const sim = await guard(
+      request,
+      body.action === 'delete' ? 'products.delete' : 'products.update',
+    );
+    if (sim) return sim;
+    if ((body.action !== 'discontinue' && body.action !== 'delete') || !Array.isArray(body.ids))
+      return fail(request, 400, 'BAD_REQUEST');
+    const results = body.ids.map((id) => {
+      const p = productsDb.find((x) => x.id === id);
+      if (!p) return { id, ok: false, code: 'NOT_FOUND' };
+      const label = `${p.sku} ${p.name}`;
+      if (body.action === 'delete') {
+        record('delete', 'products', p.sku);
+        productsDb.splice(productsDb.indexOf(p), 1);
+        return { id, ok: true, label };
+      }
+      if (p.status === 'discontinued')
+        return { id, ok: false, code: 'ALREADY_DISCONTINUED', label };
+      const patch = { status: 'discontinued' as const };
+      const change = changeOf(p, patch);
+      Object.assign(p, patch, {
+        version: String(Number(p.version) + 1),
+        updatedAt: new Date().toISOString(),
+      });
+      record('update', 'products', p.sku, { change });
+      return { id, ok: true, label };
+    });
+    await maybeNoReply();
+    return respond(request, { results });
+  }),
+
   http.patch('*/api/products/:id', async ({ request, params }) => {
     const sim = await guard(request, 'products.update');
     if (sim) return sim;

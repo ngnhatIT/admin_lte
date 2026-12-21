@@ -95,5 +95,23 @@
     "sku": "SKU gồm 4–12 chữ số.",
     "price": "Nhập số, tối đa 3 chữ số thập phân (ví dụ 128.450).",
     "stock": "Tồn kho là số nguyên từ 0 đến 999.999.999."
+  },
+  "bulk": {
+    "discontinue": "Ngừng bán",
+    "delete": "Xóa",
+    "discontinueTitle": "Ngừng bán {{count}} sản phẩm?",
+    "discontinueDescription": "Sản phẩm ngừng bán không thêm được vào đơn mua hàng mới. Bạn có thể mở bán lại ở trang sửa. Hệ thống sẽ kiểm tra lại từng bản ghi.",
+    "discontinueConfirm": "Ngừng bán {{count}} sản phẩm",
+    "deleteTitle": "Xóa {{count}} sản phẩm?",
+    "deleteDescription": "Thao tác này không thể hoàn tác. Hệ thống sẽ kiểm tra lại quyền và điều kiện của từng bản ghi.",
+    "deleteConfirm": "Xóa {{count}} sản phẩm",
+    "done": {
+      "discontinue": "Đã ngừng bán {{count}} sản phẩm.",
+      "delete": "Đã xóa {{count}} sản phẩm."
+    },
+    "reason": {
+      "NOT_FOUND": "Không còn tồn tại",
+      "ALREADY_DISCONTINUED": "Đã ngừng bán trước đó"
+    }
   }
 }

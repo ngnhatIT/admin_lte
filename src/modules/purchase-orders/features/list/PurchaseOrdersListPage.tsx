@@ -1,15 +1,21 @@
-// Danh sách Đơn mua hàng: dùng lại DataGrid như Products; chế độ xem đã lưu, xuất CSV theo quyền purchase-orders.export (DG-17).
+// Danh sách Đơn mua hàng: dùng lại DataGrid như Products; chế độ xem đã lưu, xuất CSV theo quyền purchase-orders.export (DG-17),
+// duyệt/hủy hàng loạt (DG-14).
 import { useMemo } from 'react';
 import { Plus } from 'lucide-react';
 import { Link } from 'react-router';
 import { useTranslation } from 'react-i18next';
 import {
+  BulkConfirm,
+  BulkOutcome,
   DataGrid,
   MOCK_WATERMARK,
+  useBulk,
   type GridColumn,
   type GridFetcher,
+  type SelectionApi,
 } from '@/foundation/enterprise/grid';
-import { useAuthorization } from '@/foundation/platform/auth';
+import { Authorized, useAuthorization } from '@/foundation/platform/auth';
+import { Button } from '@/foundation/ui/action/Button';
 import { isMockMode } from '@/foundation/platform/mode';
 import { buttonClasses } from '@/foundation/ui/action/buttonStyles';
 import { StatusBadge } from '@/foundation/ui/display/StatusBadge';
@@ -121,6 +127,36 @@ export default function PurchaseOrdersListPage() {
     [t, i18n.language],
   );
 
+  const bulk = useBulk(purchaseOrdersService.bulk);
+  const bulkActions = (selection: SelectionApi) => (
+    <>
+      <Authorized permission="purchase-orders.approve">
+        {({ disabled, describedBy }) => (
+          <Button
+            size="sm"
+            disabled={disabled || bulk.blocked}
+            aria-describedby={describedBy}
+            onClick={() => bulk.ask('approve', selection)}
+          >
+            {t('bulk.approve')}
+          </Button>
+        )}
+      </Authorized>
+      <Authorized permission="purchase-orders.update">
+        {({ disabled, describedBy }) => (
+          <Button
+            size="sm"
+            variant="danger"
+            disabled={disabled || bulk.blocked}
+            aria-describedby={describedBy}
+            onClick={() => bulk.ask('cancel', selection)}
+          >
+            {t('bulk.cancel')}
+          </Button>
+        )}
+      </Authorized>
+    </>
+  );
   // Cùng một lời mời ở thanh công cụ và ở trạng thái rỗng (§2.2.2); không có quyền tạo thì không hiện.
   const createLink = can('purchase-orders.create') ? (
     <Link to="/purchase-orders/new" className={buttonClasses('primary', 'md', false)}>
@@ -131,6 +167,7 @@ export default function PurchaseOrdersListPage() {
   return (
     <div className="flex flex-col gap-4">
       <h1 className="text-text text-xl font-semibold">{t('title')}</h1>
+      <BulkOutcome bulk={bulk} t={(k, o) => t(k, o ?? {})} />
       <DataGrid<PurchaseOrder>
         gridId="purchase-orders"
         caption={t('grid.caption')}
@@ -141,6 +178,10 @@ export default function PurchaseOrdersListPage() {
         getRowId={(o) => o.id}
         getRowLabel={(o) => o.code}
         filters={filters}
+        bulkActions={
+          can('purchase-orders.approve') || can('purchase-orders.update') ? bulkActions : undefined
+        }
+        reloadSignal={bulk.reloadSignal}
         exportAs={
           can('purchase-orders.export')
             ? {
@@ -153,6 +194,7 @@ export default function PurchaseOrdersListPage() {
         emptyAction={createLink}
         toolbarActions={createLink}
       />
+      <BulkConfirm bulk={bulk} t={(k, o) => t(k, o ?? {})} />
     </div>
   );
 }

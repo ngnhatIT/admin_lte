@@ -151,5 +151,25 @@
     },
     "close": "閉じる",
     "back": "戻る"
+  },
+  "bulk": {
+    "approve": "承認",
+    "cancel": "発注を取消",
+    "approveTitle": "{{count}} 件の発注書を承認しますか？",
+    "approveDescription": "発注書ごとに再確認されます。自分が作成・編集・申請した発注書、承認限度額を超える発注書、承認待ちでない発注書はスキップされます。",
+    "approveConfirm": "{{count}} 件を承認",
+    "cancelTitle": "{{count}} 件の発注書を取り消しますか？",
+    "cancelDescription": "取り消した発注書は元に戻せません。発注書ごとに再確認され、承認済みまたは取消済みのものはスキップされます。",
+    "cancelConfirm": "{{count}} 件を取消",
+    "done": {
+      "approve": "{{count}} 件の発注書を承認しました。",
+      "cancel": "{{count}} 件の発注書を取り消しました。"
+    },
+    "reason": {
+      "NOT_FOUND": "既に存在しません",
+      "PO_OWN_ORDER": "自分が作成・編集・申請した発注書です",
+      "PO_OVER_LIMIT": "承認限度額を超えています",
+      "PO_INVALID_TRANSITION": "現在のステータスでは実行できません"
+    }
   }
 }

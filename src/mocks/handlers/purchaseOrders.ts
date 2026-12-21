@@ -292,6 +292,45 @@ export const purchaseOrdersHandlers = [
     return respond(request, view(o));
   }),
 
+  // DG-14: duyệt/hủy nhiều đơn; mỗi đơn qua đúng `access()` của thao tác đơn lẻ (PO-R01, R04–R06, R12).
+  http.post('*/api/purchase-orders/bulk', async ({ request }) => {
+    const body = (await request.json().catch(() => ({}))) as { action?: string; ids?: string[] };
+    const sim = await guard(
+      request,
+      `purchase-orders.${body.action === 'approve' ? 'approve' : 'update'}`,
+    );
+    if (sim) return sim;
+    const action = body.action;
+    if ((action !== 'approve' && action !== 'cancel') || !Array.isArray(body.ids))
+      return fail(request, 400, 'BAD_REQUEST');
+    const me = currentAccount()!;
+    const now = new Date().toISOString();
+    const results = body.ids.map((id) => {
+      const o = db.find((x) => x.id === id);
+      if (!o) return { id, ok: false, code: 'NOT_FOUND' };
+      const label = `${o.code} ${o.supplier}`;
+      const { actions, approvalBlock } = access(o, me, computeTotals(o.lines).totalCents);
+      if (!actions.includes(action)) {
+        const code =
+          action === 'approve' && approvalBlock?.reason === 'own'
+            ? 'PO_OWN_ORDER'
+            : action === 'approve' && approvalBlock?.reason === 'limit'
+              ? 'PO_OVER_LIMIT'
+              : 'PO_INVALID_TRANSITION';
+        return { id, ok: false, code, label };
+      }
+      if (action === 'approve')
+        Object.assign(o, { status: 'approved', decidedBy: me.name, decidedAt: now });
+      else Object.assign(o, { status: 'cancelled', cancelReason: null });
+      o.updatedAt = now;
+      o.version = String(Number(o.version) + 1);
+      record(action, 'purchaseOrders', o.code);
+      return { id, ok: true, label };
+    });
+    await maybeNoReply();
+    return respond(request, { results });
+  }),
+
   http.post('*/api/purchase-orders/:id/transition', async ({ request, params }) => {
     const body = (await request.json().catch(() => ({}))) as Partial<TransitionInput>;
     const perm = body.action === 'approve' || body.action === 'reject' ? 'approve' : 'update';

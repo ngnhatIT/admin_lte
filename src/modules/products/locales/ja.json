@@ -95,5 +95,23 @@
     "sku": "SKUは4〜12桁の数字です。",
     "price": "数値を入力してください（小数点以下3桁まで。例: 128.450）。",
     "stock": "在庫は0〜999,999,999の整数です。"
+  },
+  "bulk": {
+    "discontinue": "販売終了",
+    "delete": "削除",
+    "discontinueTitle": "{{count}} 件の商品を販売終了にしますか？",
+    "discontinueDescription": "販売終了の商品は新しい発注書に追加できません。編集画面から販売を再開できます。レコードごとに再確認されます。",
+    "discontinueConfirm": "{{count}} 件を販売終了にする",
+    "deleteTitle": "{{count}} 件の商品を削除しますか？",
+    "deleteDescription": "この操作は元に戻せません。レコードごとに権限と条件が再確認されます。",
+    "deleteConfirm": "{{count}} 件の商品を削除",
+    "done": {
+      "discontinue": "{{count}} 件の商品を販売終了にしました。",
+      "delete": "{{count}} 件の商品を削除しました。"
+    },
+    "reason": {
+      "NOT_FOUND": "既に存在しません",
+      "ALREADY_DISCONTINUED": "既に販売終了です"
+    }
   }
 }

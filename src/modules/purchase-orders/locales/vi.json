@@ -151,5 +151,25 @@
     },
     "close": "Đóng",
     "back": "Quay lại"
+  },
+  "bulk": {
+    "approve": "Duyệt",
+    "cancel": "Hủy đơn",
+    "approveTitle": "Duyệt {{count}} đơn mua hàng?",
+    "approveDescription": "Hệ thống kiểm tra lại từng đơn: đơn bạn đã lập, sửa hoặc gửi duyệt, đơn vượt hạn mức của bạn và đơn không còn chờ duyệt sẽ bị bỏ qua.",
+    "approveConfirm": "Duyệt {{count}} đơn",
+    "cancelTitle": "Hủy {{count}} đơn mua hàng?",
+    "cancelDescription": "Đơn đã hủy không mở lại được. Hệ thống kiểm tra lại từng đơn; đơn đã duyệt hoặc đã hủy sẽ bị bỏ qua.",
+    "cancelConfirm": "Hủy {{count}} đơn",
+    "done": {
+      "approve": "Đã duyệt {{count}} đơn mua hàng.",
+      "cancel": "Đã hủy {{count}} đơn mua hàng."
+    },
+    "reason": {
+      "NOT_FOUND": "Không còn tồn tại",
+      "PO_OWN_ORDER": "Bạn đã lập, sửa hoặc gửi duyệt đơn này",
+      "PO_OVER_LIMIT": "Vượt hạn mức duyệt của bạn",
+      "PO_INVALID_TRANSITION": "Trạng thái hiện tại không cho phép"
+    }
   }
 }
