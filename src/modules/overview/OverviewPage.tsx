@@ -112,7 +112,8 @@ function Recent({ items }: { items: NonNullable<OverviewData['recent']> }) {
                   {can('audit.read') ? (
                     <Link
                       to={`/audit?q=${encodeURIComponent(e.resourceRef)}`}
-                      className="text-primary-text hover:underline"
+                      // Link nằm giữa dòng chữ: luôn gạch chân, không chỉ khác màu (WCAG 1.4.1).
+                      className="text-primary-text underline"
                     >
                       {e.resourceRef}
                     </Link>

@@ -48,7 +48,9 @@ describe('Overview', () => {
     expect(screen.queryByRole('heading', { name: 'Hoạt động gần đây' })).not.toBeInTheDocument();
   });
 
-  it('đủ quyền: 4 ô số, 2 biểu đồ, timeline, người dùng mới', async () => {
+  // Biểu đồ nạp lazy (Recharts): khi chạy cả bộ trên máy yếu, lần import đầu vượt 1 giây mặc định của findBy.
+  const slow = { timeout: 8000 };
+  it('đủ quyền: 4 ô số, 2 biểu đồ, timeline, người dùng mới', { timeout: 20000 }, async () => {
     show({
       users: {
         total: 1204,
@@ -86,10 +88,10 @@ describe('Overview', () => {
       '/users?f.status=locked',
     );
     expect(
-      await screen.findByRole('table', { name: 'Người dùng mới theo tháng' }),
+      await screen.findByRole('table', { name: 'Người dùng mới theo tháng' }, slow),
     ).toBeInTheDocument();
     expect(
-      await screen.findByRole('table', { name: 'Sản phẩm theo danh mục' }),
+      await screen.findByRole('table', { name: 'Sản phẩm theo danh mục' }, slow),
     ).toBeInTheDocument();
     const recent = screen.getByRole('region', { name: 'Hoạt động gần đây' });
     expect(within(recent).getAllByRole('listitem')).toHaveLength(1);

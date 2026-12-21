@@ -207,7 +207,8 @@ test('Sản phẩm: nhân bản (FM-03) nạp dữ liệu nguồn, bỏ SKU; lư
   await expect(page.getByText('Đã tạo sản phẩm.')).toBeVisible();
   await expect(page).toHaveURL(/\/products\/p\d+$/);
   expect(page.url()).not.toMatch(/\/products\/p1$/);
-  await expect(page.locator('[data-record-code]')).toHaveText('00077777');
+  // Tab nguồn (p1) được KeepAlive giữ ẩn trong DOM nên chỉ lấy mã đang hiện.
+  await expect(page.locator('[data-record-code]:visible')).toHaveText('00077777');
   await h1(page, name);
   expect(posts.filter((u) => u.endsWith('/api/products'))).toHaveLength(1);
   await go(page, '/products/p1', 'viewer');

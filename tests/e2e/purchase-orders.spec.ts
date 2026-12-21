@@ -58,7 +58,10 @@ test('tạo đơn: lỗi từng dòng, gợi ý đơn giá, xem trước tổng;
   await page.getByRole('button', { name: 'Gửi duyệt' }).click();
   await page.getByRole('alertdialog').getByRole('button', { name: 'Gửi duyệt' }).click();
   await expect(page.getByText('Đã gửi duyệt.')).toBeVisible();
-  await expect(page.getByText('Bạn lập đơn này nên không thể tự duyệt')).toBeVisible();
+  // Câu này đổi ở Đợt 4 (1cd76c6) khi quy tắc mở rộng sang người sửa và người gửi duyệt.
+  await expect(
+    page.getByText('Bạn đã lập, sửa hoặc gửi duyệt đơn này nên không thể tự duyệt hoặc từ chối.'),
+  ).toBeVisible();
   await expect(page.getByRole('button', { name: 'Duyệt', exact: true })).toHaveCount(0);
   await expect(page.getByRole('link', { name: 'Sửa' })).toHaveCount(0);
 });
@@ -102,7 +105,8 @@ test('danh sách: lọc trạng thái, cột tổng tiền; dòng trỏ sản ph
   await go(page, '/purchase-orders/po7');
   await expect(page.getByText('Sản phẩm không còn tồn tại')).toBeVisible();
   await go(page, '/search?q=PO-000007');
-  await expect(page.getByRole('link', { name: 'PO-000007' })).toBeVisible();
+  // Sidebar cũng có link PO-000007 (mục xem gần đây) nên chỉ tìm trong vùng nội dung.
+  await expect(page.getByRole('main').getByRole('link', { name: 'PO-000007' })).toBeVisible();
 });
 
 test('Operator không có menu và bị chặn; Manager tạo được', async ({ page }) => {

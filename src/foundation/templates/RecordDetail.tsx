@@ -28,7 +28,8 @@ export function RecordHeader({
 }) {
   return (
     <div className="flex flex-wrap items-end justify-between gap-x-6 gap-y-3">
-      <div className="min-w-0 flex-1">
+      {/* basis 16rem: màn hẹp thì nhóm nút xuống dòng, không ép tiêu đề về rộng 0. */}
+      <div className="min-w-0 grow basis-64">
         {back && (
           <Link
             to={back.to}

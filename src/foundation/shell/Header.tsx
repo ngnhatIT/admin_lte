@@ -92,7 +92,8 @@ function UserMenu({
 }: Required<Pick<HeaderProps, 'user' | 'onSignOut'>> & Pick<HeaderProps, 'showSettings'>) {
   const { t } = useTranslation('shell');
   return (
-    <DropdownMenu.Root>
+    // modal={false}: "Đăng xuất" mở hộp thoại xác nhận; menu modal đóng cùng lúc sẽ để body kẹt pointer-events: none.
+    <DropdownMenu.Root modal={false}>
       <DropdownMenu.Trigger className="hover:bg-surface-muted flex h-10 max-w-56 items-center gap-2 rounded-md px-1.5">
         <Avatar name={user.name} src={user.avatarUrl} size="sm" />
         <span className="sr-only min-w-0 truncate text-sm lg:not-sr-only">{user.name}</span>

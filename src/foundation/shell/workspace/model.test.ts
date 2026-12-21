@@ -73,9 +73,9 @@ describe('retire (điều hướng replace)', () => {
 });
 
 describe('persistable (WS-11)', () => {
-  it('chỉ giữ tham số allowlist', () => {
+  it('chỉ giữ tham số allowlist; q (chữ tự gõ) không lưu', () => {
     expect(persistable('/users?token=abc&f.status=locked&q=a&sort=name:asc')).toBe(
-      '/users?f.status=locked&q=a&sort=name%3Aasc',
+      '/users?f.status=locked&sort=name%3Aasc',
     );
     expect(persistable('/users/u1?secret=1')).toBe('/users/u1');
   });

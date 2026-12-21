@@ -110,7 +110,11 @@ export function ViewsMenu({
               e.preventDefault();
               if (views.some((v) => v.name === name.trim()))
                 setConfirm({ kind: 'overwrite', name: name.trim() });
-              else save(name);
+              else {
+                // Lưu xong ô tên rỗng nên nút Lưu bị khóa: đưa focus về ô tên trước, kẻo focus rơi ra ngoài và onBlur đóng menu.
+                e.currentTarget.querySelector('input')?.focus();
+                save(name);
+              }
             }}
           >
             <Input
