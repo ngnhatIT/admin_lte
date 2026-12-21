@@ -51,7 +51,7 @@
     "usersByMonth": "New users by month",
     "productsByCategory": "Products by category",
     "report": "View reports",
-    "empty": "No data for this period yet."
+    "empty": "No data yet."
   },
   "newest": {
     "title": "New users"

@@ -174,3 +174,9 @@
 - Đã chọn (2026-12-21; giả định mock, chờ xác nhận): thêm quyền `products.export`, `purchase-orders.export` (Administrator, Manager) và `audit.export` (Administrator) cùng mẫu `users.export`, vì xuất CSV phải có quyền riêng (DG-17, PC-11) (đổi được sau).
 - Đã chọn (2026-12-21): cột `decimal` trong grid vẫn in chuỗi nguyên văn, không thêm dấu phân cách theo locale, vì DG-10 và AC-06 đòi `128.450` hiển thị chính xác và ở locale `vi` dấu chấm sẽ bị đọc thành hàng nghìn (đổi được sau).
 - Đã chọn (2026-12-21): overlay bo 8px qua `--radius-xl` vì V2-02 (control 4, card 6) cần một bậc riêng cho hộp thoại (đổi được sau).
+- Đã chọn: thông báo có trường tùy chọn `resourceId` (mock chỉ trả cho vai trò còn tìm được theo tên) vì nhật ký chỉ ghi mã nghiệp vụ, cần id để mở thẳng `/roles/<id>` (đổi được sau).
+- Đã chọn: donut "Thao tác theo loại" sắp giảm dần, giữ 5 lát lớn nhất và gộp phần còn lại vào "Khác" vì palette chart §3.1 chỉ có 6 slot; DS-10 đã thêm ngoại lệ tương ứng (đổi được sau).
+- Đã chọn: bảng số liệu và CSV của Báo cáo dùng khóa ISO (`YYYY-MM-DD` / `YYYY-MM`) cho nhóm thời gian vì nhãn "21/12" bị Excel hiểu sai; nhãn rút gọn chỉ dùng ở trục biểu đồ (đổi được sau).
+- Đã chọn: cột Đối tượng của Nhật ký link tới danh sách đã lọc theo mã (`?q=<mã>`), vai trò tới `/roles`, vì sự kiện nhật ký không mang id bản ghi (đổi được sau).
+- Đã chọn: "Đánh dấu tất cả đã đọc" ở chuông giữ menu mở tới khi có kết quả, thành công mới đóng, vì lỗi phải hiện ngay tại chỗ (đổi được sau).
+- Đã chọn: nút trong AlertDialog và GuardDialog cao 32px như `Button` chuẩn (trước 40px) vì dùng chung `buttonClasses`; `Select` có prop `valueLabel` để header hiện mã ngôn ngữ ở dưới 640px (đổi được sau).

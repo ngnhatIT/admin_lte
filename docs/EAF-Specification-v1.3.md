@@ -436,7 +436,7 @@ Mỗi component được tài liệu hóa theo: mục đích, anatomy, typed pro
 | DS-07 | Button: default/hover/pressed/focus/disabled/loading; loading giữ nguyên kích thước và chặn submit trùng | M | P0 |
 | DS-08 | Input luôn có label; helper/error liên kết qua ARIA; read-only cho đọc/sao chép, disabled cho không khả dụng | M | P0 |
 | DS-09 | Status chỉ dùng 5 sắc thái neutral/success/warning/danger/info, ánh xạ từ business status; không tự tạo màu | M | P0 |
-| DS-10 | Chart dùng palette categorical §3.1 theo thứ tự cố định (màu theo thực thể, không theo thứ hạng); có đơn vị, legend khi ≥2 series, tooltip khi hover, bảng/text thay thế, nhãn trực tiếp ở light mode; một trục Y (không dual-axis); không 3D | M | P1 |
+| DS-10 | Chart dùng palette categorical §3.1 theo thứ tự cố định (màu theo thực thể, không theo thứ hạng; ngoại lệ v1.5: donut có hơn 6 lát thì sắp giảm dần, giữ 5 lát lớn nhất và gộp "Khác", khi đó màu theo vị trí); có đơn vị, legend khi ≥2 series, tooltip khi hover, bảng/text thay thế, nhãn trực tiếp ở light mode; một trục Y (không dual-axis); không 3D | M | P1 |
 | DS-11 | Chỉ build component được dùng trong vertical slice; catalog trên Storybook (đề xuất) | S | P0 |
 
 | Nhóm | Catalog P0 | Ứng viên P1/P2 |

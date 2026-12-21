@@ -51,7 +51,7 @@
     "usersByMonth": "月別の新規ユーザー",
     "productsByCategory": "カテゴリ別の製品",
     "report": "レポートを見る",
-    "empty": "この期間のデータはまだありません。"
+    "empty": "データはまだありません。"
   },
   "newest": {
     "title": "新規ユーザー"

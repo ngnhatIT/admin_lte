@@ -51,7 +51,7 @@
     "usersByMonth": "Người dùng mới theo tháng",
     "productsByCategory": "Sản phẩm theo danh mục",
     "report": "Xem báo cáo",
-    "empty": "Chưa có số liệu trong kỳ này."
+    "empty": "Chưa có số liệu."
   },
   "newest": {
     "title": "Người dùng mới"
