@@ -12,6 +12,7 @@ import { AuditTimeline } from '@/modules/audit';
 import { RolePermissionList } from '@/modules/roles';
 import { isApiError } from '@/foundation/platform/api';
 import { useFlashNotice } from '@/foundation/platform/useFlashNotice';
+import { useToast } from '@/foundation/ui/feedback/Toast';
 import { useFormat } from '@/foundation/platform/i18n';
 import { Button } from '@/foundation/ui/action/Button';
 import { buttonClasses } from '@/foundation/ui/action/buttonStyles';
@@ -54,14 +55,18 @@ export default function UserDetailPage() {
   const navigate = useNavigate();
   const qc = useQueryClient();
   const { id = '' } = useParams();
-  const notice = useFlashNotice<'created' | 'updated'>();
+  const toast = useToast();
+  useFlashNotice<'created' | 'updated'>((n) =>
+    toast.show({ tone: 'success', title: t(`detail.notice.${n}`) }),
+  );
   const q = useUser(id);
   const [confirmOpen, setConfirmOpen] = useState(false);
   const [outcome, setOutcome] = useState<DeleteOutcome>(null);
   const [checking, setChecking] = useState(false);
   const [lockOpen, setLockOpen] = useState(false);
   const [statusBusy, setStatusBusy] = useState(false);
-  const [statusDone, setStatusDone] = useState<StatusAction | null>(null);
+  const statusDone = (a: StatusAction) =>
+    toast.show({ tone: 'success', title: t(`detail.status.${a}`) });
   const [statusFail, setStatusFail] = useState<DeleteOutcome>(null);
   const [statusNote, setStatusNote] = useState<'notDone' | 'checkFailed' | null>(null);
   const [deleting, setDeleting] = useState(false);
@@ -108,7 +113,6 @@ export default function UserDetailPage() {
     if (!u || busy) return;
     setStatusBusy(true);
     setStatusFail(null);
-    setStatusDone(null);
     setStatusNote(null);
     try {
       if (action === 'lock') {
@@ -121,7 +125,7 @@ export default function UserDetailPage() {
         await usersService.update(u.id, { status: 'active' }, u.version);
       }
       await qc.invalidateQueries({ queryKey: ['users'] });
-      setStatusDone(action);
+      statusDone(action);
     } catch (e) {
       setStatusFail({
         kind: isApiError(e) && e.outcome === 'unknown' ? 'unknown' : 'failed',
@@ -143,7 +147,7 @@ export default function UserDetailPage() {
       setStatusNote('checkFailed'); // vẫn chưa rõ kết quả: giữ khóa thao tác
     else {
       setStatusFail(null);
-      if (r === 'applied' && action) setStatusDone(action);
+      if (r === 'applied' && action) statusDone(action);
       else setStatusNote('notDone');
     }
     setChecking(false);
@@ -240,8 +244,6 @@ export default function UserDetailPage() {
               }
             />
 
-            {notice && <Alert tone="success">{t(`detail.notice.${notice}`)}</Alert>}
-            {statusDone && <Alert tone="success">{t(`detail.status.${statusDone}`)}</Alert>}
             {statusNote && (
               <Alert tone={statusNote === 'notDone' ? 'info' : 'warning'}>
                 {t(`detail.status.${statusNote}`)}

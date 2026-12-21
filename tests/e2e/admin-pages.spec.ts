@@ -95,7 +95,7 @@ test('Sản phẩm: tạo (SKU số 0 đầu, giá decimal chuỗi) → xem → 
   await page.getByLabel(/^SKU/).fill('00098765');
   await page.getByRole('button', { name: 'Lưu', exact: true }).click();
   await expect(page).toHaveURL(/\/products\/p\d+$/);
-  await expect(page.getByText('Đã tạo sản phẩm.')).toBeVisible();
+  await expect(page.getByText('Đã tạo sản phẩm.', { exact: true })).toBeVisible();
   await expect(page.locator('[data-record-code]')).toHaveText('00098765');
   await expect(
     page.locator('dl > div', { has: page.locator('dt', { hasText: /^Đơn giá$/ }) }).locator('dd'),
@@ -107,7 +107,7 @@ test('Sản phẩm: tạo (SKU số 0 đầu, giá decimal chuỗi) → xem → 
   await page.getByRole('link', { name: 'Sửa', exact: true }).click();
   await page.getByLabel(/^Tồn kho/).fill('12');
   await page.getByRole('button', { name: 'Lưu', exact: true }).click();
-  await expect(page.getByText('Đã lưu thay đổi.')).toBeVisible();
+  await expect(page.getByText('Đã lưu thay đổi.', { exact: true })).toBeVisible();
   await expect(
     page.locator('dl > div', { has: page.locator('dt', { hasText: /^Tồn kho$/ }) }).locator('dd'),
   ).toHaveText('12');
@@ -134,10 +134,10 @@ test('Chi tiết người dùng: khóa có xác nhận rồi mở khóa, trạng
   await expect(status).toHaveText('Hoạt động');
   await page.getByRole('button', { name: 'Khóa', exact: true }).click();
   await page.getByRole('alertdialog').getByRole('button', { name: 'Khóa người dùng' }).click();
-  await expect(page.getByText('Đã khóa người dùng.')).toBeVisible();
+  await expect(page.getByText('Đã khóa người dùng.', { exact: true })).toBeVisible();
   await expect(status).toHaveText('Đã khóa');
   await page.getByRole('button', { name: 'Mở khóa', exact: true }).click();
-  await expect(page.getByText('Đã mở khóa người dùng.')).toBeVisible();
+  await expect(page.getByText('Đã mở khóa người dùng.', { exact: true })).toBeVisible();
   await expect(status).toHaveText('Hoạt động');
 });
 
@@ -160,7 +160,7 @@ test('Nhật ký ghi lại thao tác thật: tạo sản phẩm xong thì thấy
   await page.getByLabel(/^Đơn giá/).fill('10');
   await page.getByLabel(/^Đơn vị tính/).fill('cái');
   await page.getByRole('button', { name: 'Lưu', exact: true }).click();
-  await expect(page.getByText('Đã tạo sản phẩm.')).toBeVisible();
+  await expect(page.getByText('Đã tạo sản phẩm.', { exact: true })).toBeVisible();
   await page
     .getByRole('navigation')
     .first()
@@ -204,7 +204,7 @@ test('Sản phẩm: nhân bản (FM-03) nạp dữ liệu nguồn, bỏ SKU; lư
   await expect(page.getByLabel(/^Tồn kho/)).toHaveValue('0');
   await page.getByLabel(/^SKU/).fill('00077777');
   await page.getByRole('button', { name: 'Lưu', exact: true }).click();
-  await expect(page.getByText('Đã tạo sản phẩm.')).toBeVisible();
+  await expect(page.getByText('Đã tạo sản phẩm.', { exact: true })).toBeVisible();
   await expect(page).toHaveURL(/\/products\/p\d+$/);
   expect(page.url()).not.toMatch(/\/products\/p1$/);
   // Tab nguồn (p1) được KeepAlive giữ ẩn trong DOM nên chỉ lấy mã đang hiện.

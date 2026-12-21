@@ -4,7 +4,7 @@ import { useMemo } from 'react';
 import { Plus } from 'lucide-react';
 import { Link } from 'react-router';
 import { useFlashNotice } from '@/foundation/platform/useFlashNotice';
-import { Alert } from '@/foundation/ui/feedback/Alert';
+import { useToast } from '@/foundation/ui/feedback/Toast';
 import { Authorized, useAuthorization } from '@/foundation/platform/auth';
 import { isMockMode } from '@/foundation/platform/mode';
 import { buttonClasses } from '@/foundation/ui/action/buttonStyles';
@@ -175,7 +175,8 @@ export default function ProductsListPage() {
       </Authorized>
     </>
   );
-  const notice = useFlashNotice<'deleted'>();
+  const toast = useToast();
+  useFlashNotice<'deleted'>((n) => toast.show({ tone: 'success', title: t(`detail.notice.${n}`) }));
   // Cùng một lời mời ở thanh công cụ và ở trạng thái rỗng (§2.2.2); không có quyền tạo thì không hiện.
   const createLink = can('products.create') ? (
     <Link to="/products/new" className={buttonClasses('primary', 'md', false)}>
@@ -186,7 +187,6 @@ export default function ProductsListPage() {
   return (
     <div className="flex flex-col gap-4">
       <h1 className="text-text text-xl font-semibold">{t('title')}</h1>
-      {notice && <Alert tone="success">{t(`detail.notice.${notice}`)}</Alert>}
       <BulkOutcome bulk={bulk} t={(k, o) => t(k, o ?? {})} />
       <DataGrid<Product>
         gridId="products"

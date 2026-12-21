@@ -5,7 +5,7 @@ import { useQuery } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
 import { Authorized, useSession } from '@/foundation/platform/auth';
 import { useFlashNotice } from '@/foundation/platform/useFlashNotice';
-import { Alert } from '@/foundation/ui/feedback/Alert';
+import { useToast } from '@/foundation/ui/feedback/Toast';
 import { buttonClasses } from '@/foundation/ui/action/buttonStyles';
 import { LoadState } from '@/foundation/templates';
 import { rolesService } from '../../api/roles.service';
@@ -15,7 +15,8 @@ export default function RolesPage() {
   const { session } = useSession();
   const q = useQuery({ queryKey: ['roles'], queryFn: ({ signal }) => rolesService.matrix(signal) });
   const mine = session?.user.role;
-  const notice = useFlashNotice<'deleted'>();
+  const toast = useToast();
+  useFlashNotice<'deleted'>((n) => toast.show({ tone: 'success', title: t(`detail.notice.${n}`) }));
 
   return (
     <div className="flex min-w-0 flex-col gap-4">
@@ -30,7 +31,6 @@ export default function RolesPage() {
           )}
         </Authorized>
       </div>
-      {notice && <Alert tone="success">{t(`detail.notice.${notice}`)}</Alert>}
       <LoadState ns="roles" loading={q.isPending} error={q.error} onRetry={() => void q.refetch()}>
         {q.data && (
           <div

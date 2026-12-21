@@ -72,7 +72,7 @@ test('P0-4: khóa người dùng chưa rõ kết quả → khóa Khóa/Xóa; Ki�
   );
   await page.keyboard.press('Escape');
   await page.getByRole('button', { name: 'Kiểm tra lại' }).click();
-  await expect(page.getByText('Đã khóa người dùng.')).toBeVisible();
+  await expect(page.getByText('Đã khóa người dùng.', { exact: true })).toBeVisible();
   expect(patches.length).toBe(1);
 });
 

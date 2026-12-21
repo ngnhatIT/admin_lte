@@ -58,7 +58,7 @@ test('luồng đầy đủ: tạo → xem → sửa → nhân bản → xóa (AC
     birth: '1990-03-05',
   });
   await page.getByRole('button', { name: 'Lưu' }).dblclick(); // AC-08 trên form thật
-  await expect(page.getByText('Đã tạo người dùng.')).toBeVisible();
+  await expect(page.getByText('Đã tạo người dùng.', { exact: true })).toBeVisible();
   expect(posts).toHaveLength(1);
   await expect(page).toHaveURL(/\/users\/u\d+$/);
   await expect(page.locator('[data-record-code]')).toHaveText('0000555555');
@@ -72,7 +72,7 @@ test('luồng đầy đủ: tạo → xem → sửa → nhân bản → xóa (AC
   await expect(page.getByRole('button', { name: 'Lưu' })).toBeDisabled(); // chưa dirty
   await fillForm(page, { name: '田中 Đã Sửa', credit: '0.500' });
   await page.getByRole('button', { name: 'Lưu' }).click();
-  await expect(page.getByText('Đã lưu thay đổi.')).toBeVisible();
+  await expect(page.getByText('Đã lưu thay đổi.', { exact: true })).toBeVisible();
   await expect(page.getByRole('heading', { level: 1 })).toHaveText('田中 Đã Sửa');
   await expect(detailRow(page, 'Hạn mức')).toHaveText('0.500');
   await expect(page.locator('[data-record-code]')).toHaveText('0000555555');
@@ -87,7 +87,7 @@ test('luồng đầy đủ: tạo → xem → sửa → nhân bản → xóa (AC
   await expect(page.getByText('Sao chép từ người dùng 0000555555')).toBeVisible();
   await fillForm(page, { code: '0000555556', email: 'copy@eaf-demo.vn' });
   await page.getByRole('button', { name: 'Lưu' }).click();
-  await expect(page.getByText('Đã tạo người dùng.')).toBeVisible();
+  await expect(page.getByText('Đã tạo người dùng.', { exact: true })).toBeVisible();
   expect(page.url()).not.toBe(createdUrl);
 
   // Xóa: gõ mã để xác nhận (UX-03), xong về danh sách
@@ -111,7 +111,7 @@ test('AC-07 trên form thật: mã trùng → lỗi gắn đúng field, giữ dr
   await expect(page.getByLabel(/^Họ tên/)).toHaveValue('Người Mới');
   await fillForm(page, { code: '0000888888' });
   await page.getByRole('button', { name: 'Lưu' }).click();
-  await expect(page.getByText('Đã tạo người dùng.')).toBeVisible();
+  await expect(page.getByText('Đã tạo người dùng.', { exact: true })).toBeVisible();
 });
 
 test('AC-09 trên form thật: timeout sau commit → unknown outcome, "Kiểm tra lại" xác định đúng kết quả', async ({
@@ -141,7 +141,7 @@ test('AC-09 trên form thật: timeout sau commit → unknown outcome, "Kiểm t
     ),
   );
   await page.getByRole('button', { name: 'Kiểm tra lại' }).click();
-  await expect(page.getByText('Đã tạo người dùng.')).toBeVisible();
+  await expect(page.getByText('Đã tạo người dùng.', { exact: true })).toBeVisible();
   expect(posts).toHaveLength(1);
 });
 
@@ -177,7 +177,7 @@ test('Conflict: hiện bản gốc / của bạn / mới nhất; "Lưu đè" ch�
   await expect(panel.getByRole('row', { name: /Họ tên.*Tên của tôi/ })).toBeVisible();
   await expect(panel.getByRole('row', { name: /Phòng ban.*Kế toán/ })).toBeVisible();
   await panel.getByRole('button', { name: 'Lưu đè bằng bản của tôi' }).click();
-  await expect(page.getByText('Đã lưu thay đổi.')).toBeVisible();
+  await expect(page.getByText('Đã lưu thay đổi.', { exact: true })).toBeVisible();
   await expect(page.getByRole('heading', { level: 1 })).toHaveText('Tên của tôi');
   await expect(detailRow(page, 'Phòng ban')).toHaveText('Kế toán'); // thay đổi của người kia vẫn còn
 });

@@ -5,6 +5,7 @@ import { useTranslation } from 'react-i18next';
 import { Link, useNavigate, useParams } from 'react-router';
 import { isApiError } from '@/foundation/platform/api';
 import { useFlashNotice } from '@/foundation/platform/useFlashNotice';
+import { useToast } from '@/foundation/ui/feedback/Toast';
 import { Button } from '@/foundation/ui/action/Button';
 import { OutcomeBanner } from '@/foundation/ui/feedback/OutcomeBanner';
 import { AlertDialog } from '@/foundation/ui/overlay/AlertDialog';
@@ -29,7 +30,10 @@ export default function ProductDetailPage() {
   const { t } = useTranslation('products');
   const fmt = useFormat();
   const { id = '' } = useParams();
-  const notice = useFlashNotice<'created' | 'updated'>();
+  const toast = useToast();
+  useFlashNotice<'created' | 'updated'>((n) =>
+    toast.show({ tone: 'success', title: t(`detail.notice.${n}`) }),
+  );
   const q = useQuery({
     queryKey: ['products', id],
     queryFn: ({ signal }) => productsService.get(id, signal),
@@ -135,7 +139,6 @@ export default function ProductDetailPage() {
                 </>
               }
             />
-            {notice && <Alert tone="success">{t(`detail.notice.${notice}`)}</Alert>}
             {outcome?.kind === 'failed' && (
               <Alert tone="danger" title={t('detail.deleteFailedTitle')}>
                 {t('detail.deleteFailedBody')}

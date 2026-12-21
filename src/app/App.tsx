@@ -28,6 +28,7 @@ import {
 import { Button } from '@/foundation/ui/action/Button';
 import { Spinner } from '@/foundation/ui/display/Spinner';
 import { ErrorState } from '@/foundation/ui/feedback/ErrorState';
+import { ToastProvider } from '@/foundation/ui/feedback/Toast';
 import { manifests } from './modules';
 import { isMockMode } from './mode';
 import { queryClient } from './queryClient';
@@ -58,6 +59,7 @@ function usePermitted(permission?: string) {
 
 function Authenticated({ session, onSignOut }: { session: SessionInfo; onSignOut: () => void }) {
   const { t } = useTranslation('auth');
+  const { t: tc } = useTranslation('common');
   // Sắp xếp để đổi thứ tự quyền không bị coi là đổi quyền (P0-5).
   setGridStorageScope(session.user.id); // P2: pref/view của grid theo người dùng
   const permKey = [...session.permissions].sort().join('|');
@@ -154,7 +156,10 @@ function Authenticated({ session, onSignOut }: { session: SessionInfo; onSignOut
   return (
     <QuickActionsProvider actions={registry.quickActions}>
       <ShellCtx.Provider value={shellProps}>
-        <RouterProvider router={router} />
+        {/* UX-06, UX-09: xác nhận ngắn (đã lưu, đã xóa…) hiện bằng toast, một chỗ cho cả app. */}
+        <ToastProvider closeLabel={tc('action.close')} regionLabel={tc('toast.region')}>
+          <RouterProvider router={router} />
+        </ToastProvider>
       </ShellCtx.Provider>
     </QuickActionsProvider>
   );

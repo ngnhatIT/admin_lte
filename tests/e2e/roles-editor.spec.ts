@@ -62,7 +62,7 @@ test('luồng đầy đủ: tạo → ma trận → gán cho người dùng → 
     .getByRole('checkbox', { name: 'Sửa' })
     .click();
   await page.getByRole('button', { name: 'Lưu' }).click();
-  await expect(page.getByText('Đã tạo vai trò.')).toBeVisible();
+  await expect(page.getByText('Đã tạo vai trò.', { exact: true })).toBeVisible();
   await expect(page).toHaveURL(/\/roles\/custom-1$/);
   expect(
     (await new AxeBuilder({ page }).analyze()).violations.filter((v) =>
