@@ -74,7 +74,7 @@ export function LoginPage({ onSubmit, showMockBadge, notice }: LoginPageProps) {
             {failure.kind === 'invalid' ? t('login.invalid') : t('login.system')}
             {failure.kind === 'system' && failure.reference && (
               <span className="block">
-                {t('login.reference')}: {failure.reference}
+                {t('login.reference')}: <code className="font-mono">{failure.reference}</code>
               </span>
             )}
           </Alert>

@@ -203,7 +203,7 @@ export function AppShell({
               />
               <RD.Close
                 aria-label={t('nav.close')}
-                className="text-sidebar-fg-muted hover:bg-sidebar-hover absolute top-2.5 right-3 inline-flex size-9 items-center justify-center rounded-lg"
+                className="text-sidebar-fg-muted hover:bg-sidebar-hover focus-visible:outline-focus-on-dark absolute top-2.5 right-3 inline-flex size-9 items-center justify-center rounded-lg"
               >
                 <X aria-hidden className="size-5" />
               </RD.Close>

@@ -1,4 +1,4 @@
-import { useState, type FormEvent } from 'react';
+import { useEffect, useRef, useState, type FormEvent } from 'react';
 import { Link } from 'react-router';
 import { useTranslation } from 'react-i18next';
 import { isApiError } from '../platform/api';
@@ -20,6 +20,11 @@ export function ForgotPasswordPage({ onSubmit, showMockBadge }: ForgotPasswordPa
   const [busy, setBusy] = useState(false);
   const [sent, setSent] = useState(false);
   const [failure, setFailure] = useState<{ reference?: string } | null>(null);
+  // Form biến mất sau khi gửi: đưa focus tới link quay lại để bàn phím và screen reader không rơi về <body>.
+  const backRef = useRef<HTMLAnchorElement>(null);
+  useEffect(() => {
+    if (sent) backRef.current?.focus();
+  }, [sent]);
 
   async function submit(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
@@ -43,7 +48,7 @@ export function ForgotPasswordPage({ onSubmit, showMockBadge }: ForgotPasswordPa
   }
 
   const back = (
-    <Link to="/" className="text-primary-text self-center text-sm hover:underline">
+    <Link ref={backRef} to="/" className="text-primary-text self-center text-sm hover:underline">
       {t('forgot.back')}
     </Link>
   );

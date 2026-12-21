@@ -5,6 +5,8 @@ import { useNavigate } from 'react-router';
 import { useHotkey } from '../platform/hotkeys';
 import type { NavSection } from '../platform/registry';
 import { leaves, normalize as norm } from './navFilter';
+import clsx from 'clsx';
+import { controlHeight, fieldControlClasses } from '../ui/input/controlStyles';
 import { overlayCls } from '../ui/overlay/styles';
 import { useReturnFocus } from '../ui/overlay/useReturnFocus';
 
@@ -58,6 +60,11 @@ export function CommandPalette({
     return [...extra, ...pages].filter((i) => !seen.has(i.to) && seen.add(i.to));
   }, [navigation, extra, t]);
   const shown = items.filter((i) => norm(i.label).includes(norm(q.trim())));
+  // Mục đang chọn bằng mũi tên phải luôn nằm trong vùng nhìn thấy của danh sách cuộn.
+  const move = (n: number) => {
+    setActive(n);
+    document.getElementById(`${listId}-${n}`)?.scrollIntoView({ block: 'nearest' });
+  };
   const go = (to: string) => {
     close();
     void navigate(to);
@@ -102,13 +109,13 @@ export function CommandPalette({
                 onChange={(e) => (setQ(e.target.value), setActive(0))}
                 onKeyDown={(e) => {
                   if (e.nativeEvent.isComposing) return;
-                  if (e.key === 'ArrowDown') setActive(Math.min(active + 1, shown.length - 1));
-                  else if (e.key === 'ArrowUp') setActive(Math.max(active - 1, 0));
+                  if (e.key === 'ArrowDown') move(Math.min(active + 1, shown.length - 1));
+                  else if (e.key === 'ArrowUp') move(Math.max(active - 1, 0));
                   else if (e.key === 'Enter' && shown[active]) go(shown[active].to);
                   else return;
                   e.preventDefault();
                 }}
-                className="border-control-border bg-surface min-h-10 rounded-lg border px-3 text-sm"
+                className={clsx(fieldControlClasses(false), controlHeight.lg, 'shrink-0')}
               />
               <ul
                 id={listId}

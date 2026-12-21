@@ -292,8 +292,8 @@ export function DataGrid<Row>({
             onClick={() =>
               downloadCsv(exportAs.filename, toCsv(grid.rows, visible, exportAs.watermark))
             }
+            leadingIcon={<Download aria-hidden className="size-4" />}
           >
-            <Download aria-hidden className="size-4" />
             {t('export')}
           </Button>
         )}
@@ -370,7 +370,7 @@ export function DataGrid<Row>({
                           onClick={() => cycleSort(c.id)}
                           title={t('sortBy', { column: c.header })}
                           className={clsx(
-                            'inline-flex items-center gap-1 rounded-sm font-medium',
+                            'hover:text-primary-text inline-flex items-center gap-1 rounded-sm font-medium',
                             a === 'right' && 'flex-row-reverse',
                           )}
                         >
@@ -495,49 +495,54 @@ export function DataGrid<Row>({
         </div>
       </div>
 
-      <nav aria-label={t('pagination')} className="flex flex-wrap items-end justify-between gap-3">
-        <p className="text-text-secondary py-1.5 text-sm" aria-live="polite">
-          {t('range', { from, to, total: grid.totalCount })}
-        </p>
-        <div className="flex flex-wrap items-end gap-3">
-          <Select
-            label={t('pageSize')}
-            className="w-40"
-            value={String(query.pageSize)}
-            onValueChange={(v) => grid.setPageSize(Number(v) as PageSize)}
-            options={PAGE_SIZES.map((n) => ({ value: String(n), label: String(n) }))}
-          />
-          <div className="flex items-center gap-1">
-            <IconButton
-              label={t('first')}
-              icon={<ChevronsLeft aria-hidden className="size-4" />}
-              aria-disabled={query.page <= 1 || undefined}
-              onClick={() => !(query.page <= 1) && grid.setPage(1)}
+      {grid.error == null && (
+        <nav
+          aria-label={t('pagination')}
+          className="flex flex-wrap items-end justify-between gap-3"
+        >
+          <p className="text-text-secondary py-1.5 text-sm" aria-live="polite">
+            {t('range', { from, to, total: grid.totalCount })}
+          </p>
+          <div className="flex flex-wrap items-end gap-3">
+            <Select
+              label={t('pageSize')}
+              className="w-40"
+              value={String(query.pageSize)}
+              onValueChange={(v) => grid.setPageSize(Number(v) as PageSize)}
+              options={PAGE_SIZES.map((n) => ({ value: String(n), label: String(n) }))}
             />
-            <IconButton
-              label={t('prev')}
-              icon={<ChevronLeft aria-hidden className="size-4" />}
-              aria-disabled={query.page <= 1 || undefined}
-              onClick={() => !(query.page <= 1) && grid.setPage(query.page - 1)}
-            />
-            <span className="text-text px-2 text-sm leading-8">
-              {t('pageOf', { page: query.page, pages })}
-            </span>
-            <IconButton
-              label={t('next')}
-              icon={<ChevronRight aria-hidden className="size-4" />}
-              aria-disabled={query.page >= pages || undefined}
-              onClick={() => !(query.page >= pages) && grid.setPage(query.page + 1)}
-            />
-            <IconButton
-              label={t('last')}
-              icon={<ChevronsRight aria-hidden className="size-4" />}
-              aria-disabled={query.page >= pages || undefined}
-              onClick={() => !(query.page >= pages) && grid.setPage(pages)}
-            />
+            <div className="flex items-center gap-1">
+              <IconButton
+                label={t('first')}
+                icon={<ChevronsLeft aria-hidden className="size-4" />}
+                aria-disabled={query.page <= 1 || undefined}
+                onClick={() => !(query.page <= 1) && grid.setPage(1)}
+              />
+              <IconButton
+                label={t('prev')}
+                icon={<ChevronLeft aria-hidden className="size-4" />}
+                aria-disabled={query.page <= 1 || undefined}
+                onClick={() => !(query.page <= 1) && grid.setPage(query.page - 1)}
+              />
+              <span className="text-text px-2 text-sm leading-8">
+                {t('pageOf', { page: query.page, pages })}
+              </span>
+              <IconButton
+                label={t('next')}
+                icon={<ChevronRight aria-hidden className="size-4" />}
+                aria-disabled={query.page >= pages || undefined}
+                onClick={() => !(query.page >= pages) && grid.setPage(query.page + 1)}
+              />
+              <IconButton
+                label={t('last')}
+                icon={<ChevronsRight aria-hidden className="size-4" />}
+                aria-disabled={query.page >= pages || undefined}
+                onClick={() => !(query.page >= pages) && grid.setPage(pages)}
+              />
+            </div>
           </div>
-        </div>
-      </nav>
+        </nav>
+      )}
     </section>
   );
 }
@@ -574,6 +579,10 @@ function ColumnsMenu<Row>({
     <div
       ref={root}
       className="relative"
+      // Focus rời khỏi menu (Tab ra ngoài) thì đóng; panel có tabIndex=-1 để bấm vào vùng trống không bị coi là rời.
+      onBlur={(e) => {
+        if (!e.currentTarget.contains(e.relatedTarget)) setOpen(false);
+      }}
       onKeyDown={(e) => {
         if (e.key === 'Escape' && open) {
           setOpen(false);
@@ -595,7 +604,8 @@ function ColumnsMenu<Row>({
           id={panelId}
           role="group"
           aria-label={t('columns')}
-          className="bg-surface border-border absolute right-0 z-20 mt-1 flex w-64 flex-col gap-2 rounded-lg border p-3 shadow-md"
+          tabIndex={-1}
+          className="bg-surface border-border absolute right-0 z-20 mt-1 flex max-h-80 w-64 flex-col gap-2 overflow-y-auto rounded-lg border p-3 shadow-md max-sm:fixed max-sm:inset-x-4 max-sm:w-auto"
         >
           {columns.map((c) => (
             <Checkbox
