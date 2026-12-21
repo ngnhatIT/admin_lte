@@ -1,14 +1,14 @@
 # Enterprise Admin Foundation (EAF)
-## Đặc tả hợp nhất — v1.5 Draft
+## Đặc tả hợp nhất — v1.6 Draft
 
 | Thuộc tính | Giá trị |
 |---|---|
 | Mã tài liệu | EAF-SPEC |
-| Phiên bản | 1.5 Draft |
+| Phiên bản | 1.6 Draft |
 | Ngày | 2026-12-21 |
 | Trạng thái | Draft — chờ phê duyệt |
 | Phạm vi | Frontend foundation; reference app đã dựng trên mock (xem §1.3.1), chưa nối backend thật |
-| Thay thế | v1.4 Draft (2026-12-20). Tên file giữ `EAF-Specification-v1.3.md` để không gãy liên kết |
+| Thay thế | v1.5 Draft (2026-12-21). Tên file giữ `EAF-Specification-v1.3.md` để không gãy liên kết |
 | Ngôn ngữ chuẩn | Tiếng Việt; thuật ngữ kỹ thuật giữ nguyên tiếng Anh |
 
 ### Lịch sử phiên bản
@@ -21,6 +21,7 @@
 | 1.3 Draft | 2026-12-18 | — | Nguyên tắc chống UI/UX dư thừa và checklist rà soát; quy tắc độ rộng vùng nội dung; xem Phụ lục E |
 | 1.4 Draft | 2026-12-20 | — | Nhận diện V2 kiểu AdminLTE thay "sổ sách" (§3.0); nới UX-17 và checklist §2.2.5; header được có ô tìm kiếm (SH-02). Lý do: người dùng chọn phương án A (nới mạnh) sau phản hồi "EAF quá sơ sài"; xem `docs/superpowers/specs/2026-12-20-eaf-v2-adminlte-redesign-design.md` |
 | 1.5 Draft | 2026-12-21 | — | Gỡ mâu thuẫn nội tại: §3.1 đồng bộ với `tokens.json` và §3.0; phạm vi reference app theo thực tế; checklist §2.2.5 và AC-34 viết lại theo v1.4; baseline heap RES-01/AC-18; yêu cầu RA-01…RA-08 và AC-36…AC-40 cho phần P1 đã dựng; xem Phụ lục F |
+| 1.6 Draft | 2026-12-21 | — | Giao diện mềm hơn theo yêu cầu chủ dự án: V2-02 đổi thang bo góc 6/10/14 và bóng tỏa nhẹ; thêm V2-08 (chuyển trạng thái êm); V2-01 ô số thành Card với ô icon màu |
 
 ### Phê duyệt
 
@@ -342,13 +343,14 @@ Mục tiêu: màn quản trị "đầy" và giàu thông tin theo tinh thần Ad
 
 | # | Quy tắc |
 |---|---|
-| V2-01 | Sidebar tối, vùng nội dung sáng (dark mode: cả hai tối, sidebar tối hơn). Một màu thương hiệu (xanh ngọc) cho hành động chính; màu solid khác chỉ dùng cho ô số, biểu đồ, badge trạng thái. |
-| V2-02 | Nội dung đặt trong Card (viền 1px + bóng nhẹ, bo 6px); control bo 4px; không nút viên thuốc trừ badge đếm. |
+| V2-01 | Sidebar tối, vùng nội dung sáng (dark mode: cả hai tối, sidebar tối hơn). Một màu thương hiệu (xanh ngọc) cho hành động chính; màu solid khác chỉ dùng cho ô icon của ô số, biểu đồ, badge trạng thái (ô số tự nó là Card nền surface, v1.6). |
+| V2-02 | Nội dung đặt trong Card (viền 1px + bóng tỏa nhẹ, bo 10px); control bo 6px; lớp nổi (dialog, drawer) bo 14px; không nút viên thuốc trừ badge đếm. |
 | V2-03 | Icon được dùng rộng rãi ở menu, ô số, header card, timeline; mỗi icon phải cùng nghĩa với chữ bên cạnh, không icon đứng một mình thiếu accessible name. |
 | V2-04 | Không gradient, không hình minh họa, không ảnh nền, không animation khi mở trang. |
 | V2-05 | Dashboard và trang chi tiết được phép nhiều khối song song, nhưng mỗi khối phải hiện dữ liệu thật của mock; không khối giữ chỗ, không số liệu bịa. |
 | V2-06 | Thông tin không lặp ở hai chỗ trên cùng màn trừ ngoại lệ đã ghi (R-01); không nút người dùng không có quyền (R-06). Checklist đầy đủ ở §2.2.5. |
 | V2-07 | Giữ: phông chữ hệ thống, số trong bảng tabular-nums; trạng thái bản ghi có icon + chữ (DS-02); nhãn MOCK DATA màu vàng nâu. |
+| V2-08 | Chuyển trạng thái êm: màu nền, viền, chữ, bóng của control đổi trong 150ms; lớp nổi hiện dần 140ms. Chỉ để đáp lại thao tác của người dùng, tắt khi `prefers-reduced-motion: reduce`; vẫn không animation khi mở trang (V2-04). |
 
 ### 3.1 Token
 
@@ -413,7 +415,7 @@ Kiểm contrast tự động chỉ tính trên cặp màu tĩnh bằng công th�
 
 Font: phông chữ hệ thống cho mọi locale (V2-07), gồm fallback CJK của hệ điều hành (Hiragino Sans, Yu Gothic, Meiryo); phông monospace hệ thống cho dữ liệu kỹ thuật. Không tải web font. Weight 400/500/600. Số dùng tabular figures, căn phải.
 
-**Thang khác**: spacing 4/8/12/16/20/24/32/40/48/64; radius 4 (control), 6 (card/grid), 8 (overlay), full (avatar, badge đếm) theo V2-02; elevation 0 (surface), 1 (dropdown), 2 (modal); motion 100–220ms và tôn trọng `prefers-reduced-motion`; icon Lucide 12/16/20/24/32/48, icon-only phải có accessible name; chiều cao control 28/32/36/44; pointer target ≥24 CSS px hoặc ngoại lệ hợp lệ theo WCAG 2.5.8.
+**Thang khác**: spacing 4/8/12/16/20/24/32/40/48/64; radius 6 (control), 10 (card/grid), 14 (overlay), full (avatar, badge đếm) theo V2-02; elevation 0 (surface), 1 (dropdown), 2 (modal); motion 100–220ms và tôn trọng `prefers-reduced-motion`; icon Lucide 12/16/20/24/32/48, icon-only phải có accessible name; chiều cao control 28/32/36/44; pointer target ≥24 CSS px hoặc ngoại lệ hợp lệ theo WCAG 2.5.8.
 
 | ID | Requirement | Class | Pri |
 |---|---|---|---|
@@ -1052,3 +1054,11 @@ Mọi mục dưới đây là gỡ mâu thuẫn hoặc ghi lại điều đã d�
 | 9 | PC-31 nêu rõ trường lọc, liên kết tới bản ghi và quyền xuất của nhật ký | Trước đó không có gì để kiểm màn Nhật ký | PC-31 |
 
 Chưa đổi và vẫn mở: D-01 … D-11. Palette chart chưa được validator chạy lại trên nền v2 (gắn D-07).
+
+### Thay đổi v1.6 (so với v1.5)
+
+| # | Thay đổi | Lý do | Chỗ sửa |
+|---|---|---|---|
+| 1 | Thang bo góc 4/6/8 → 6/10/14; bóng card và lớp nổi tỏa rộng, nhạt hơn | Chủ dự án yêu cầu giao diện mềm mại hơn | V2-02, §3.1 |
+| 2 | Thêm V2-08: chuyển trạng thái 150ms, lớp nổi hiện dần 140ms, tôn trọng reduced motion | Như trên; không trái V2-04 vì chỉ đáp lại thao tác | §3.0 |
+| 3 | Ô số: nền Card, màu solid chỉ còn ở ô icon | Khối màu đặc là phần gắt nhất của màn Tổng quan | V2-01 |
