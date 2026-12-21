@@ -95,6 +95,8 @@ export function PurchaseOrderForm({ mode, initial, order }: Props) {
   const { form } = f;
   // Chắc chắn chưa lưu: lần gửi lại dùng khóa mới (khóa cũ có thể đã được server ghi nhớ).
   useEffect(() => {
+    // Khóa ngẫu nhiên không sinh được trong render (hàm không thuần) nên đặt trong effect.
+    // eslint-disable-next-line react-hooks/set-state-in-effect
     if (f.notSaved && mode !== 'edit') setCreateKey(crypto.randomUUID());
   }, [f.notSaved, mode]);
   const lines = useFieldArray({ control: form.control, name: 'lines' });

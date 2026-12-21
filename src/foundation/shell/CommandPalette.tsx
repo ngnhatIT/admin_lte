@@ -42,13 +42,13 @@ export function CommandPalette({
   const listId = useId();
   const returnFocus = useReturnFocus(mode !== null, false);
 
-  useHotkey('mod+k', () => (mode === 'palette' ? close() : setMode('palette'), true));
   // Dọn khi đóng để lần mở sau (phím tắt hoặc nút header) bắt đầu từ ô trống.
   const close = () => {
     setMode(null);
     setQ('');
     setActive(0);
   };
+  useHotkey('mod+k', () => (mode === 'palette' ? close() : setMode('palette'), true));
   useHotkey('?', () => (setMode('help'), true));
 
   const items = useMemo(() => {

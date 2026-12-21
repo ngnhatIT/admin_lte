@@ -12,6 +12,8 @@ export function useFlashNotice<T extends string>(): T | undefined {
   const [notice, setNotice] = useState(incoming);
   useEffect(() => {
     if (!incoming) return;
+    // Đồng bộ từ history của router (hệ ngoài React) rồi xóa state ngay bên dưới.
+    // eslint-disable-next-line react-hooks/set-state-in-effect
     setNotice(incoming);
     void navigate(`${location.pathname}${location.search}`, { replace: true, state: null });
     // chỉ phản ứng khi điều hướng mới mang thông báo

@@ -62,7 +62,7 @@ const listeners = new Set<() => void>();
 const cache = new Map<string, { raw: string | null; state: State }>();
 
 function read(userId: string): State {
-  let raw: string | null = null;
+  let raw: string | null;
   try {
     raw = localStorage.getItem(storageKey(userId));
   } catch {

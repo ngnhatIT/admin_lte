@@ -228,7 +228,7 @@ export function useWorkspace({
       const { scopeId, proceed, cancel } = guard;
       setGuard(null);
       setSaving(true);
-      let ok = false;
+      let ok: boolean;
       try {
         ok = (await store.get(scopeId)?.save?.()) ?? false;
       } finally {

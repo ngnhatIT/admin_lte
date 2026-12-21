@@ -6,3 +6,6 @@ test-results
 storybook-static
 .vitest
 *.tsbuildinfo
+
+# worktree của sub-agent
+.claude/worktrees/

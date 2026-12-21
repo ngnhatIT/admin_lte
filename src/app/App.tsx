@@ -113,6 +113,8 @@ function Authenticated({ session, onSignOut }: { session: SessionInfo; onSignOut
     const all = buildRegistry(
       manifests,
       { can: () => true, isFeatureEnabled: () => true },
+      // Ref chỉ được đọc khi guard chạy lúc điều hướng, không phải trong render (P0-5: router không dựng lại khi quyền đổi).
+      // eslint-disable-next-line react-hooks/refs
       {
         forbidden: Forbidden,
         errorElement: <RouteError />,
