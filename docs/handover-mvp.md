@@ -105,3 +105,8 @@ Bảng §1 và §2 ở trên đúng tại revision `f14fc7a`. Sau đó giao di�
 - Rà R-01…R-10 lần 2 (`docs/evidence/step-24/redundancy-review.md`): AC-34 đạt theo checklist, Settings là lệch có chủ đích; AC-27 vẫn BLOCKED. Thêm Ctrl/Cmd+Enter xác nhận trong AlertDialog, xóa sản phẩm.
 - Kiểm tra gần nhất: 214 unit, 621 E2E pass và 3 skip (Chromium + WebKit). Các AC ở §2 chưa được chạy lại từng cái; bảng đó không còn là bằng chứng đầy đủ cho revision hiện tại.
 - Quyền mới và dữ liệu mới (`products.create`, `roles.read`, `audit.read`, trường `unit`/`description`/`updatedAt` của Product) là giả định mock, chưa có openapi (D-03).
+
+## 7. Cập nhật 2026-12-21 (Bước 39, nhánh `mvp-polish`)
+
+- Spec lên v1.5 (Phụ lục F). AC-18 đổi tiêu chí baseline (sau 30 chu kỳ làm nóng); số đo cũ (+4–8%) khớp tiêu chí mới nhưng **chưa chạy lại**, nên chưa đổi thành PASS. AC-34 theo checklist mới, chưa rà lại. AC-36…AC-40 mới, NOT RUN.
+- Mọi thay đổi của Bước 34–39 và 4 đợt sửa rà soát **chưa qua** typecheck, lint, unit, E2E, build. Bảng §1 và §2 không phải bằng chứng cho revision hiện tại.

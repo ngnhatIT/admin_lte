@@ -58,6 +58,7 @@ export const usersManifest: ModuleManifest = {
     'users.delete',
     'users.lock',
     'users.assign-role',
+    'users.export',
   ],
   locales: { vi, ja, en },
 };

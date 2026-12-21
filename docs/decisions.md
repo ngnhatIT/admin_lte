@@ -180,3 +180,9 @@
 - Đã chọn: cột Đối tượng của Nhật ký link tới danh sách đã lọc theo mã (`?q=<mã>`), vai trò tới `/roles`, vì sự kiện nhật ký không mang id bản ghi (đổi được sau).
 - Đã chọn: "Đánh dấu tất cả đã đọc" ở chuông giữ menu mở tới khi có kết quả, thành công mới đóng, vì lỗi phải hiện ngay tại chỗ (đổi được sau).
 - Đã chọn: nút trong AlertDialog và GuardDialog cao 32px như `Button` chuẩn (trước 40px) vì dùng chung `buttonClasses`; `Select` có prop `valueLabel` để header hiện mã ngôn ngữ ở dưới 640px (đổi được sau).
+- Đã chọn: loại shortcut của đơn mua hàng là `purchase-orders` (trùng đoạn đầu route và tiền tố quyền) vì `shortcutPath` ra đúng `/purchase-orders/:id` mà không cần bảng ánh xạ, storage giữ version 1 nên dữ liệu cũ không vỡ (đổi được sau).
+- Đã chọn: mock `/lookup` nhận `refs=<loại>:<id>` với `<loại>` là tiền tố quyền đọc (`<loại>.read`), nhãn đơn mua hàng là số đơn vì RA-04 chỉ lưu loại + ID và backend lọc theo quyền từng loại (đổi được sau).
+- Đã chọn: xuất CSV của Products/PO/Nhật ký chạy phía client trên trang hiện tại, chỉ ẩn/hiện nút theo quyền export, vì chưa có endpoint export; khi có backend thì quyền phải kiểm ở server (đổi được sau).
+- Đã chọn: nhân bản sản phẩm sao chép mọi field trừ SKU vì SKU là định danh duy nhất (FM-03) (đổi được sau).
+- Đã chọn: chi tiết Users gom Nhân bản và Xóa vào menu "Thao tác khác", giữ Sửa và Khóa/Mở khóa ở đầu trang vì R-06; nhãn không dùng "Thêm" để khỏi lẫn với "Thêm người dùng" (đổi được sau).
+- Đã chọn: đơn giá ở chi tiết PO vẫn hiện bằng `fmt.number` (giữ đủ 3 chữ số thập phân) vì `fmt.currency` làm tròn về 2 chữ số theo mã tiền tệ (đổi được sau khi formatter giữ được số lẻ).
