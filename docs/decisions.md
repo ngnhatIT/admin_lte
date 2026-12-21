@@ -186,3 +186,5 @@
 - Đã chọn: nhân bản sản phẩm sao chép mọi field trừ SKU vì SKU là định danh duy nhất (FM-03) (đổi được sau).
 - Đã chọn: chi tiết Users gom Nhân bản và Xóa vào menu "Thao tác khác", giữ Sửa và Khóa/Mở khóa ở đầu trang vì R-06; nhãn không dùng "Thêm" để khỏi lẫn với "Thêm người dùng" (đổi được sau).
 - Đã chọn: đơn giá ở chi tiết PO vẫn hiện bằng `fmt.number` (giữ đủ 3 chữ số thập phân) vì `fmt.currency` làm tròn về 2 chữ số theo mã tiền tệ (đổi được sau khi formatter giữ được số lẻ).
+- Đã chọn (2026-12-21): `.gitattributes` ép `eol=lf` vì `core.autocrlf=true` trên Windows đổi file sang CRLF làm `prettier --check` báo 308 file; `.claude/worktrees/` vào `.gitignore` vì ESLint quét nhầm worktree của sub-agent (đổi được sau).
+- Đã chọn (2026-12-21): tắt `react-hooks/set-state-in-effect` và `react-hooks/refs` có ghi lý do tại 4 chỗ đồng bộ từ hệ ngoài React (guard ref của router, `useFlashNotice`, khóa idempotency của form PO, nạp bản mới ở RoleForm) vì viết lại các luồng này khi chưa chạy được unit/E2E rủi ro hơn (đổi được sau).

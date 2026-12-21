@@ -45,13 +45,7 @@ const tip = {
  * Biểu đồ dashboard (V2). Default export để nơi dùng `lazy()` tách Recharts khỏi initial JS;
  * không re-export từ `ui/index.ts` vì sẽ kéo Recharts vào mọi trang.
  */
-export default function Chart({
-  kind,
-  title,
-  data,
-  valueFormat = String,
-  emptyLabel,
-}: ChartProps) {
+export default function Chart({ kind, title, data, valueFormat = String, emptyLabel }: ChartProps) {
   const id = useId();
   const rows = data.map((d) => ({ ...d }));
   if (emptyLabel && data.every((d) => d.value === 0))
