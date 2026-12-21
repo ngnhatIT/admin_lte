@@ -46,7 +46,9 @@
     "caption": "Activity log",
     "filterAction": "Action",
     "filterResult": "Result",
-    "filterResource": "Resource type"
+    "filterResource": "Resource type",
+    "filterFrom": "From date",
+    "filterTo": "To date"
   },
   "value": {
     "administrator": "Administrator",

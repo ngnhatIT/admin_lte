@@ -20,6 +20,7 @@ import { ViewsMenu } from './ViewsMenu';
 import { readViews, upsertView, writeViews, type SavedView } from './views';
 import { IconButton } from '../../ui/action/IconButton';
 import { Checkbox } from '../../ui/input/Checkbox';
+import { Input } from '../../ui/input/Input';
 import { Select } from '../../ui/input/Select';
 import { fieldControlClasses } from '../../ui/input/controlStyles';
 import { cardCls } from '../../ui/display/cardStyles';
@@ -45,11 +46,10 @@ import { useTabActive } from '../../shell';
 import { parseGridQuery } from './urlQuery';
 import type { SelectionApi } from './types';
 
-export interface GridFilter {
-  id: string;
-  label: string;
-  options: { value: string; label: string }[];
-}
+export type GridFilter =
+  | { id: string; label: string; options: { value: string; label: string }[] }
+  /** Ô ngày (YYYY-MM-DD); khoảng thời gian là hai filter "từ" và "đến". */
+  | { id: string; label: string; type: 'date' };
 
 export interface DataGridProps<Row> {
   /** Định danh ổn định, dùng làm khóa preferences. */
@@ -237,16 +237,27 @@ export function DataGrid<Row>({
             className={clsx(fieldControlClasses(false), 'h-8')}
           />
         </div>
-        {filters.map((f) => (
-          <Select
-            key={f.id}
-            label={f.label}
-            className="w-44"
-            value={query.filters[f.id] || ALL}
-            onValueChange={(v) => grid.setFilter(f.id, v === ALL ? '' : v)}
-            options={[{ value: ALL, label: t('filterAll') }, ...f.options]}
-          />
-        ))}
+        {filters.map((f) =>
+          'type' in f ? (
+            <Input
+              key={f.id}
+              type="date"
+              label={f.label}
+              className="w-40"
+              value={query.filters[f.id] ?? ''}
+              onChange={(e) => grid.setFilter(f.id, e.target.value)}
+            />
+          ) : (
+            <Select
+              key={f.id}
+              label={f.label}
+              className="w-44"
+              value={query.filters[f.id] || ALL}
+              onValueChange={(v) => grid.setFilter(f.id, v === ALL ? '' : v)}
+              options={[{ value: ALL, label: t('filterAll') }, ...f.options]}
+            />
+          ),
+        )}
         <Select
           label={t('density')}
           className="w-36"

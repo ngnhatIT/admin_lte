@@ -29,6 +29,8 @@ const fetcher: GridFetcher<AuditEvent> = async (q, signal) => {
       action: (q.filters.action as AuditAction | undefined) || undefined,
       result: (q.filters.result as AuditResult | undefined) || undefined,
       resourceType: (q.filters.resourceType as AuditResource | undefined) || undefined,
+      from: q.filters.from || undefined,
+      to: q.filters.to || undefined,
       sort: q.sort.map((s) => `${s.id}:${s.desc ? 'desc' : 'asc'}`).join(',') || undefined,
       page: q.page,
       pageSize: q.pageSize,
@@ -165,6 +167,8 @@ export default function AuditListPage() {
         label: t('grid.filterResource'),
         options: AUDIT_RESOURCES.map((r) => ({ value: r, label: t(`resource.${r}`) })),
       },
+      { id: 'from', label: t('grid.filterFrom'), type: 'date' as const },
+      { id: 'to', label: t('grid.filterTo'), type: 'date' as const },
     ],
     // eslint-disable-next-line react-hooks/exhaustive-deps
     [t, i18n.language],

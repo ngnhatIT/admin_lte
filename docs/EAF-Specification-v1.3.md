@@ -664,7 +664,7 @@ Typed service → TanStack Query → API client → adapter → backend
 | ID | Requirement | Class | Pri |
 |---|---|---|---|
 | PC-30 | Notification qua polling/SSE/WebSocket theo adapter; read/unread, action required, warning, job result; link phải kiểm tra lại quyền | C | P1 |
-| PC-31 | Audit viewer: backend là nguồn tin cậy với event ID/time/actor/tenant/action/resource/result/correlation/change summary; không log giá trị nhạy cảm; tách audit khỏi analytics. Lọc được theo hành động, kết quả, loại đối tượng (khoảng thời gian: khi grid có filter ngày); dòng nhật ký dẫn tới bản ghi liên quan theo quyền; xuất theo DG-17 với quyền `audit.export` (v1.5) | C | P1 |
+| PC-31 | Audit viewer: backend là nguồn tin cậy với event ID/time/actor/tenant/action/resource/result/correlation/change summary; không log giá trị nhạy cảm; tách audit khỏi analytics. Lọc được theo hành động, kết quả, loại đối tượng và khoảng ngày từ–đến (tính cả hai đầu, theo múi giờ nghiệp vụ; v1.6); dòng nhật ký dẫn tới bản ghi liên quan theo quyền; xuất theo DG-17 với quyền `audit.export` (v1.5) | C | P1 |
 | PC-32 | Telemetry: P0 ghi nhận runtime tối thiểu + correlation ID; adapter monitoring bên ngoài ở P1; không xây monitoring platform | M | P0/P1 |
 | PC-33 | Job: queued/running/completed/warnings/failed/cancelling/cancelled/unknown; backend thực thi; chỉ hiện progress khi có dữ liệu thật; cancel là yêu cầu chứ không phải xác nhận; tra cứu trạng thái sau khi kết nối lại | C | P2 |
 
@@ -1062,3 +1062,4 @@ Chưa đổi và vẫn mở: D-01 … D-11. Palette chart chưa được validat
 | 1 | Thang bo góc 4/6/8 → 6/10/14; bóng card và lớp nổi tỏa rộng, nhạt hơn | Chủ dự án yêu cầu giao diện mềm mại hơn | V2-02, §3.1 |
 | 2 | Thêm V2-08: chuyển trạng thái 150ms, lớp nổi hiện dần 140ms, tôn trọng reduced motion | Như trên; không trái V2-04 vì chỉ đáp lại thao tác | §3.0 |
 | 3 | Ô số: nền Card, màu solid chỉ còn ở ô icon | Khối màu đặc là phần gắt nhất của màn Tổng quan | V2-01 |
+| 4 | Nhật ký lọc được theo khoảng ngày; bộ lọc của grid có thêm kiểu ô ngày | Điều kiện "khi grid có filter ngày" của v1.5 đã đạt | PC-31 |

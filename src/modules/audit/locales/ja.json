@@ -46,7 +46,9 @@
     "caption": "操作履歴",
     "filterAction": "操作",
     "filterResult": "結果",
-    "filterResource": "対象の種類"
+    "filterResource": "対象の種類",
+    "filterFrom": "開始日",
+    "filterTo": "終了日"
   },
   "value": {
     "administrator": "管理者",

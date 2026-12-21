@@ -279,3 +279,23 @@ for (const [name, path] of [
     }
   }
 }
+
+test('Nhật ký hoạt động: lọc theo khoảng ngày, cả hai đầu, giữ trên URL (PC-31)', async ({
+  page,
+}) => {
+  await go(page, '/audit');
+  await expect(page.getByText(/trên 240/)).toBeVisible();
+  // Fixture: sự kiện cách nhau 37 phút, lùi từ 09:00 ngày 19/12/2026 (+07:00) → 14 sự kiện ngày 19, 39 sự kiện ngày 18.
+  await page.getByLabel('Từ ngày').fill('2026-12-19');
+  await page.getByLabel('Đến ngày').fill('2026-12-19');
+  await expect(page.getByText('Hiển thị 1–14 trên 14')).toBeVisible();
+  await expect(page).toHaveURL(/f\.from=2026-12-19/);
+  await page.getByLabel('Từ ngày').fill('2026-12-18');
+  await expect(page.getByText('Hiển thị 1–25 trên 53')).toBeVisible();
+  await page.reload();
+  await waitForShell(page);
+  await expect(page.getByLabel('Từ ngày')).toHaveValue('2026-12-18');
+  await expect(page.getByText('Hiển thị 1–25 trên 53')).toBeVisible();
+  await page.getByLabel('Từ ngày').fill('2026-12-20'); // từ > đến
+  await expect(page.getByText('Không có kết quả phù hợp với bộ lọc.')).toBeVisible();
+});

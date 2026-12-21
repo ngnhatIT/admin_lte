@@ -1,7 +1,7 @@
 import { http } from 'msw';
 import type { AuditEvent } from '@/modules/audit';
 import { auditDb as db } from './auditLog';
-import { cmpTime } from './compare';
+import { cmpTime, todayInBusinessZone } from './compare';
 import { currentAccount, guard, respond } from './common';
 
 const SORTABLE = ['at', 'actor', 'action', 'result'] as const;
@@ -15,8 +15,14 @@ export const auditHandlers = [
     const search = (q.get('search') ?? '').trim().toLowerCase();
     const pageSize = Math.min(100, Math.max(1, Number(q.get('pageSize')) || 25));
     const page = Math.max(1, Number(q.get('page')) || 1);
+    // Khoảng ngày tính theo ngày của sự kiện ở múi giờ nghiệp vụ, cả hai đầu.
+    const from = q.get('from');
+    const to = q.get('to');
+    const day = (at: string) => todayInBusinessZone(new Date(at));
     let rows = db.filter(
       (e) =>
+        (!from || day(e.at) >= from) &&
+        (!to || day(e.at) <= to) &&
         (!q.get('action') || e.action === q.get('action')) &&
         (!q.get('result') || e.result === q.get('result')) &&
         (!q.get('resourceType') || e.resourceType === q.get('resourceType')) &&

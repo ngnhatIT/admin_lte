@@ -46,6 +46,9 @@ export interface AuditListQuery {
   /** Lọc đúng bản ghi (tab Hoạt động của trang chi tiết). */
   resourceType?: AuditResource;
   resourceRef?: string;
+  /** Khoảng ngày YYYY-MM-DD, tính cả hai đầu, theo múi giờ nghiệp vụ (D-11 chưa chốt). */
+  from?: string;
+  to?: string;
   /** "field:asc|desc". */
   sort?: string;
   page?: number;

@@ -46,7 +46,9 @@
     "caption": "Nhật ký hoạt động",
     "filterAction": "Hành động",
     "filterResult": "Kết quả",
-    "filterResource": "Loại đối tượng"
+    "filterResource": "Loại đối tượng",
+    "filterFrom": "Từ ngày",
+    "filterTo": "Đến ngày"
   },
   "value": {
     "administrator": "Quản trị viên",
