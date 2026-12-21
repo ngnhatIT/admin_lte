@@ -117,7 +117,6 @@ function Authenticated({ session, onSignOut }: { session: SessionInfo; onSignOut
       // eslint-disable-next-line react-hooks/refs
       {
         forbidden: Forbidden,
-        errorElement: <RouteError />,
         guard: { usePermitted, isPermitted: (p) => !p || permsRef.current.has(p) },
       },
     );
@@ -128,7 +127,14 @@ function Authenticated({ session, onSignOut }: { session: SessionInfo; onSignOut
         // P0-6: lỗi ở chính shell → trang lỗi toàn màn có mã tham chiếu; lỗi ở route con hiện trong vùng nội dung.
         errorElement: <RouteError fullPage />,
         element: <ShellRoute />,
-        children: [...all.routes, { ...notFoundRoute, errorElement: <RouteError /> }],
+        // react-router 8.5 không vẽ errorElement của chính route có `lazy` bị lỗi (vùng nội dung trắng), nên
+        // route con không khai errorElement; route bọc không path bắt cả lỗi tải chunk lẫn lỗi render.
+        children: [
+          {
+            errorElement: <RouteError />,
+            children: [...all.routes, notFoundRoute],
+          },
+        ],
       },
     ]);
   }, []);

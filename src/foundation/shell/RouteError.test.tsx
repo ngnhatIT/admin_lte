@@ -23,11 +23,18 @@ test('route con lỗi tải chunk → RouteError trong vùng nội dung, header 
             <Outlet />
           </div>
         ),
+        // Cùng cấu trúc với App.tsx: route bọc không path giữ errorElement, vì react-router 8.5 không vẽ
+        // errorElement của chính route có `lazy` bị lỗi, nên route lazy không khai errorElement riêng.
         children: [
           {
-            path: '/x',
             errorElement: <RouteError />,
-            lazy: () => Promise.reject(new Error('Failed to fetch dynamically imported module')),
+            children: [
+              {
+                path: '/x',
+                lazy: () =>
+                  Promise.reject(new Error('Failed to fetch dynamically imported module')),
+              },
+            ],
           },
         ],
       },
