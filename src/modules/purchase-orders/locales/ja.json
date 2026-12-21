@@ -163,13 +163,21 @@
     "cancelConfirm": "{{count}} 件を取消",
     "done": {
       "approve": "{{count}} 件の発注書を承認しました。",
-      "cancel": "{{count}} 件の発注書を取り消しました。"
+      "cancel": "{{count}} 件の発注書を取り消しました。",
+      "submit": "{{count}} 件の発注書を承認申請しました。"
     },
     "reason": {
       "NOT_FOUND": "既に存在しません",
       "PO_OWN_ORDER": "自分が作成・編集・申請した発注書です",
       "PO_OVER_LIMIT": "承認限度額を超えています",
-      "PO_INVALID_TRANSITION": "現在のステータスでは実行できません"
-    }
+      "PO_INVALID_TRANSITION": "現在のステータスでは実行できません",
+      "PO_NO_EXPECTED_DATE": "納品予定日がありません",
+      "PO_DATE_PAST": "納品予定日が過ぎています",
+      "PO_MISSING_PRODUCT": "存在しない商品が含まれています"
+    },
+    "submit": "承認申請",
+    "submitTitle": "{{count}} 件の発注書を承認申請しますか？",
+    "submitDescription": "発注書ごとに再確認されます。納品予定日がない、納品予定日が過ぎている、存在しない商品を含む、または下書きでない発注書はスキップされます。申請後、これらの発注書を自分で承認することはできません。",
+    "submitConfirm": "{{count}} 件を承認申請"
   }
 }

@@ -163,13 +163,21 @@
     "cancelConfirm": "Cancel {{count}} orders",
     "done": {
       "approve": "Approved {{count}} purchase orders.",
-      "cancel": "Cancelled {{count}} purchase orders."
+      "cancel": "Cancelled {{count}} purchase orders.",
+      "submit": "Submitted {{count}} purchase orders for approval."
     },
     "reason": {
       "NOT_FOUND": "No longer exists",
       "PO_OWN_ORDER": "You created, edited or submitted this order",
       "PO_OVER_LIMIT": "Over your approval limit",
-      "PO_INVALID_TRANSITION": "Not allowed in its current status"
-    }
+      "PO_INVALID_TRANSITION": "Not allowed in its current status",
+      "PO_NO_EXPECTED_DATE": "No expected delivery date",
+      "PO_DATE_PAST": "Expected delivery date has passed",
+      "PO_MISSING_PRODUCT": "A product no longer exists"
+    },
+    "submit": "Submit for approval",
+    "submitTitle": "Submit {{count}} purchase orders for approval?",
+    "submitDescription": "Each order is checked again: orders with no expected delivery date, a past delivery date, a product that no longer exists, or that are no longer drafts are skipped. After submitting, you cannot approve these orders yourself.",
+    "submitConfirm": "Submit {{count}} orders"
   }
 }

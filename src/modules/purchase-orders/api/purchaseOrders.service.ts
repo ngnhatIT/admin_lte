@@ -34,7 +34,7 @@ export const purchaseOrdersService = {
   /** Mutation chuyển trạng thái (PO-R01, R11): không retry. */
   transition: (id: string, input: TransitionInput) =>
     api.post<PurchaseOrder>(`${path(id)}/transition`, input),
-  /** DG-14: duyệt/hủy nhiều đơn, mỗi đơn kiểm lại theo đúng quy tắc của thao tác đơn lẻ; không retry. */
-  bulk: (action: 'approve' | 'cancel', ids: string[]) =>
+  /** DG-14: gửi duyệt/duyệt/hủy nhiều đơn, mỗi đơn kiểm lại theo đúng quy tắc của thao tác đơn lẻ; không retry. */
+  bulk: (action: 'submit' | 'approve' | 'cancel', ids: string[]) =>
     api.post<{ results: BulkItemResult[] }>('/purchase-orders/bulk', { action, ids }),
 };

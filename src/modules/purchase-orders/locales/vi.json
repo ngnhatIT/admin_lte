@@ -163,13 +163,21 @@
     "cancelConfirm": "Hủy {{count}} đơn",
     "done": {
       "approve": "Đã duyệt {{count}} đơn mua hàng.",
-      "cancel": "Đã hủy {{count}} đơn mua hàng."
+      "cancel": "Đã hủy {{count}} đơn mua hàng.",
+      "submit": "Đã gửi duyệt {{count}} đơn mua hàng."
     },
     "reason": {
       "NOT_FOUND": "Không còn tồn tại",
       "PO_OWN_ORDER": "Bạn đã lập, sửa hoặc gửi duyệt đơn này",
       "PO_OVER_LIMIT": "Vượt hạn mức duyệt của bạn",
-      "PO_INVALID_TRANSITION": "Trạng thái hiện tại không cho phép"
-    }
+      "PO_INVALID_TRANSITION": "Trạng thái hiện tại không cho phép",
+      "PO_NO_EXPECTED_DATE": "Thiếu ngày giao dự kiến",
+      "PO_DATE_PAST": "Ngày giao dự kiến đã qua",
+      "PO_MISSING_PRODUCT": "Có sản phẩm không còn tồn tại"
+    },
+    "submit": "Gửi duyệt",
+    "submitTitle": "Gửi duyệt {{count}} đơn mua hàng?",
+    "submitDescription": "Hệ thống kiểm tra lại từng đơn: đơn thiếu ngày giao dự kiến, ngày giao đã qua, có sản phẩm không còn tồn tại hoặc không còn ở trạng thái nháp sẽ bị bỏ qua. Sau khi gửi, bạn không tự duyệt được các đơn này.",
+    "submitConfirm": "Gửi duyệt {{count}} đơn"
   }
 }

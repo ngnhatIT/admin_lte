@@ -130,6 +130,18 @@ export default function PurchaseOrdersListPage() {
   const bulk = useBulk(purchaseOrdersService.bulk);
   const bulkActions = (selection: SelectionApi) => (
     <>
+      <Authorized permission="purchase-orders.update">
+        {({ disabled, describedBy }) => (
+          <Button
+            size="sm"
+            disabled={disabled || bulk.blocked}
+            aria-describedby={describedBy}
+            onClick={() => bulk.ask('submit', selection)}
+          >
+            {t('bulk.submit')}
+          </Button>
+        )}
+      </Authorized>
       <Authorized permission="purchase-orders.approve">
         {({ disabled, describedBy }) => (
           <Button
