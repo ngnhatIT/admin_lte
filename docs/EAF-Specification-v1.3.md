@@ -1,14 +1,14 @@
 # Enterprise Admin Foundation (EAF)
-## Đặc tả hợp nhất — v1.4 Draft
+## Đặc tả hợp nhất — v1.5 Draft
 
 | Thuộc tính | Giá trị |
 |---|---|
 | Mã tài liệu | EAF-SPEC |
-| Phiên bản | 1.4 Draft |
-| Ngày | 2026-12-20 |
+| Phiên bản | 1.5 Draft |
+| Ngày | 2026-12-21 |
 | Trạng thái | Draft — chờ phê duyệt |
-| Phạm vi | Frontend foundation; chưa implementation |
-| Thay thế | v1.3 Draft (2026-12-18) |
+| Phạm vi | Frontend foundation; reference app đã dựng trên mock (xem §1.3.1), chưa nối backend thật |
+| Thay thế | v1.4 Draft (2026-12-20). Tên file giữ `EAF-Specification-v1.3.md` để không gãy liên kết |
 | Ngôn ngữ chuẩn | Tiếng Việt; thuật ngữ kỹ thuật giữ nguyên tiếng Anh |
 
 ### Lịch sử phiên bản
@@ -20,6 +20,7 @@
 | 1.2 Draft | 2026-12-18 | — | Bộ token đầy đủ (trạng thái tương tác, disabled, grid, overlay, focus ring, chart, mock), quy tắc UX trình bày (độ dài chữ, timing, form, microcopy, định dạng locale, phím tắt, nhãn mock); xem Phụ lục D |
 | 1.3 Draft | 2026-12-18 | — | Nguyên tắc chống UI/UX dư thừa và checklist rà soát; quy tắc độ rộng vùng nội dung; xem Phụ lục E |
 | 1.4 Draft | 2026-12-20 | — | Nhận diện V2 kiểu AdminLTE thay "sổ sách" (§3.0); nới UX-17 và checklist §2.2.5; header được có ô tìm kiếm (SH-02). Lý do: người dùng chọn phương án A (nới mạnh) sau phản hồi "EAF quá sơ sài"; xem `docs/superpowers/specs/2026-12-20-eaf-v2-adminlte-redesign-design.md` |
+| 1.5 Draft | 2026-12-21 | — | Gỡ mâu thuẫn nội tại: §3.1 đồng bộ với `tokens.json` và §3.0; phạm vi reference app theo thực tế; checklist §2.2.5 và AC-34 viết lại theo v1.4; baseline heap RES-01/AC-18; yêu cầu RA-01…RA-08 và AC-36…AC-40 cho phần P1 đã dựng; xem Phụ lục F |
 
 ### Phê duyệt
 
@@ -63,6 +64,7 @@ P0 = MVP, P1 = mở rộng enterprise, P2 = chỉ khi có use case biện minh. 
 | PC | Platform core | §6 |
 | AR | Frontend architecture | §7 |
 | DI/REL/REC/SEC/A11Y/UXQ/OBS/MAINT/SCALE/COMP/I18N/RES/PERF | Phi chức năng | §8 |
+| RA | Reference app P1 đã dựng | §6.6 |
 | AC | Acceptance scenario | §9 |
 | D | Quyết định mở | §11 |
 
@@ -128,7 +130,24 @@ Tiêu chí thành công:
 
 IdP, backend ERP, monitoring platform, Excel clone, microfrontend, plugin marketplace, workflow engine, thực thi code từ xa, drag-drop form builder, offline-first. Không yêu cầu 100% coverage hay zero findings.
 
-**Mở rộng phạm vi theo yêu cầu (v1.3.1):** reference app có thêm bốn nhóm màn hình, mỗi nhóm đều chạy trên mock: (1) tạo/sửa Sản phẩm (`products.create`, `products.update`), (2) Hồ sơ của tôi (`/account`, mọi người dùng đã đăng nhập), (3) Vai trò và quyền dạng ma trận chỉ đọc (`roles.read`; trình soạn vai trò vẫn là P1), (4) Nhật ký hoạt động chỉ đọc theo PC-31 (`audit.read`; audit viewer vốn là P1). Quyền của các màn này do backend mock trả về, mặc định chỉ Administrator có `roles.read`, `audit.read`.
+#### 1.3.1 Phạm vi reference app đã dựng (v1.5)
+
+Bảng trên là phạm vi của **foundation**. Reference app, theo yêu cầu của người dùng qua các bản v1.3.1 và v1.4, đã dựng thêm các mục P1 dưới đây. Tất cả chạy trên mock; quyền do mock backend trả về; quy tắc nghiệp vụ là giả định chờ Product Owner xác nhận (D-01, D-09).
+
+| Nhóm | Màn hình | Quyền | Yêu cầu |
+|---|---|---|---|
+| Sản phẩm | Danh sách, chi tiết, tạo, sửa, xóa | `products.*` | DG, FM |
+| Hồ sơ của tôi | `/account`: thông tin, ảnh đại diện, hoạt động, quyền | mọi người đã đăng nhập | FM-24 |
+| Vai trò và quyền | Ma trận, tạo/sửa/xóa vai trò tự tạo, gán vai trò | `roles.*`, `users.assign-role` | PC-09, RA-06 |
+| Nhật ký hoạt động | `/audit` chỉ đọc | `audit.read` | PC-31 |
+| Thông báo | Chuông ở header, `/notifications` | mọi người đã đăng nhập | PC-30, RA-03 |
+| Tìm kiếm, bảng lệnh | Ô tìm ở header, `/search`, Ctrl/Cmd+K | theo quyền từng loại bản ghi | RA-01, RA-02 |
+| Yêu thích, gần đây | Sidebar và bảng lệnh | theo quyền từng bản ghi | RA-04 |
+| Báo cáo | `/reports` | `reports.read` | DS-10, RA-05 |
+| Đơn mua hàng | Danh sách, chi tiết, tạo/sửa master-detail, vòng đời duyệt | `purchase-orders.*` | FM-21, RA-07 |
+| Grid nâng cao | Xuất CSV trang hiện tại, chế độ xem đã lưu | `<resource>.export` | DG-17, DG-08, RA-08 |
+
+Chưa dựng và vẫn ngoài phạm vi: multi-tenant, feature flag, import, virtualization, inline edit, wizard, schema renderer, split screen, mọi mục P2.
 
 Reference app P0 dùng mock API, được **gắn nhãn hiển thị rõ** là mock. Production release cần tích hợp thật theo contract được phê duyệt (D-03).
 
@@ -152,18 +171,20 @@ Spacing desktop: content padding 24px, section gap 24px, control gap 16px.
 
 ```text
 +------------------+------------------------------------------------------------+
-| Brand            | Breadcrumb          [Search P1] Language Theme [Bell P1] User |
+| Brand            | [Search P1]            MOCK  Language Theme [Bell P1] User |
 | [Tenant P1]      |                                                            |
 |------------------+------------------------------------------------------------|
 | Workspace        | Overview | Users x | Purchase orders x | Edit supplier *    |
 | Business modules +------------------------------------------------------------+
-| Administration   | Page title / description                     Page actions |
+| Administration   | Breadcrumb                                                 |
+|                  | Page title / description                     Page actions |
 |                  | View tabs / Search / Filters / Active conditions          |
 |                  | +--------------------------------------+-----------------+ |
 |                  | | Primary content / Data Grid          | Context panel   | |
 |                  | |                                      | Details / Edit  | |
 |                  | +--------------------------------------+-----------------+ |
-| User profile     | Pagination / Form action bar                               |
+|                  | Pagination / Form action bar                               |
+| [Menu filter]    | Footer (phiên bản, môi trường)                             |
 +------------------+------------------------------------------------------------+
 ```
 
@@ -171,7 +192,7 @@ Spacing desktop: content padding 24px, section gap 24px, control gap 16px.
 |---|---|---|---|
 | SH-01 | Sidebar sinh từ module registry, lọc theo availability, active state theo URL, tối đa 3 cấp (đề xuất), scroll độc lập, tooltip khi collapsed | M | P0 |
 | SH-02 | Header chỉ chứa global action. Hành động CRUD thuộc page header. Từ v1.4 header có ô tìm kiếm mở command palette / global search (P1) | M | P0 |
-| SH-03 | Page anatomy: header, navigation tùy chọn, toolbar, primary content, footer | M | P0 |
+| SH-03 | Page anatomy: breadcrumb (ẩn ở Tổng quan), header, navigation tùy chọn, toolbar, primary content, footer. Breadcrumb nằm trong vùng nội dung, không nằm trong header toàn cục (v1.4) | M | P0 |
 | SH-04 | Page pattern chuẩn: dashboard, list, detail, form, master-detail, workflow, settings, report | S | P0 |
 | SH-05 | Không chuyển bảng ERP thành card trên màn nhỏ nếu làm mất khả năng đối chiếu. Không scroll ngang toàn trang trừ ngoại lệ có chủ đích và được ghi nhận | M | P0 |
 | SH-06 | **Độ rộng vùng nội dung**: trang list, grid, dashboard, report chiếm **100%** chiều rộng còn lại sau sidebar, chỉ có padding 24px; không đặt `max-width` cho container trang. Giới hạn độ rộng chỉ áp dụng *bên trong* cho khối văn bản dài hoặc form thưa (tối đa ~960px, căn trái), không bao giờ cho cả trang | M | P0 |
@@ -249,22 +270,20 @@ Phím chuyển workspace tab: chưa chốt, phải không trùng phím trình du
 
 ### 2.2.5 Checklist chống dư thừa (UX-17)
 
-**Từ v1.4:** chỉ R-01 và R-06 còn hiệu lực nguyên văn; các mục còn lại được thay bằng V2-05 (§3.0). Bảng dưới giữ để tham chiếu lịch sử.
-
-Mỗi màn hình phải qua checklist này trước khi coi là xong thiết kế. Một mục "Có" là một lỗi cần sửa, không phải gợi ý.
+Mỗi màn hình phải qua checklist này trước khi coi là xong. Một mục "Có" là một lỗi cần sửa, không phải gợi ý. Bản v1.4 nới ba mục (R-02, R-03, R-07) cho nhận diện V2; bảng dưới là bản đang hiệu lực.
 
 | # | Câu hỏi | Nếu "Có" thì |
 |---|---|---|
-| R-01 | Một thông tin có xuất hiện **từ hai chỗ trở lên** trên cùng màn hình không? (ví dụ số thay đổi chưa lưu vừa ở panel vừa ở footer) | Giữ đúng một chỗ, nơi người dùng cần nó khi hành động |
-| R-02 | Có panel, card hay cột nào **chỉ để chứa metadata** (ngày tạo, người sửa, phiên bản) không? | Thu về một dòng phụ dưới tiêu đề; thông tin kỹ thuật (version, ETag) không hiển thị, chỉ dùng ngầm |
-| R-03 | Có khung/viền/nền bao quanh một khối mà bỏ đi vẫn đọc được không? | Bỏ khung; chỉ dùng card khi nó tách các nhóm có ý nghĩa khác nhau |
-| R-04 | Có nhãn, tiêu đề hay mô tả nhắc lại điều đã hiển nhiên (tiêu đề "Danh sách" trên một bảng đã rõ, mô tả lặp lại tiêu đề) không? | Bỏ |
-| R-05 | Có trạng thái được báo bằng nhiều cách cùng lúc vượt quá mức cần (badge + banner + toast cho cùng một sự kiện) không? | Một kênh theo mức độ: lỗi chặn → banner; trạng thái bản ghi → badge; xác nhận ngắn → toast |
+| R-01 | Một thông tin có xuất hiện **từ hai chỗ trở lên** trên cùng màn hình không? | Giữ đúng một chỗ, nơi người dùng cần nó khi hành động. Ngoại lệ phải ghi ở `docs/decisions.md` |
+| R-02 | Có khối nào **không hiện dữ liệu thật** (khối giữ chỗ, số liệu bịa, card chỉ chứa version/ETag) không? | Bỏ. Card metadata (ngày tạo, người sửa) được phép khi là dữ liệu thật của bản ghi (V2-05) |
+| R-03 | Có card lồng trong card, hoặc khung bao một khối chỉ có một dòng không? | Bỏ khung trong; nội dung trang đặt trong đúng một lớp Card (V2-02) |
+| R-04 | Có nhãn, tiêu đề hay mô tả nhắc lại điều đã hiển nhiên (mô tả lặp lại tiêu đề) không? | Bỏ |
+| R-05 | Có trạng thái được báo bằng nhiều kênh cùng lúc (badge + banner + toast cho cùng một sự kiện) không? | Một kênh theo mức độ: lỗi chặn → banner; trạng thái bản ghi → badge; xác nhận ngắn → toast |
 | R-06 | Có nút hay hành động mà người dùng hiện tại không dùng được hoặc hiếm khi dùng ở màn này không? | Ẩn nếu không có quyền (PC-10); chuyển hành động hiếm vào menu "Thêm" |
-| R-07 | Có thành phần chỉ để trang trí (hình minh họa, icon không mang nghĩa, đường kẻ, gradient) không? | Bỏ; icon chỉ dùng khi mang nghĩa hoặc giúp quét nhanh |
+| R-07 | Có gradient, hình minh họa, ảnh nền, animation khi mở trang, hoặc icon khác nghĩa với chữ bên cạnh không? | Bỏ (V2-03, V2-04). Icon cùng nghĩa với chữ được dùng rộng rãi |
 | R-08 | Có cột trong grid mà nghiệp vụ không dùng để đối chiếu, lọc hay ra quyết định không? | Ẩn mặc định (người dùng tự bật qua column visibility) |
 | R-09 | Có text hướng dẫn mà control đã tự giải thích được không? | Bỏ; helper text chỉ cho định dạng, ràng buộc hay hệ quả không hiển nhiên |
-| R-10 | Có vùng trống bị "lấp" bằng nội dung phụ chỉ vì còn chỗ không? | Để trống hoặc cho nội dung chính giãn ra (SH-06); không thêm panel để cân bố cục |
+| R-10 | Có vùng trống bị "lấp" bằng nội dung phụ không gắn với việc người dùng làm ở màn này không? | Để trống hoặc cho nội dung chính giãn ra (SH-06) |
 
 Nguyên tắc chung khi phân vân: **bớt một thành phần** trước, thêm lại khi có người dùng thực tế cần. Thêm UI mới vào màn đã duyệt phải chỉ ra mục R nào nó không vi phạm.
 
@@ -328,56 +347,42 @@ Mục tiêu: màn quản trị "đầy" và giàu thông tin theo tinh thần Ad
 | V2-03 | Icon được dùng rộng rãi ở menu, ô số, header card, timeline; mỗi icon phải cùng nghĩa với chữ bên cạnh, không icon đứng một mình thiếu accessible name. |
 | V2-04 | Không gradient, không hình minh họa, không ảnh nền, không animation khi mở trang. |
 | V2-05 | Dashboard và trang chi tiết được phép nhiều khối song song, nhưng mỗi khối phải hiện dữ liệu thật của mock; không khối giữ chỗ, không số liệu bịa. |
-| V2-06 | Thông tin không lặp ở hai chỗ trên cùng màn trừ ngoại lệ đã ghi (R-01); không nút người dùng không có quyền (R-06). |
+| V2-06 | Thông tin không lặp ở hai chỗ trên cùng màn trừ ngoại lệ đã ghi (R-01); không nút người dùng không có quyền (R-06). Checklist đầy đủ ở §2.2.5. |
 | V2-07 | Giữ: phông chữ hệ thống, số trong bảng tabular-nums; trạng thái bản ghi có icon + chữ (DS-02); nhãn MOCK DATA màu vàng nâu. |
 
 ### 3.1 Token
 
-Phân lớp primitive → semantic → component override (chỉ khi cần). Theme ánh xạ semantic token; code nghiệp vụ không hardcode palette. Primary action dùng Blue; Slate dùng cho neutral, text và brand shell. Custom brand phải qua kiểm tra contrast (DS-03).
+Phân lớp primitive → semantic → component override (chỉ khi cần). Theme ánh xạ semantic token; code nghiệp vụ không hardcode palette.
 
-| Semantic token | Light | Dark | Ghi chú contrast (đã tính theo WCAG) |
-|---|---|---|---|
-| canvas | #F8FAFC | #09090B | |
-| surface | #FFFFFF | #18181B | |
-| surface-muted | #F1F5F9 | #27272A | |
-| text | #0F172A | #F8FAFC | |
-| text-secondary | #475569 | #CBD5E1 | 6.92 / 10.03 trên surface-muted |
-| border (trang trí) | #E2E8F0 | #3F3F46 | 1.23 / 1.70 — **chỉ** dùng để phân tách, không dùng làm ranh giới control |
-| control-border | #64748B | **#80808A** | Light 4.76 (surface) / 4.34 (muted). Dark 4.53 / 3.81 (v1.1 #71717A chỉ 3.08 trên muted) |
-| primary | #2563EB | #2563EB | Chữ trắng 5.17; trên surface dark 3.43 |
-| on-primary | #FFFFFF | #FFFFFF | |
-| primary-hover | #1D4ED8 | **#2E6BEF** | Dark hover **sáng lên**: chữ trắng 4.70, trên surface 3.77 (v1.0 dùng #1D4ED8 chỉ đạt 2.64) |
-| primary-text (link, chữ nhấn) | #2563EB | **#60A5FA** | Token mới: 4.94 trên canvas light / 6.97 trên surface dark. Không dùng `primary` làm màu chữ ở dark |
-| focus | #2563EB | #93C5FD | 4.94 / 9.82 |
-| success fg/bg | **#166534** / #DCFCE7 | #86EFAC / #14532D | 6.49 / 6.49 (v1.0 #15803D chỉ 4.57) |
-| warning fg/bg | **#A14A08** / #FEF3C7 | #FDE68A / #78350F | 5.39 / 7.28 (v1.0 #B45309 chỉ 4.51) |
-| danger fg/bg | #B91C1C / #FEE2E2 | #FCA5A5 / #7F1D1D | 5.30 / 5.28 |
-| info fg/bg | #1D4ED8 / #DBEAFE | #BFDBFE / #1E3A8A | 5.49 / 7.29 |
+**Nguồn giá trị duy nhất là `docs/design-system/tokens.json`.** Spec chỉ quy định tên token, vai trò và ràng buộc; bảng dưới chép giá trị tại ngày 2026-12-21 để tiện đọc, khi lệch thì `tokens.json` thắng. Tỉ lệ contrast không ghi trong spec nữa: các cặp bắt buộc khai trong `tokens.json` (`contrast`) và được kiểm bằng `pnpm tokens:contrast` (DS-14). Custom brand phải qua cùng bộ kiểm (DS-03).
 
-**Token bổ sung (v1.2)**
+| Nhóm | Token | Light | Dark | Ràng buộc |
+|---|---|---|---|---|
+| Nền | canvas / surface / surface-muted | #F4F2EC / #FCFBF8 / #EAE7DE | #141412 / #1C1B18 / #282722 | Card dùng `surface` trên `canvas` |
+| Chữ | text / text-secondary / placeholder | #1C1B18 / #55524A / #6F6B60 | #EEEBE3 / #B9B5A9 / #A19D90 | ≥4.5:1 trên cả `surface` và `surface-muted` |
+| Viền | border / control-border | #D9D5C9 / #79756A | #383630 / #8A867A | `border` **chỉ** để phân tách; ranh giới control dùng `control-border` (≥3:1) |
+| Thương hiệu | primary / primary-hover / on-primary | #0F5A63 / #0A454C / #FFFFFF | #1D7C88 / #176872 / #FFFFFF | Xanh ngọc (V2-01). Chỉ cho hành động chính và mục menu đang chọn |
+| Thương hiệu | primary-text / focus | #0F5A63 / #0F5A63 | #6CC3CE / #7FD0DA | Link và chữ nhấn dùng `primary-text`, không dùng `primary` làm màu chữ ở dark |
+| Thương hiệu | primary-hover-ring | transparent | rgba(255,255,255,0.24) | UX-16: viền sáng 1px khi hover ở dark |
+| Trạng thái | success fg/bg | #166534 / #DCFCE7 | #86EFAC / #14532D | Luôn kèm icon hoặc chữ (DS-02) |
+| Trạng thái | warning fg/bg | #A14A08 / #FEF3C7 | #FDE68A / #78350F | |
+| Trạng thái | danger fg/bg | #B91C1C / #FEE2E2 | #FCA5A5 / #7F1D1D | |
+| Trạng thái | info fg/bg | #0F5A63 / #D6EBEE | #A9DDE3 / #12383D | |
+| Trạng thái | status-border-success / warning / danger / info | #16A34A / #D97706 / #DC2626 / #0F7A87 | #22C55E / #F59E0B / #EF4444 / #2AA3B2 | Viền Alert và field lỗi (UX-11) |
+| Nút hủy diệt | danger-solid / hover | #B91C1C / #991B1B | #DC2626 / #B91C1C | Chữ trắng |
+| Vô hiệu | disabled-bg / fg / border | #EAE7DE / #9A958A / #D9D5C9 | #282722 / #6F6B60 / #383630 | Miễn trừ contrast (WCAG 1.4.3); bắt buộc kèm `disabled`/`aria-disabled` |
+| Grid | row-hover / row-selected / row-selected-indicator | #F0EDE5 / #E3EEEC / #0F5A63 | #22211D / #17302F / #6CC3CE | Hàng chọn **bắt buộc** kèm vạch trái 3px và checkbox (DS-13) |
+| Overlay | scrim | rgba(15,23,42,0.48) | rgba(0,0,0,0.64) | |
+| Mock | mock fg/bg | #5C4A12 / #E6DAB4 | #EBDDAE / #4A3C12 | Vàng nâu (V2-07), tách khỏi mọi màu status |
+| Sidebar | sidebar / sidebar-hover / sidebar-active / sidebar-border | #1E2322 / #2B3230 / #0F5A63 / #2F3634 | #0E1110 / #1A1F1E / #1D7C88 / #22282A | Sidebar luôn tối (V2-01) |
+| Sidebar | sidebar-fg / sidebar-fg-muted / sidebar-active-fg / focus-on-dark | #E6E9E8 / #A3ADAA / #FFFFFF / #7FD0DA | #DDE2E0 / #98A29F / #FFFFFF / #7FD0DA | Focus ring trên nền tối dùng `focus-on-dark` |
+| Ô số | solid-primary / info / success / warning / danger / accent | #0F5A63 / #0B6E99 / #15803D / #F2A600 / #B91C1C / #6D28D9 | #1D7C88 / #0E7AA8 / #15803D / #D9950A / #C2271F / #7C3AED | Chỉ cho StatBox, kèm `on-solid-*` tương ứng; không dùng cho nút hay badge |
 
-| Semantic token | Light | Dark | Ghi chú contrast |
-|---|---|---|---|
-| placeholder | #64748B | #A1A1AA | 4.76 / 6.91 trên surface |
-| disabled-bg | #F1F5F9 | #27272A | |
-| disabled-fg | #94A3B8 | #71717A | Miễn trừ contrast (WCAG 1.4.3, control không hoạt động); bắt buộc kèm `disabled`/`aria-disabled` |
-| disabled-border | #E2E8F0 | #3F3F46 | |
-| secondary (nút outline) | nền surface, viền control-border, chữ text; hover nền surface-muted | như light với token dark | Chữ 16.3 trên muted (light) |
-| primary-hover-ring | — | rgba(255,255,255,0.24) 1px | UX-16: bù chênh lệch hover thấp ở dark |
-| danger-solid / hover | #B91C1C / #991B1B | #DC2626 / #B91C1C | Chữ trắng 6.47 / 8.31; 4.83 / 6.47 |
-| status-border-success | #16A34A | #22C55E | 3.30 / 7.78 trên surface |
-| status-border-warning | #D97706 | #F59E0B | 3.19 / 8.25 |
-| status-border-danger | #DC2626 | #EF4444 | 4.83 / 4.71 |
-| status-border-info | #2563EB | #3B82F6 | 5.17 / 4.82 |
-| row-hover | #F8FAFC | #202024 | Chỉ là gợi ý hover, không mang thông tin |
-| row-selected | #EFF6FF | #172554 | Nền chỉ 1.09 / 1.21 so với surface → **bắt buộc** kèm vạch trái 3px `row-selected-indicator` và checkbox đã chọn |
-| row-selected-indicator | #2563EB | #60A5FA | 4.75 / 5.78 trên row-selected |
-| scrim (nền sau modal) | rgba(15,23,42,0.48) | rgba(0,0,0,0.64) | |
-| mock fg/bg | #6D28D9 / #EDE9FE | #DDD6FE / #4C1D95 | 5.98 / 7.89 — tím, tách khỏi mọi màu status |
+Nút secondary (outline): nền `surface`, viền `control-border`, chữ `text`; hover nền `surface-muted`.
 
-**Focus ring** (bắt buộc, DS-12): outline 2px màu `focus`, offset 2px để lộ khe màu nền giữa ring và control. Không đặt ring sát control: không có offset thì ring trùng màu nút primary (light 1.0:1) và gần như trùng nút danger (1.25:1). Với offset, ring được so với nền: 4.94 (light canvas) / 9.82 (dark surface).
+**Focus ring** (bắt buộc, DS-12): outline 2px màu `focus`, offset 2px để lộ khe màu nền giữa ring và control. Không đặt ring sát control: `focus` trùng màu nút primary ở light, không có khe thì ring không thấy được. Trên nền tối (sidebar) dùng `focus-on-dark`.
 
-**Status trên nền status nhạt**: nền status chỉ chênh 1.1 (light) / 1.94 (dark) so với surface, nên Alert phải có viền `status-border-*` hoặc vạch trái 4px, và **luôn có icon** (DS-02). Badge status có icon hoặc chữ đủ nghĩa, không chỉ dựa vào màu nền.
+**Status trên nền status nhạt**: nền status chênh rất ít so với surface, nên Alert phải có viền `status-border-*` hoặc vạch trái 4px, và **luôn có icon** (DS-02). Badge status có icon hoặc chữ đủ nghĩa, không chỉ dựa vào màu nền.
 
 **Palette chart (categorical, theo thứ tự cố định)**
 
@@ -390,9 +395,9 @@ Phân lớp primitive → semantic → component override (chỉ khi cần). The
 | 5 | #EE7FAC | #E24D8B |
 | 6 | #008A17 | #0AAC23 |
 
-Kết quả chạy validator (lightness band, chroma, tách biệt màu cho người mù màu, ngưỡng thị lực thường, contrast): dark trên #18181B **đạt toàn bộ**; light trên #FFFFFF đạt tất cả trừ cảnh báo contrast — slot 2, 3, 4, 5 dưới 3:1, nên chart light **bắt buộc** có nhãn trực tiếp hoặc bảng dữ liệu thay thế (DS-10). Scatter/bubble/small multiples tối đa 3 series; series thứ 7 trở đi gộp vào "Khác", không sinh màu mới. Màu status không bao giờ dùng làm màu series.
+Palette chart được validator kiểm (lightness band, chroma, tách biệt màu cho người mù màu, contrast) trên nền của bản v1.2; **chưa chạy lại trên nền `surface` v2**, việc này gắn vào D-07. Ở light, slot 2, 3, 4, 5 dưới 3:1 so với nền, nên chart light **bắt buộc** có nhãn trực tiếp hoặc bảng dữ liệu thay thế (DS-10). Scatter/bubble/small multiples tối đa 3 series; series thứ 7 trở đi gộp vào "Khác", không sinh màu mới. Màu status không bao giờ dùng làm màu series.
 
-Các tỉ lệ trên được tính trên cặp màu tĩnh bằng công thức WCAG 2.x; vẫn phải kiểm tra trên UI thật (hover, disabled, selected, overlay, chữ VI/JA dài) trước khi phê duyệt D-07. Trang design system tham chiếu: xem Phụ lục D.
+Kiểm contrast tự động chỉ tính trên cặp màu tĩnh bằng công thức WCAG 2.x; vẫn phải kiểm tra trên UI thật (hover, disabled, selected, overlay, chữ VI/JA dài) trước khi phê duyệt D-07. Trang design system tham chiếu: xem Phụ lục D.
 
 **Typography**
 
@@ -406,11 +411,9 @@ Các tỉ lệ trên được tính trên cặp màu tĩnh bằng công thức W
 | Label | 13/18 (locale `ja`: 13/20) | |
 | Metadata | 12/16 (locale `ja`: 12/18) | Không dùng 12px cho nội dung JA cần đọc kỹ |
 
-Font: Inter (Latin, tiếng Việt), Noto Sans JP (tiếng Nhật), JetBrains Mono (dữ liệu kỹ thuật). Weight 400/500/600. Số dùng tabular figures, căn phải.
+Font: phông chữ hệ thống cho mọi locale (V2-07), gồm fallback CJK của hệ điều hành (Hiragino Sans, Yu Gothic, Meiryo); phông monospace hệ thống cho dữ liệu kỹ thuật. Không tải web font. Weight 400/500/600. Số dùng tabular figures, căn phải.
 
-**Chiến lược tải font**: Noto Sans JP phải được subset/chia unicode-range và chỉ tải khi locale là `ja` hoặc nội dung có ký tự CJK; dùng `font-display: swap` với fallback hệ thống (Hiragino Sans, Yu Gothic, Meiryo). File font không tính vào budget initial JS nhưng phải nằm trong đo đạc LCP.
-
-**Thang khác**: spacing 4/8/12/16/20/24/32/40/48/64; radius 4 (small), 6 (control), 8 (card/grid), 12 (overlay), full (avatar); elevation 0 (surface), 1 (dropdown), 2 (modal); motion 100–220ms và tôn trọng `prefers-reduced-motion`; icon Lucide 12/16/20/24/32/48, icon-only phải có accessible name; chiều cao control 28/32/36/44; pointer target ≥24 CSS px hoặc ngoại lệ hợp lệ theo WCAG 2.5.8.
+**Thang khác**: spacing 4/8/12/16/20/24/32/40/48/64; radius 4 (control), 6 (card/grid), 8 (overlay), full (avatar, badge đếm) theo V2-02; elevation 0 (surface), 1 (dropdown), 2 (modal); motion 100–220ms và tôn trọng `prefers-reduced-motion`; icon Lucide 12/16/20/24/32/48, icon-only phải có accessible name; chiều cao control 28/32/36/44; pointer target ≥24 CSS px hoặc ngoại lệ hợp lệ theo WCAG 2.5.8.
 
 | ID | Requirement | Class | Pri |
 |---|---|---|---|
@@ -663,6 +666,21 @@ Typed service → TanStack Query → API client → adapter → backend
 | PC-32 | Telemetry: P0 ghi nhận runtime tối thiểu + correlation ID; adapter monitoring bên ngoài ở P1; không xây monitoring platform | M | P0/P1 |
 | PC-33 | Job: queued/running/completed/warnings/failed/cancelling/cancelled/unknown; backend thực thi; chỉ hiện progress khi có dữ liệu thật; cancel là yêu cầu chứ không phải xác nhận; tra cứu trạng thái sau khi kết nối lại | C | P2 |
 
+### 6.6 Reference app P1 đã dựng (v1.5)
+
+Các yêu cầu dưới đây ghi lại hành vi đã dựng ở §1.3.1 để có thứ kiểm chứng. Quy tắc nghiệp vụ trong RA-06, RA-07 là giả định trên mock, chờ D-09.
+
+| ID | Requirement | Class | Pri |
+|---|---|---|---|
+| RA-01 | Tìm kiếm toàn cục chỉ trả về loại bản ghi mà người dùng có quyền đọc; backend lọc, client không tự lọc kết quả trái quyền. Kết quả nhóm theo loại, mỗi dòng dẫn tới trang chi tiết. Từ khóa rỗng không gửi request | M | P1 |
+| RA-02 | Bảng lệnh (Ctrl/Cmd+K) chỉ liệt kê trang trong menu đã lọc quyền, mục yêu thích và gần đây; đóng bằng Escape và trả focus | M | P1 |
+| RA-03 | Thông báo: số chưa đọc ở chuông, đánh dấu đã đọc từng cái và tất cả, đồng bộ giữa các window (WS-15). Mở thông báo dẫn tới bản ghi liên quan và kiểm tra lại quyền ở đích (PC-30) | M | P1 |
+| RA-04 | Yêu thích và gần đây chỉ lưu loại + ID bản ghi, scope theo user (WS-11); tên hiển thị lấy lại từ server; bản ghi không còn quyền đọc hoặc đã xóa thì bị bỏ khỏi danh sách | M | P1 |
+| RA-05 | Báo cáo: chọn kỳ (tháng/quý/năm), mỗi biểu đồ có bảng số liệu thay thế (DS-10), xuất CSV theo DG-17. Số liệu do backend tính; không lộ số đếm của tài nguyên người dùng không có quyền đọc | M | P1 |
+| RA-06 | Vai trò: vai trò hệ thống chỉ xem. Người dùng chỉ cấp được quyền mình đang có và chỉ gán được vai trò có tập quyền nằm trong quyền của mình (`users.assign-role`). Không khóa, hạ quyền hay xóa quản trị viên cuối cùng; không tự khóa chính mình | M | P1 |
+| RA-07 | Đơn mua hàng: vòng đời Nháp → Chờ duyệt → Đã duyệt / Bị từ chối, Hủy; người tạo không tự duyệt; hạn mức duyệt theo vai trò; thuế theo dòng, làm tròn half-up từng dòng trên số nguyên (không dùng float); chuyển trạng thái lệch trả 409. Quy tắc chi tiết PO-R01…R12 ở `docs/superpowers/plans/2026-12-20-eaf-v2-step-38.md` | C: chờ D-09 | P1 |
+| RA-08 | Bản ghi có version; ghi kèm `If-Match`; lệch version trả 412 và UI hiện khối xung đột, giữ draft (AC-21). Áp dụng cho Users, Products, Roles, Đơn mua hàng | M | P1 |
+
 ---
 
 ## 7. Kiến trúc Frontend
@@ -793,7 +811,7 @@ Trình duyệt chính: Chrome/Edge bản hiện tại và bản major trước �
 
 **Phương pháp thống kê**: p95 lấy từ **≥100 lần chạy** mỗi kịch bản (30 lần chỉ có 1–2 mẫu ở đuôi, không đủ tin cậy); báo cáo phân phối, median, p95 và phương pháp đo.
 
-**Tiêu chí rò rỉ tài nguyên (RES-01)**: sau 50 chu kỳ mở → sửa → đóng tab, forced GC, heap dùng không vượt baseline (sau khởi động, trước chu kỳ đầu) quá 10%; số detached DOM node và event listener không tăng tuyến tính theo số chu kỳ.
+**Tiêu chí rò rỉ tài nguyên (RES-01)**: baseline lấy **sau 30 chu kỳ làm nóng** mở → sửa → đóng tab (đã nạp hết chunk lazy và JIT ổn định), forced GC. Sau 50 chu kỳ tiếp theo, forced GC: heap không vượt baseline quá 10%; số DOM node và event listener không vượt baseline quá 5% và không tăng đơn điệu qua các mốc đo. (v1.5: baseline cũ "trước chu kỳ đầu" tính cả chi phí nạp một lần nên luôn trượt dù không rò; xem `docs/proposals/ac-18-heap-baseline.md`.)
 
 **Quy mô kịch bản**: form standard 30 field, advanced 100, complex 300; master-detail 1.000 row (conditional). Grid advanced 1.000×30, virtual 10.000×30, server hàng triệu bản ghi (conditional); spreadsheet 1.000×20 (conditional). Workspace: 12 tab + Overview.
 
@@ -822,7 +840,7 @@ Ngưỡng và thiết bị phải được phê duyệt trước khi dùng làm 
 | AC-15 | Gõ IME tiếng Nhật trong form và ô search grid | Không biến đổi input hay kích hoạt search trước khi composition kết thúc | FM-07, DG-04 | P0 |
 | AC-16 | Chỉ dùng bàn phím với modal/form/grid | Tới được mọi action, focus trả về đúng, không trap ngoài ý muốn | UX-02, A11Y-01 | P0 |
 | AC-17 | Thêm manifest module mới | Navigation/route được đăng ký mà không sửa shell | PC-14, SCALE-01 | P0 |
-| AC-18 | 50 chu kỳ mở/sửa/đóng tab | Đạt tiêu chí RES-01 §8.4 | RES-01, WS-10 | P0 |
+| AC-18 | 30 chu kỳ làm nóng rồi 50 chu kỳ mở/sửa/đóng tab | Đạt tiêu chí RES-01 §8.4 | RES-01, WS-10 | P0 |
 | AC-19 | Đổi tenant khi có response đang bay | Không hiển thị dữ liệu context cũ | WS-14, REL-01 | Conditional (P1) |
 | AC-20 | Master-detail lỗi validation/commit | Không có transaction một phần ngoài ý muốn | FM-21/22 | P1 |
 | AC-21 | Cập nhật đồng thời | Hiển thị conflict, giữ draft | FM-16, DG-21 | Conditional |
@@ -838,8 +856,13 @@ Ngưỡng và thiết bị phải được phê duyệt trước khi dùng làm 
 | AC-31 | Request mất 200ms và 800ms | 200ms: không hiện skeleton; 800ms: skeleton hiện ≥500ms, không nhấp nháy | UX-08 | P0 |
 | AC-32 | Chạy với mock adapter; export CSV | Badge MOCK DATA trong header, tiền tố `[MOCK]` ở tiêu đề trang, dòng watermark trong file | UX-15 | P0 |
 | AC-33 | Gõ `/` khi focus trong ô nhập; gõ IME rồi nhấn Ctrl/Cmd+S | `/` được nhập bình thường; Ctrl/Cmd+S không kích hoạt khi composition chưa kết thúc | UX-14 | P0 |
-| AC-34 | Rà soát từng màn reference theo checklist §2.2.5 | Không mục R-01 – R-10 nào trả lời "Có"; kết quả rà soát lưu cùng evidence | UX-17 | P0 |
+| AC-34 | Rà soát từng màn reference theo checklist §2.2.5 (bản v1.5) | Không mục R-01 – R-10 nào trả lời "Có", trừ ngoại lệ R-01 đã ghi ở `docs/decisions.md`; kết quả rà soát lưu cùng evidence | UX-17 | P0 |
 | AC-35 | Mở trang list ở độ rộng 1280, 1920 và 2560px | Grid chiếm hết chiều rộng sau sidebar (trừ padding 24px), không có khoảng trống bên phải | SH-06 | P0 |
+| AC-36 | Viewer gõ tên một vai trò và một đơn mua hàng vào ô tìm kiếm | Chỉ thấy nhóm kết quả mình có quyền đọc; request không trả bản ghi trái quyền | RA-01 | P1 |
+| AC-37 | Có thông báo chưa đọc; mở nó ở window A | Tới đúng bản ghi (hoặc Forbidden nếu mất quyền); số chưa đọc giảm ở cả window B trong ≤2s | RA-03 | P1 |
+| AC-38 | Đánh dấu yêu thích một bản ghi, sau đó bản ghi bị xóa hoặc mất quyền đọc | Mục biến mất khỏi sidebar và bảng lệnh; storage chỉ chứa loại + ID | RA-04 | P1 |
+| AC-39 | Manager gửi duyệt đơn do chính mình tạo, rồi thử duyệt; duyệt đơn vượt hạn mức | Nút duyệt disable kèm lý do; gọi thẳng API bị từ chối | RA-07 | P1 (mock) |
+| AC-40 | Administrator duy nhất thử tự khóa hoặc tự hạ vai trò | Bị chặn ở UI và ở API, có thông báo lý do | RA-06 | P1 (mock) |
 
 ### 9.1 Quy tắc evidence
 
@@ -878,7 +901,7 @@ Chỉ tách package khi có ít nhất hai ngữ cảnh tái sử dụng chứng
 
 | Vấn đề | Giải pháp đề xuất | Trạng thái |
 |---|---|---|
-| Primary Slate hay Blue | Blue là primary, Slate là neutral | Đề xuất |
+| Màu primary | Xanh ngọc theo V2-01 và `tokens.json` (thay "Blue là primary" của v1.0–v1.3) | Đề xuất (v1.4), chờ D-07 |
 | `/create` hay `/new` | `/new` là chuẩn; `new` là từ khóa dành riêng | Đề xuất |
 | Schema renderer P1 hay P2 | Renderer giới hạn P1, runtime engine P2 | Đề xuất |
 | Phạm vi grid | Standard P0, Advanced P1, Spreadsheet P2 | Đề xuất |
@@ -916,9 +939,9 @@ Chỉ tách package khi có ít nhất hai ngữ cảnh tái sử dụng chứng
 
 ## 12. Tuyên bố phê duyệt
 
-Tài liệu này hợp nhất các thảo luận và đề xuất một baseline duy nhất. Tài liệu **không** khẳng định đã có kết quả implementation, benchmark, security audit, chứng nhận accessibility hay kiểm chứng tương thích thư viện. Các tỉ lệ contrast trong §3.1 được tính trên cặp màu tĩnh và chưa phải kết quả kiểm thử trên UI thật.
+Tài liệu này hợp nhất các thảo luận và đề xuất một baseline duy nhất. Tài liệu **không** khẳng định kết quả benchmark, security audit, chứng nhận accessibility hay kiểm chứng tương thích thư viện; trạng thái implementation và evidence nằm ở `Roadmap.md` và `docs/handover-mvp.md`. Contrast được kiểm trên cặp màu tĩnh, chưa phải kết quả kiểm thử trên UI thật.
 
-Mười định hướng chiến lược đã được thống nhất. Requirement chi tiết, ưu tiên và giải pháp đang chờ phê duyệt theo bảng ở đầu tài liệu. Sau khi phê duyệt, mọi thay đổi với requirement Class M hoặc phạm vi phải có quyết định tường minh và được ghi vào lịch sử phiên bản. Bản draft này **không** cho phép bắt đầu viết source code.
+Mười định hướng chiến lược đã được thống nhất. Requirement chi tiết, ưu tiên và giải pháp đang chờ phê duyệt theo bảng ở đầu tài liệu. Sau khi phê duyệt, mọi thay đổi với requirement Class M hoặc phạm vi phải có quyết định tường minh và được ghi vào lịch sử phiên bản. Reference app trên mock được dựng song song với bản draft theo yêu cầu của người dùng; việc này không thay cho phê duyệt, và production vẫn bị chặn bởi D-02, D-03, D-10.
 
 ---
 
@@ -1007,7 +1030,24 @@ Trang design system tham chiếu (token, component mẫu ở light/dark) đượ
 | 1 | Nguyên tắc không UI/UX dư thừa | UX-17 |
 | 2 | Checklist rà soát R-01 – R-10, áp dụng cho mọi màn hình | §2.2.5 |
 | 3 | Trang list/grid chiếm 100% chiều rộng; giới hạn độ rộng chỉ cho khối nội dung bên trong | SH-06 |
-| 5 | Tham chiếu `CLAUDE.md` (quy trình) và `Roadmap.md` (20 bước) | §10 |
 | 4 | Kịch bản nghiệm thu AC-34, AC-35 | §9 |
+| 5 | Tham chiếu `CLAUDE.md` (quy trình) và `Roadmap.md` (20 bước) | §10 |
 
 Nguồn gốc: rà soát màn Users reference — panel "Thông tin bản ghi" lặp thông tin chưa lưu với footer và chiếm một cột chỉ cho metadata (vi phạm R-01, R-02, R-10); vùng nội dung bị giới hạn 1400px để lại khoảng trống bên phải ở màn hình rộng (SH-06). Cả hai đã được sửa trên màn reference.
+
+## Phụ lục F. Thay đổi so với v1.4 (v1.5)
+
+Mọi mục dưới đây là gỡ mâu thuẫn hoặc ghi lại điều đã dựng, trừ mục 4 đổi chữ một tiêu chí Class M.
+
+| # | Thay đổi | Lý do | Mục |
+|---|---|---|---|
+| 1 | Bảng token §3.1 chép theo `tokens.json`; bỏ các tỉ lệ contrast chép tay; primary là xanh ngọc; nhãn mock vàng nâu; thêm nhóm sidebar và ô số | §3.1 còn palette Blue/Slate của v1.2, trái với §3.0 và với `tokens.json` (nguồn duy nhất) | §3.1, §11.1 |
+| 2 | Phông hệ thống, bỏ chiến lược tải Noto Sans JP; thang radius 4/6/8 | Trái với V2-07 và V2-02 | §3.1 |
+| 3 | Checklist §2.2.5 viết lại thành một bảng đang hiệu lực; AC-34 theo bảng mới | v1.4 nói "chỉ R-01 và R-06 còn hiệu lực" nhưng AC-34 vẫn đòi đủ R-01…R-10 | §2.2.5, AC-34, V2-06 |
+| 4 | Baseline heap RES-01 lấy sau 30 chu kỳ làm nóng; thêm ngưỡng 5% cho DOM node và listener | Baseline cũ tính cả chi phí nạp một lần, luôn trượt dù không rò | §8.4, AC-18 |
+| 5 | §1.3.1 liệt kê phạm vi reference app đã dựng; thêm RA-01…RA-08 và AC-36…AC-40 | Phần P1 đã dựng không có requirement hay AC nào để kiểm | §1.3.1, §6.6, §9 |
+| 6 | Wireframe và SH-03: breadcrumb trong vùng nội dung, có footer, có ô lọc menu | Trái với shell v2 đã duyệt ở Bước 33 | §2.1 |
+| 7 | Bỏ câu "chưa implementation" và "không cho phép bắt đầu viết source code" | Không còn đúng; thay bằng trỏ tới Roadmap và bản bàn giao | Đầu tài liệu, §12 |
+| 8 | Sửa thứ tự đánh số Phụ lục E | Lỗi trình bày | Phụ lục E |
+
+Chưa đổi và vẫn mở: D-01 … D-11. Palette chart chưa được validator chạy lại trên nền v2 (gắn D-07).

@@ -23,6 +23,8 @@ export interface ChartProps {
   title: string;
   data: readonly ChartDatum[];
   valueFormat?: (n: number) => string;
+  /** Câu hiện thay hình khi không có số liệu (mảng rỗng hoặc toàn 0). */
+  emptyLabel?: string;
 }
 
 // Màu theo token chart-1…6 (DS-01: không HEX). Hình vẽ aria-hidden và không focus được
@@ -43,9 +45,23 @@ const tip = {
  * Biểu đồ dashboard (V2). Default export để nơi dùng `lazy()` tách Recharts khỏi initial JS;
  * không re-export từ `ui/index.ts` vì sẽ kéo Recharts vào mọi trang.
  */
-export default function Chart({ kind, title, data, valueFormat = String }: ChartProps) {
+export default function Chart({
+  kind,
+  title,
+  data,
+  valueFormat = String,
+  emptyLabel,
+}: ChartProps) {
   const id = useId();
   const rows = data.map((d) => ({ ...d }));
+  if (emptyLabel && data.every((d) => d.value === 0))
+    return (
+      <figure aria-label={title} className="m-0">
+        <p className="text-text-secondary flex h-64 items-center justify-center text-sm">
+          {emptyLabel}
+        </p>
+      </figure>
+    );
   return (
     <figure aria-labelledby={id} className="m-0">
       <div aria-hidden className="h-64 w-full">
@@ -73,7 +89,13 @@ export default function Chart({ kind, title, data, valueFormat = String }: Chart
           ) : (
             <PieChart accessibilityLayer={false}>
               <Tooltip {...tip} formatter={(v, name) => [valueFormat(Number(v)), name]} />
-              <Legend wrapperStyle={{ fontSize: 12, color: 'var(--text-secondary)' }} />
+              {/* DS-10: số hiện ngay ở chú giải, không chỉ trong tooltip khi hover. */}
+              <Legend
+                wrapperStyle={{ fontSize: 12, color: 'var(--text-secondary)' }}
+                formatter={(name, entry) =>
+                  `${name}: ${valueFormat(Number((entry.payload as { value?: number })?.value ?? 0))}`
+                }
+              />
               <Pie
                 data={rows}
                 dataKey="value"

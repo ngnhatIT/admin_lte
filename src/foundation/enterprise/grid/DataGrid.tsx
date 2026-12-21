@@ -73,6 +73,10 @@ export interface DataGridProps<Row> {
   /** DG-08: bật menu Chế độ xem (lưu cột ẩn, filter, sort). */
   savedViews?: boolean;
   exportAs?: { filename: string; watermark?: string };
+  /** §2.2.2: câu rỗng riêng của màn ("Chưa có người dùng nào."). Không truyền thì dùng câu chung. */
+  emptyTitle?: string;
+  /** Lời mời hành động khi chưa có dữ liệu (vd. nút Thêm). Nơi gọi chỉ truyền khi có quyền. */
+  emptyAction?: ReactNode;
   /** Nhãn truy cập cho bảng. */
   caption: string;
 }
@@ -97,6 +101,8 @@ export function DataGrid<Row>({
   urlSync = false,
   exportAs,
   savedViews = false,
+  emptyTitle,
+  emptyAction,
   caption,
 }: DataGridProps<Row>) {
   const { t } = useTranslation('grid');
@@ -282,7 +288,6 @@ export function DataGrid<Row>({
         )}
         {exportAs && (
           <Button
-            size="sm"
             disabled={grid.rows.length === 0}
             onClick={() =>
               downloadCsv(exportAs.filename, toCsv(grid.rows, visible, exportAs.watermark))
@@ -431,9 +436,12 @@ export function DataGrid<Row>({
                       )}
                       {visible.map((c) => {
                         const a = alignOf(c as GridColumn<unknown>);
+                        const raw = c.cell ? undefined : c.accessor(row);
                         return (
                           <td
                             key={c.id}
+                            // UX-07: ô bị cắt chữ vẫn đọc được đủ nội dung.
+                            title={typeof raw === 'string' && raw ? raw : undefined}
                             style={{ maxWidth: c.maxWidth }}
                             className={clsx(
                               'text-text px-3',
@@ -463,12 +471,14 @@ export function DataGrid<Row>({
           {noRows && (
             <EmptyState
               variant={grid.hasQuery ? 'no-results' : 'empty'}
-              title={grid.hasQuery ? t('noResults') : t('empty')}
+              title={grid.hasQuery ? t('noResults') : (emptyTitle ?? t('empty'))}
               description={grid.hasQuery ? t('noResultsHint') : undefined}
               action={
                 grid.hasQuery ? (
                   <Button onClick={grid.clearFilters}>{t('clearFilters')}</Button>
-                ) : undefined
+                ) : (
+                  emptyAction
+                )
               }
             />
           )}
