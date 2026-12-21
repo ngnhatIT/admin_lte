@@ -7,7 +7,9 @@
     "price": "Đơn giá",
     "stock": "Tồn kho",
     "status": "Trạng thái",
-    "createdAt": "Ngày tạo"
+    "createdAt": "Ngày tạo",
+    "unit": "Đơn vị tính",
+    "description": "Mô tả"
   },
   "category": {
     "hardware": "Phần cứng",
@@ -22,7 +24,8 @@
   "grid": {
     "caption": "Danh sách sản phẩm",
     "filterCategory": "Nhóm",
-    "filterStatus": "Trạng thái"
+    "filterStatus": "Trạng thái",
+    "empty": "Chưa có sản phẩm nào."
   },
   "crumb": {
     "detail": "Chi tiết",
@@ -69,20 +72,23 @@
     "unknownTitle": "Chưa xác định được kết quả",
     "unknownBody": "Hệ thống chưa phản hồi nên chưa rõ sản phẩm đã bị xóa hay chưa. Đừng xóa lại; hãy kiểm tra lại kết quả.",
     "check": "Kiểm tra lại",
-    "cancel": "Hủy"
+    "cancel": "Hủy",
+    "duplicate": "Nhân bản"
   },
   "create": "Thêm sản phẩm",
   "form": {
     "title": {
       "create": "Thêm sản phẩm",
-      "edit": "Sửa sản phẩm"
+      "edit": "Sửa sản phẩm",
+      "duplicate": "Nhân bản sản phẩm"
     },
     "requiredNote": "Trường có dấu * là bắt buộc.",
     "save": "Lưu",
     "saving": "Đang lưu",
     "cancel": "Hủy",
     "priceHelp": "Nhập số, tối đa 3 chữ số thập phân (ví dụ 128.450).",
-    "stockHelp": "Để trống nếu không theo dõi tồn kho."
+    "stockHelp": "Để trống nếu không theo dõi tồn kho.",
+    "duplicateNote": "Sao chép từ sản phẩm {{sku}}. SKU cần nhập mới."
   },
   "v": {
     "required": "Vui lòng nhập thông tin này.",

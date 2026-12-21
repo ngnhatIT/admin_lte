@@ -113,8 +113,13 @@ test('AC-16: chỉ dùng bàn phím — tới được mọi action của form, 
     .locator('a[href], button:not([disabled]), input:not([disabled])')
     .evaluateAll((els) => els.filter((e) => (e as HTMLElement).offsetParent).length);
   expect(wanted).toBeGreaterThan(0);
-  const del = page.getByRole('button', { name: 'Xóa', exact: true });
+  // Mục 11: Xóa nằm trong menu "Thao tác khác". Mở menu bằng Enter, End tới mục cuối (Xóa), Enter chọn.
+  const del = page.getByRole('button', { name: 'Thao tác khác' });
   await del.focus();
+  await page.keyboard.press('Enter');
+  await expect(page.getByRole('menu')).toBeVisible();
+  await page.keyboard.press('End');
+  await expect(page.getByRole('menuitem', { name: 'Xóa', exact: true })).toBeFocused();
   await page.keyboard.press('Enter');
   const dlg = page.getByRole('alertdialog');
   await expect(dlg).toBeVisible();
@@ -124,7 +129,7 @@ test('AC-16: chỉ dùng bàn phím — tới được mọi action của form, 
   }
   await page.keyboard.press('Escape');
   await expect(dlg).toHaveCount(0);
-  await expect(del).toBeFocused(); // trả focus về nút mở
+  await expect(del).toBeFocused(); // trả focus về nút mở menu
   // Form sửa: Tab đi hết các control, không rơi vào bẫy
   await page.getByRole('link', { name: 'Sửa', exact: true }).focus();
   await page.keyboard.press('Enter');
@@ -166,7 +171,7 @@ for (const scheme of ['light', 'dark'] as const) {
       expect(ring).toEqual({ style: 'solid', width: '2px', offset: '2px' });
     };
     await open(page, '/users/u3');
-    await expectRing(page.getByRole('button', { name: 'Xóa', exact: true }));
+    await expectRing(page.getByRole('button', { name: 'Thao tác khác' })); // mục 11: Xóa vào menu
     await open(page, '/users/u3/edit');
     await expectRing(nameField(page));
     await nameField(page).fill('Đã sửa'); // Lưu chỉ bật khi form dirty

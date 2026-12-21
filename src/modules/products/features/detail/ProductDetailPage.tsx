@@ -115,6 +115,16 @@ export default function ProductDetailPage() {
                       </Link>
                     )}
                   </Authorized>
+                  <Authorized permission="products.create">
+                    {() => (
+                      <Link
+                        to={`/products/new?from=${encodeURIComponent(p.id)}`}
+                        className={buttonClasses('secondary', 'md', false)}
+                      >
+                        {t('detail.duplicate')}
+                      </Link>
+                    )}
+                  </Authorized>
                   <Authorized permission="products.delete">
                     {() => (
                       <Button variant="danger" disabled={busy} onClick={() => setConfirmOpen(true)}>
@@ -217,10 +227,17 @@ export default function ProductDetailPage() {
                         primary: r.name,
                         secondary: r.sku,
                       }))}
-                    more={{
-                      to: `/products?f.category=${p.category}`,
-                      label: t('detail.related.all', { count: peers.data.pageInfo.totalCount - 1 }),
-                    }}
+                    // Chỉ mời "Xem tất cả" khi còn ít nhất một sản phẩm khác cùng nhóm.
+                    more={
+                      peers.data.pageInfo.totalCount > 1
+                        ? {
+                            to: `/products?f.category=${p.category}`,
+                            label: t('detail.related.all', {
+                              count: peers.data.pageInfo.totalCount - 1,
+                            }),
+                          }
+                        : undefined
+                    }
                   />
                 )
               }

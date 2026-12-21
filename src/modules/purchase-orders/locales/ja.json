@@ -1,12 +1,13 @@
 {
   "title": "発注書",
-  "create": "発注書を作成",
+  "create": "発注書を追加",
   "grid": {
     "caption": "発注書一覧",
-    "filterStatus": "ステータス"
+    "filterStatus": "ステータス",
+    "empty": "発注書はまだありません。"
   },
   "crumb": {
-    "new": "新規作成",
+    "new": "新規",
     "detail": "詳細",
     "edit": "編集"
   },
@@ -46,15 +47,16 @@
     "missing": "商品が存在しません",
     "unitPriceOf": "明細 {{n}} の単価",
     "taxRateOf": "明細 {{n}} の税率",
-    "amountOf": "明細 {{n}} の金額",
     "unitPrice": "単価",
     "taxRate": "税率",
     "tax": "税額",
-    "amount": "金額"
+    "amount": "金額",
+    "no": "No.",
+    "ofLine": "（明細 {{n}}）"
   },
   "form": {
     "title": {
-      "create": "発注書を作成",
+      "create": "発注書を追加",
       "edit": "発注書を編集"
     },
     "requiredNote": "必須項目には「必須」が付いています。",

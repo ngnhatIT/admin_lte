@@ -41,7 +41,7 @@ interface Props {
 }
 
 export function RoleForm({ mode, initial, catalog, role, readOnly = false }: Props) {
-  const { t } = useTranslation('roles');
+  const { t, i18n } = useTranslation('roles');
   const { t: tf } = useTranslation('form');
   const navigate = useNavigate();
   const qc = useQueryClient();
@@ -52,7 +52,14 @@ export function RoleForm({ mode, initial, catalog, role, readOnly = false }: Pro
   /** Bản đang làm nền (state để so với bản mới refetch về, U6). */
   const [seen, setSeen] = useState(role?.version ?? '');
   const savedOk = useRef(false);
-  const req = readOnly ? {} : { required: true, requiredMark: 'asterisk' as const };
+  // UX-10: dấu * cho vi/en, badge 必須 cho ja (cùng khối với ProductForm).
+  const req = readOnly
+    ? {}
+    : {
+        required: true,
+        requiredMark: i18n.language === 'ja' ? ('badge' as const) : ('asterisk' as const),
+        requiredBadgeText: '必須',
+      };
 
   const f = useEntityForm({
     schema,

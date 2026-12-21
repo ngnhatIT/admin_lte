@@ -7,7 +7,9 @@
     "price": "Unit price",
     "stock": "Stock",
     "status": "Status",
-    "createdAt": "Created"
+    "createdAt": "Created",
+    "unit": "Unit",
+    "description": "Description"
   },
   "category": {
     "hardware": "Hardware",
@@ -22,7 +24,8 @@
   "grid": {
     "caption": "Product list",
     "filterCategory": "Category",
-    "filterStatus": "Status"
+    "filterStatus": "Status",
+    "empty": "No products yet."
   },
   "crumb": {
     "detail": "Details",
@@ -69,20 +72,23 @@
     "unknownTitle": "Outcome unknown",
     "unknownBody": "The system did not respond, so it is unclear whether the product was deleted. Do not delete again; check the result.",
     "check": "Check again",
-    "cancel": "Cancel"
+    "cancel": "Cancel",
+    "duplicate": "Duplicate"
   },
   "create": "Add product",
   "form": {
     "title": {
       "create": "Add product",
-      "edit": "Edit product"
+      "edit": "Edit product",
+      "duplicate": "Duplicate product"
     },
     "requiredNote": "Fields marked * are required.",
     "save": "Save",
     "saving": "Saving",
     "cancel": "Cancel",
     "priceHelp": "Enter a number with at most 3 decimal places (e.g. 128.450).",
-    "stockHelp": "Leave empty if stock is not tracked."
+    "stockHelp": "Leave empty if stock is not tracked.",
+    "duplicateNote": "Copied from product {{sku}}. Enter a new SKU."
   },
   "v": {
     "required": "Please enter this information.",

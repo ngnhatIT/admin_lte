@@ -41,14 +41,14 @@
     "retry": "再試行",
     "reference": "参照コード"
   },
-  "create": "ロールを作成",
+  "create": "ロールを追加",
   "crumb": {
     "detail": "詳細",
-    "new": "ロールを作成"
+    "new": "ロールを追加"
   },
   "form": {
     "title": {
-      "create": "ロールを作成",
+      "create": "ロールを追加",
       "edit": "ロールの権限"
     },
     "requiredNote": "必須項目には「必須」が付いています。",
@@ -66,7 +66,7 @@
     "permissions": "権限を1つ以上選択してください。"
   },
   "detail": {
-    "back": "ロール一覧へ",
+    "back": "役割と権限",
     "delete": "ロールを削除",
     "system": "システムロール",
     "custom": "カスタムロール",

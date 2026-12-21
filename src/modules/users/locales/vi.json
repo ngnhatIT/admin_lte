@@ -26,7 +26,8 @@
   "grid": {
     "caption": "Danh sách người dùng",
     "filterRole": "Vai trò",
-    "filterStatus": "Trạng thái"
+    "filterStatus": "Trạng thái",
+    "empty": "Chưa có người dùng nào."
   },
   "bulk": {
     "lock": "Khóa",
@@ -153,7 +154,9 @@
     "protected": {
       "SELF_PROTECT": "Không thể tự khóa hoặc xóa chính mình.",
       "LAST_ADMIN": "Không thể khóa hoặc xóa quản trị viên hoạt động cuối cùng."
-    }
+    },
+    "cancel": "Hủy",
+    "more": "Thao tác khác"
   },
   "conflict": {
     "title": "Bản ghi đã được người khác thay đổi",

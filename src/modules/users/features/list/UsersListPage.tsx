@@ -242,6 +242,13 @@ export default function UsersListPage() {
     </>
   );
 
+  // Cùng một lời mời ở thanh công cụ và ở trạng thái rỗng (§2.2.2); không có quyền tạo thì không hiện.
+  const createLink = can('users.create') ? (
+    <Link to="/users/new" className={buttonClasses('primary', 'md', false)}>
+      <Plus aria-hidden className="size-4" />
+      {t('create')}
+    </Link>
+  ) : undefined;
   const n = pending?.ids.length ?? 0;
   const notice = useFlashNotice<'deleted'>();
   return (
@@ -281,16 +288,9 @@ export default function UsersListPage() {
               }
             : undefined
         }
-        toolbarActions={
-          <Authorized permission="users.create">
-            {() => (
-              <Link to="/users/new" className={buttonClasses('primary', 'md', false)}>
-                <Plus aria-hidden className="size-4" />
-                {t('create')}
-              </Link>
-            )}
-          </Authorized>
-        }
+        emptyTitle={t('grid.empty')}
+        emptyAction={createLink}
+        toolbarActions={createLink}
       />
 
       {pending && (

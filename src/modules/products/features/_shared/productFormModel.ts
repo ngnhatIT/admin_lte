@@ -52,6 +52,9 @@ export const toForm = (p: Product): ProductFormValues => ({
   description: p.description ?? '',
 });
 
+/** FM-03: Nhân bản bỏ id, version, trường audit (toForm chỉ lấy field cho phép); SKU là định danh duy nhất nên để trống. */
+export const toDuplicate = (p: Product): ProductFormValues => ({ ...toForm(p), sku: '' });
+
 const toField = <K extends keyof ProductFormValues>(k: K, v: ProductFormValues[K]) =>
   k === 'stock' ? (v === '' ? null : Number(v)) : k === 'description' ? v || null : v;
 

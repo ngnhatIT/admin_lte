@@ -79,7 +79,8 @@ export const searchHandlers = [
     return respond(request, { groups });
   }),
 
-  // ?refs=users:u1,products:p3 → chỉ trả bản ghi còn tồn tại và người dùng còn quyền đọc.
+  // ?refs=users:u1,products:p3,purchase-orders:po1 → chỉ trả bản ghi còn tồn tại và người dùng còn quyền đọc.
+  // Loại trong ref là tiền tố quyền đọc (`<loại>.read`), trùng SHORTCUT_TYPES của client.
   http.get('*/api/lookup', async ({ request }) => {
     const sim = await guard(request);
     if (sim) return sim;
@@ -91,7 +92,7 @@ export const searchHandlers = [
     const items = refs.flatMap((ref) => {
       const [type, id] = ref.split(':');
       const hit = sources
-        .find((s) => s.type === type)
+        .find((s) => s.permission === `${type}.read`)
         ?.all()
         .find((x) => x.hit.id === id)?.hit;
       return hit ? [{ ref, label: hit.label }] : [];

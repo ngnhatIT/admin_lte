@@ -7,7 +7,9 @@
     "price": "単価",
     "stock": "在庫",
     "status": "ステータス",
-    "createdAt": "作成日"
+    "createdAt": "作成日",
+    "unit": "単位",
+    "description": "説明"
   },
   "category": {
     "hardware": "ハードウェア",
@@ -22,7 +24,8 @@
   "grid": {
     "caption": "製品一覧",
     "filterCategory": "カテゴリ",
-    "filterStatus": "ステータス"
+    "filterStatus": "ステータス",
+    "empty": "製品はまだありません。"
   },
   "crumb": {
     "detail": "詳細",
@@ -69,20 +72,23 @@
     "unknownTitle": "結果を確認できません",
     "unknownBody": "システムから応答がなく、製品が削除されたか不明です。再度削除せず、結果を確認してください。",
     "check": "再確認",
-    "cancel": "キャンセル"
+    "cancel": "キャンセル",
+    "duplicate": "複製"
   },
   "create": "製品を追加",
   "form": {
     "title": {
       "create": "製品を追加",
-      "edit": "製品を編集"
+      "edit": "製品を編集",
+      "duplicate": "製品を複製"
     },
     "requiredNote": "必須項目には「必須」が付いています。",
     "save": "保存",
     "saving": "保存中",
     "cancel": "キャンセル",
     "priceHelp": "数値を入力してください（小数点以下3桁まで。例: 128.450）。",
-    "stockHelp": "在庫を管理しない場合は空欄にします。"
+    "stockHelp": "在庫を管理しない場合は空欄にします。",
+    "duplicateNote": "製品 {{sku}} から複製しました。SKU を新しく入力してください。"
   },
   "v": {
     "required": "入力してください。",

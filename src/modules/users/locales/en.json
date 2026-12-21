@@ -26,7 +26,8 @@
   "grid": {
     "caption": "User list",
     "filterRole": "Role",
-    "filterStatus": "Status"
+    "filterStatus": "Status",
+    "empty": "No users yet."
   },
   "bulk": {
     "lock": "Lock",
@@ -153,7 +154,9 @@
     "protected": {
       "SELF_PROTECT": "You cannot lock or delete your own account.",
       "LAST_ADMIN": "You cannot lock or delete the last active administrator."
-    }
+    },
+    "cancel": "Cancel",
+    "more": "More actions"
   },
   "conflict": {
     "title": "The record was changed by someone else",

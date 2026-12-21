@@ -18,7 +18,7 @@ import { Button } from '@/foundation/ui/action/Button';
 import { IconButton } from '@/foundation/ui/action/IconButton';
 import { buttonClasses } from '@/foundation/ui/action/buttonStyles';
 import { cardCls } from '@/foundation/ui/display/cardStyles';
-import { useFormat } from '@/foundation/platform/i18n';
+import { EMPTY, useFormat } from '@/foundation/platform/i18n';
 import { Alert } from '@/foundation/ui/feedback/Alert';
 import { Input } from '@/foundation/ui/input/Input';
 import { Select } from '@/foundation/ui/input/Select';
@@ -99,7 +99,7 @@ export function PurchaseOrderForm({ mode, initial, order }: Props) {
   }, [f.notSaved, mode]);
   const lines = useFieldArray({ control: form.control, name: 'lines' });
   const fmt = useFormat();
-  const money = (v: string | null) => (v === null ? '—' : fmt.currency(v, CURRENCY));
+  const money = (v: string | null) => (v === null ? EMPTY : fmt.currency(v, CURRENCY));
   // Xem trước tiền chỉ với dòng đã hợp lệ; tổng chỉ hiện khi mọi dòng hợp lệ.
   const watched = useWatch({ control: form.control, name: 'lines' });
   const ok = (l: { quantity: string; unitPrice: string }) =>
@@ -190,6 +190,13 @@ export function PurchaseOrderForm({ mode, initial, order }: Props) {
     labels[`lines.${i}.taxRate`] = t('lines.taxRateOf', { n: i + 1 });
   });
   const linesError = errors.lines?.message ?? errors.lines?.root?.message;
+  // Nhãn nhìn thấy ngắn ("Số lượng"); "dòng N" chỉ dành cho trình đọc màn hình để phân biệt các dòng.
+  const lineLabel = (key: 'sku' | 'quantity' | 'unitPrice' | 'taxRate' | 'amount', n: number) => (
+    <>
+      {t(`lines.${key}`)}
+      <span className="sr-only">{t('lines.ofLine', { n })}</span>
+    </>
+  );
   const cancelTo = order ? `/purchase-orders/${encodeURIComponent(order.id)}` : '/purchase-orders';
 
   return (
@@ -295,13 +302,17 @@ export function PurchaseOrderForm({ mode, initial, order }: Props) {
             {lines.fields.map((field, i) => (
               <li
                 key={field.id}
-                className="border-border grid items-start gap-3 rounded-md border p-3 sm:grid-cols-2 lg:grid-cols-[1.5rem_minmax(7rem,1fr)_6rem_8rem_7rem_8rem_auto]"
+                className="border-border grid items-start gap-3 rounded-md border p-3 sm:grid-cols-2 lg:grid-cols-[1.5rem_minmax(6rem,1.5fr)_minmax(4.5rem,0.75fr)_minmax(5.5rem,1fr)_minmax(5.5rem,0.75fr)_minmax(6rem,1fr)_auto]"
               >
-                <span aria-hidden className="text-text-secondary text-sm tabular-nums lg:pt-8">
+                {/* Dưới lg số thứ tự nằm trọn một hàng đầu dòng, không chiếm một ô của lưới 2 cột. */}
+                <span
+                  aria-hidden
+                  className="text-text-secondary col-span-full text-sm tabular-nums lg:col-span-1 lg:pt-8"
+                >
                   {i + 1}
                 </span>
                 <Input
-                  label={t('lines.skuOf', { n: i + 1 })}
+                  label={lineLabel('sku', i + 1)}
                   inputMode="numeric"
                   autoComplete="off"
                   error={errors.lines?.[i]?.sku?.message}
@@ -311,7 +322,7 @@ export function PurchaseOrderForm({ mode, initial, order }: Props) {
                   })}
                 />
                 <Input
-                  label={t('lines.quantityOf', { n: i + 1 })}
+                  label={lineLabel('quantity', i + 1)}
                   inputMode="numeric"
                   autoComplete="off"
                   error={errors.lines?.[i]?.quantity?.message}
@@ -319,7 +330,7 @@ export function PurchaseOrderForm({ mode, initial, order }: Props) {
                   {...form.register(`lines.${i}.quantity`)}
                 />
                 <Input
-                  label={t('lines.unitPriceOf', { n: i + 1 })}
+                  label={lineLabel('unitPrice', i + 1)}
                   inputMode="decimal"
                   autoComplete="off"
                   error={errors.lines?.[i]?.unitPrice?.message}
@@ -332,33 +343,37 @@ export function PurchaseOrderForm({ mode, initial, order }: Props) {
                   render={({ field: f2 }) => (
                     <Select
                       ref={f2.ref}
-                      label={t('lines.taxRateOf', { n: i + 1 })}
+                      label={lineLabel('taxRate', i + 1)}
                       error={errors.lines?.[i]?.taxRate?.message}
                       value={f2.value}
                       onValueChange={f2.onChange}
-                      options={TAX_RATES.map((r) => ({ value: String(r), label: `${r}%` }))}
+                      options={TAX_RATES.map((r) => ({
+                        value: String(r),
+                        label: fmt.percent(r, 'percent'),
+                      }))}
                       {...req}
                     />
                   )}
                 />
-                <div className="flex flex-col gap-1 text-sm">
-                  <span className="text-text-secondary">{t('lines.amountOf', { n: i + 1 })}</span>
-                  <span className="text-text py-2 text-right tabular-nums lg:text-left">
-                    {money(preview[i] ?? null)}
-                  </span>
+                {/* Dưới lg thành tiền và nút xóa chung một hàng (nút không rơi một mình); ở lg trả về hai ô lưới. */}
+                <div className="col-span-full flex items-center justify-between gap-3 lg:contents">
+                  <div className="flex flex-col gap-1 text-sm">
+                    <span className="text-text-secondary">{lineLabel('amount', i + 1)}</span>
+                    <span className="text-text py-2 tabular-nums">{money(preview[i] ?? null)}</span>
+                  </div>
+                  <IconButton
+                    className="lg:mt-6"
+                    label={t('lines.remove', { n: i + 1 })}
+                    icon={<Trash2 aria-hidden className="size-4" />}
+                    disabled={lines.fields.length === 1}
+                    onClick={() => {
+                      lines.remove(i);
+                      // A1: nút xóa biến mất cùng dòng; đưa focus sang mã SKU của dòng kế (hoặc dòng trước).
+                      const next = Math.min(i, lines.fields.length - 2);
+                      requestAnimationFrame(() => form.setFocus(`lines.${next}.sku`));
+                    }}
+                  />
                 </div>
-                <IconButton
-                  className="lg:mt-6"
-                  label={t('lines.remove', { n: i + 1 })}
-                  icon={<Trash2 aria-hidden className="size-4" />}
-                  disabled={lines.fields.length === 1}
-                  onClick={() => {
-                    lines.remove(i);
-                    // A1: nút xóa biến mất cùng dòng; đưa focus sang mã SKU của dòng kế (hoặc dòng trước).
-                    const next = Math.min(i, lines.fields.length - 2);
-                    requestAnimationFrame(() => form.setFocus(`lines.${next}.sku`));
-                  }}
-                />
               </li>
             ))}
           </ol>
