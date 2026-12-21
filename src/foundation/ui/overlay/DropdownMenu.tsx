@@ -12,7 +12,7 @@ const Content = forwardRef<
         ref={ref}
         sideOffset={sideOffset}
         className={clsx(
-          'border-border bg-surface text-text z-50 min-w-48 rounded-lg border p-1 shadow-lg',
+          'border-border bg-surface text-text z-50 max-h-(--radix-dropdown-menu-content-available-height) min-w-48 overflow-y-auto rounded-lg border p-1 shadow-lg',
           className,
         )}
         {...props}

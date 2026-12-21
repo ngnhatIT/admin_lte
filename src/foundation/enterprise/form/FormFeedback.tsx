@@ -2,6 +2,7 @@
 import { useTranslation } from 'react-i18next';
 import { Button } from '../../ui/action/Button';
 import { Alert } from '../../ui/feedback/Alert';
+import { EMPTY } from '../../platform/i18n';
 import { OutcomeBanner } from '../../ui/feedback/OutcomeBanner';
 import type { FormFailure, FormPhase, SummaryItem } from './useEntityForm';
 
@@ -124,28 +125,31 @@ export function ConflictResolver({
   const { t } = useTranslation('form');
   return (
     <Alert tone="warning" title={t('conflictTitle')}>
-      <table className="my-2 w-full text-left">
-        <thead>
-          <tr>
-            <th scope="col">{t('conflictField')}</th>
-            <th scope="col">{t('conflictOriginal')}</th>
-            <th scope="col">{t('conflictMine')}</th>
-            <th scope="col">{t('conflictLatest')}</th>
-          </tr>
-        </thead>
-        <tbody>
-          {rows.map((r) => (
-            <tr key={r.key}>
-              <th scope="row">{r.label}</th>
-              <td>{r.original || '—'}</td>
-              <td>{r.mine || '—'}</td>
-              <td>{r.latest || '—'}</td>
+      <div className="overflow-x-auto">
+        <table className="my-2 w-full text-left [&_td]:px-2 [&_td]:py-1 [&_th]:px-2 [&_th]:py-1">
+          <thead>
+            <tr>
+              <th scope="col">{t('conflictField')}</th>
+              <th scope="col">{t('conflictOriginal')}</th>
+              <th scope="col">{t('conflictMine')}</th>
+              <th scope="col">{t('conflictLatest')}</th>
             </tr>
-          ))}
-        </tbody>
-      </table>
+          </thead>
+          <tbody>
+            {rows.map((r) => (
+              <tr key={r.key}>
+                <th scope="row">{r.label}</th>
+                <td>{r.original || EMPTY}</td>
+                <td>{r.mine || EMPTY}</td>
+                <td>{r.latest || EMPTY}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
       <div className="flex flex-wrap gap-2">
-        <Button size="sm" onClick={onUseLatest}>
+        {/* UX-03: lựa chọn an toàn (không ghi đè) là nút chính. */}
+        <Button size="sm" variant="primary" onClick={onUseLatest}>
           {t('conflictUseLatest')}
         </Button>
         <Button size="sm" onClick={onOverwrite}>

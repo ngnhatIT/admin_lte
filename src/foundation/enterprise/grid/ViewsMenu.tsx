@@ -40,11 +40,23 @@ export function ViewsMenu({
     return () => document.removeEventListener('pointerdown', away);
   }, [open]);
 
+  // onSave trả false (tên rỗng sau khi cắt, đã đủ số lượng): báo ngay tại ô tên.
+  const [saveError, setSaveError] = useState(false);
+  const save = (n: string) => {
+    const ok = onSave(n);
+    if (ok) setName('');
+    setSaveError(!ok);
+  };
+
   const full = views.length >= MAX_VIEWS && !views.some((v) => v.name === name.trim());
   return (
     <div
       ref={root}
       className="relative"
+      // Focus rời khỏi menu thì đóng; hộp xác nhận (portal) đang mở thì giữ nguyên để focus trả về được.
+      onBlur={(e) => {
+        if (!confirm && !e.currentTarget.contains(e.relatedTarget)) setOpen(false);
+      }}
       onKeyDown={(e) => {
         if (e.key === 'Escape' && open) {
           setOpen(false);
@@ -66,6 +78,7 @@ export function ViewsMenu({
           id={panelId}
           role="group"
           aria-label={t('views.title')}
+          tabIndex={-1}
           className="bg-surface border-border absolute right-0 z-20 mt-1 flex w-72 max-sm:fixed max-sm:inset-x-4 max-sm:w-auto flex-col gap-2 rounded-lg border p-3 shadow-md"
         >
           {views.length === 0 && <p className="text-text-secondary text-sm">{t('views.empty')}</p>}
@@ -73,14 +86,15 @@ export function ViewsMenu({
             <div key={v.name} className="flex items-center gap-1">
               <Button
                 size="sm"
-                className="min-w-0 flex-1 justify-start"
+                title={v.name}
+                className="min-w-0 flex-1 [&>span]:min-w-0 [&>span]:flex-1"
                 onClick={() => {
                   onApply(v);
                   setOpen(false);
                   button.current?.focus();
                 }}
               >
-                <span className="truncate">{v.name}</span>
+                <span className="min-w-0 truncate">{v.name}</span>
               </Button>
               <IconButton
                 size="sm"
@@ -96,14 +110,18 @@ export function ViewsMenu({
               e.preventDefault();
               if (views.some((v) => v.name === name.trim()))
                 setConfirm({ kind: 'overwrite', name: name.trim() });
-              else if (onSave(name)) setName('');
+              else save(name);
             }}
           >
             <Input
               label={t('views.name')}
               value={name}
               maxLength={MAX_NAME}
-              onChange={(e) => setName(e.target.value)}
+              onChange={(e) => {
+                setName(e.target.value);
+                setSaveError(false);
+              }}
+              error={saveError ? t('views.saveFailed') : undefined}
               helper={full ? t('views.full', { max: MAX_VIEWS }) : undefined}
             />
             <Button size="sm" type="submit" disabled={!name.trim() || full}>
@@ -127,7 +145,7 @@ export function ViewsMenu({
           tone={confirm.kind === 'delete' ? 'danger' : 'default'}
           onConfirm={() => {
             if (confirm.kind === 'delete') onDelete(confirm.name);
-            else if (onSave(confirm.name)) setName('');
+            else save(confirm.name);
           }}
         />
       )}

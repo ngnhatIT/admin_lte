@@ -23,7 +23,7 @@ export const Switch = forwardRef<HTMLButtonElement, SwitchProps>(function Switch
           ref={ref}
           id={id}
           aria-describedby={helper ? `${id}-helper` : undefined}
-          className="bg-control-border data-[state=checked]:bg-primary disabled:bg-disabled-bg disabled:border-disabled-border inline-flex h-6 w-10 shrink-0 items-center rounded-full border border-transparent p-0.5 disabled:cursor-not-allowed"
+          className="bg-control-border data-[state=checked]:bg-primary enabled:data-[state=unchecked]:hover:bg-text-secondary enabled:data-[state=checked]:hover:bg-primary-hover disabled:bg-disabled-bg disabled:border-disabled-border inline-flex h-6 w-10 shrink-0 items-center rounded-full border border-transparent p-0.5 disabled:cursor-not-allowed"
           {...rest}
         >
           <SwitchPrimitive.Thumb className="bg-surface data-[state=checked]:bg-on-primary block size-[18px] rounded-full data-[state=checked]:translate-x-4 [button:disabled_&]:bg-disabled-fg" />

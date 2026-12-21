@@ -4,6 +4,7 @@ import { X } from 'lucide-react';
 import { useEffect, useRef } from 'react';
 import { Link } from 'react-router';
 import { useTranslation } from 'react-i18next';
+import { buttonClasses } from '../../ui/action/buttonStyles';
 import { useReturnFocus } from '../../ui/overlay/useReturnFocus';
 import type { Tab } from './model';
 import type { useWorkspace } from './useWorkspace';
@@ -50,12 +51,17 @@ export function TabBar({ ws }: { ws: Workspace }) {
                 key={tab.identity}
                 className={clsx(
                   'border-border flex items-center border-r',
-                  active ? 'bg-row-selected text-text' : 'text-text-secondary hover:bg-row-hover',
+                  // DS-13: nền row-selected chênh ít so với surface nên thêm vạch chỉ báo dưới tab đang chọn.
+                  active
+                    ? 'bg-row-selected text-text shadow-[inset_0_-2px_0_var(--row-selected-indicator)]'
+                    : 'text-text-secondary hover:bg-row-hover',
                 )}
               >
                 <Link
                   to={tab.url}
                   aria-current={active ? 'page' : undefined}
+                  // UX-07: tên tab bị cắt vẫn đọc được đủ.
+                  title={label(tab)}
                   className={clsx(
                     'flex h-10 max-w-56 items-center truncate px-3 text-sm',
                     active && 'font-medium',
@@ -88,7 +94,7 @@ export function TabBar({ ws }: { ws: Workspace }) {
           <RD.Content
             aria-modal="true"
             onCloseAutoFocus={returnFocus}
-            className="border-border bg-surface text-text fixed top-1/2 left-1/2 z-50 flex max-h-[80dvh] w-[min(32rem,92vw)] -translate-x-1/2 -translate-y-1/2 flex-col gap-4 rounded-lg border p-6 shadow-lg"
+            className="border-border bg-surface text-text fixed top-1/2 left-1/2 z-50 flex max-h-[80dvh] w-[min(32rem,92vw)] -translate-x-1/2 -translate-y-1/2 flex-col gap-4 rounded-xl border p-6 shadow-lg"
           >
             <RD.Title className="text-lg font-semibold">
               {t('workspace.full.title', { max: ws.maxTabs })}
@@ -104,17 +110,17 @@ export function TabBar({ ws }: { ws: Workspace }) {
                   <button
                     type="button"
                     onClick={() => ws.resolveOverflow(tab.identity)}
-                    className="border-control-border hover:bg-row-hover flex min-h-10 w-full items-center justify-between gap-2 rounded-md border px-3 text-left text-sm"
+                    className={clsx(buttonClasses('secondary', 'lg', false), 'w-full')}
                   >
-                    <span className="truncate">{label(tab)}</span>
-                    <span className="text-text-secondary shrink-0">
+                    <span className="min-w-0 flex-1 truncate text-left">{label(tab)}</span>
+                    <span className="text-text-secondary shrink-0 font-normal">
                       {t('workspace.full.close')}
                     </span>
                   </button>
                 </li>
               ))}
             </ul>
-            <RD.Close className="border-control-border hover:bg-row-hover min-h-10 self-end rounded-md border px-4 text-sm">
+            <RD.Close className={clsx(buttonClasses('secondary', 'md', false), 'self-end')}>
               {t('workspace.full.cancel')}
             </RD.Close>
           </RD.Content>

@@ -21,3 +21,11 @@ it('forbidden: không role alert, không mã tham chiếu', () => {
   expect(screen.queryByRole('alert')).toBeNull();
   expect(screen.getByText('Bạn không có quyền.')).toBeVisible();
 });
+
+it('tiêu đề mặc định là đoạn văn; as="h1" thì là heading cấp 1 (trang 404/403/lỗi route)', () => {
+  const { unmount } = render(<ErrorState title="Không tải được." />);
+  expect(screen.queryByRole('heading')).toBeNull();
+  unmount();
+  render(<ErrorState as="h1" title="Không tìm thấy trang." />);
+  expect(screen.getByRole('heading', { level: 1, name: 'Không tìm thấy trang.' })).toBeVisible();
+});
