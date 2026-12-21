@@ -14,8 +14,15 @@ export const AUDIT_ACTIONS = [
 export type AuditAction = (typeof AUDIT_ACTIONS)[number];
 export const AUDIT_RESULTS = ['success', 'denied', 'failed'] as const;
 export type AuditResult = (typeof AUDIT_RESULTS)[number];
-export type AuditResource =
-  'session' | 'users' | 'products' | 'roles' | 'settings' | 'purchaseOrders';
+export const AUDIT_RESOURCES = [
+  'session',
+  'users',
+  'products',
+  'roles',
+  'settings',
+  'purchaseOrders',
+] as const;
+export type AuditResource = (typeof AUDIT_RESOURCES)[number];
 
 export interface AuditEvent {
   id: string;

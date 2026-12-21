@@ -13,8 +13,16 @@
     "error": "通知を読み込めませんでした。",
     "viewAll": "すべての通知を見る"
   },
-  "filter": { "label": "表示", "all": "すべて", "unread": "未読", "read": "既読" },
-  "empty": { "title": "通知はありません。", "filtered": "この条件に該当する通知はありません。" },
+  "filter": {
+    "label": "表示",
+    "all": "すべて",
+    "unread": "未読",
+    "read": "既読"
+  },
+  "empty": {
+    "title": "通知はありません。",
+    "filtered": "この条件に該当する通知はありません。"
+  },
   "pager": {
     "label": "ページ送り",
     "prev": "前へ",
@@ -32,7 +40,8 @@
     "roles": "ロール",
     "products": "商品",
     "session": "セッション",
-    "settings": "設定"
+    "settings": "設定",
+    "purchaseOrders": "発注書"
   },
   "load": {
     "loading": "通知を読み込み中",

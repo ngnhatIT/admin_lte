@@ -2,17 +2,11 @@
   "title": "Hồ sơ của tôi",
   "facts": {
     "role": "Vai trò",
-    "permissions": "Quyền được cấp",
-    "language": "Ngôn ngữ",
-    "theme": "Giao diện"
+    "permissions": "Quyền được cấp"
   },
   "sections": {
     "account": "Tài khoản",
     "permissions": "Quyền của tôi"
-  },
-  "fields": {
-    "name": "Họ tên",
-    "email": "Email"
   },
   "role": {
     "administrator": "Quản trị viên",
@@ -36,17 +30,9 @@
     "update": "Sửa",
     "delete": "Xóa",
     "lock": "Khóa",
-    "approve": "Duyệt"
-  },
-  "language": {
-    "vi": "Tiếng Việt",
-    "ja": "日本語",
-    "en": "English"
-  },
-  "theme": {
-    "light": "Sáng",
-    "dark": "Tối",
-    "system": "Theo hệ thống"
+    "approve": "Duyệt",
+    "assign-role": "Đổi vai trò",
+    "export": "Xuất dữ liệu"
   },
   "prefsLink": "Cài đặt giao diện",
   "tabs": {

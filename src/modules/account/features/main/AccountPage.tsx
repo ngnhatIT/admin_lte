@@ -3,8 +3,6 @@ import { Link } from 'react-router';
 import { useTranslation } from 'react-i18next';
 import { buttonClasses } from '@/foundation/ui/action/buttonStyles';
 import { Authorized, useSession } from '@/foundation/platform/auth';
-import { getLanguage } from '@/foundation/platform/i18n';
-import { getTheme } from '@/foundation/design-system/theme';
 import { FactStrip, FieldList, RecordHeader } from '@/foundation/templates';
 import { cardCls } from '@/foundation/ui/display/cardStyles';
 import { Tabs } from '@/foundation/ui/display/Tabs';
@@ -49,8 +47,6 @@ export default function AccountPage() {
         facts={[
           { label: t('facts.role'), value: t(`role.${user.role}`, { defaultValue: user.role }) },
           { label: t('facts.permissions'), value: permissions.length },
-          { label: t('facts.language'), value: t(`language.${getLanguage()}`) },
-          { label: t('facts.theme'), value: t(`theme.${getTheme()}`) },
         ]}
       />
       <section aria-label={t('tabs.label')} className={cardCls}>
@@ -60,17 +56,8 @@ export default function AccountPage() {
             {
               id: 'info',
               label: t('tabs.info'),
-              content: (
-                <div className="flex flex-col gap-5">
-                  <AvatarField name={user.name} />
-                  <FieldList
-                    rows={[
-                      { label: t('fields.name'), value: user.name },
-                      { label: t('fields.email'), value: user.email },
-                    ]}
-                  />
-                </div>
-              ),
+              // R-01: họ tên và email đã có ở header, không lặp lại ở đây.
+              content: <AvatarField name={user.name} />,
             },
             {
               id: 'activity',

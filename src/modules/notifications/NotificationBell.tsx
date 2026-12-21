@@ -1,3 +1,4 @@
+import { useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { Bell } from 'lucide-react';
 import { Link } from 'react-router';
@@ -17,6 +18,7 @@ export function NotificationBell() {
   const fmt = useFormat();
   useNotificationsSync();
   const markRead = useMarkRead();
+  const [open, setOpen] = useState(false);
   const q = useQuery({
     queryKey: [...NOTIFICATIONS_KEY, 'bell'],
     queryFn: ({ signal }) => notificationsService.list({ filter: 'all', size: 10 }, signal),
@@ -25,7 +27,7 @@ export function NotificationBell() {
   const unread = q.data?.unreadCount ?? 0;
 
   return (
-    <DropdownMenu.Root>
+    <DropdownMenu.Root open={open} onOpenChange={setOpen}>
       <DropdownMenu.Trigger
         aria-label={unread ? t('bell.labelUnread', { count: unread }) : t('bell.label')}
         className="text-text hover:bg-surface-muted relative grid size-10 shrink-0 place-items-center rounded-md"
@@ -84,7 +86,14 @@ export function NotificationBell() {
             {t('markFailed')}
           </p>
         )}
-        <DropdownMenu.Item disabled={!unread} onSelect={() => markRead.mutate({ all: true })}>
+        <DropdownMenu.Item
+          disabled={!unread}
+          // Giữ menu mở tới khi xong: lỗi thì người dùng thấy câu báo ở trên, thành công mới đóng.
+          onSelect={(e) => {
+            e.preventDefault();
+            markRead.mutate({ all: true }, { onSuccess: () => setOpen(false) });
+          }}
+        >
           {t('markAll')}
         </DropdownMenu.Item>
         <DropdownMenu.Item asChild>

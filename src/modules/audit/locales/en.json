@@ -45,7 +45,8 @@
   "grid": {
     "caption": "Activity log",
     "filterAction": "Action",
-    "filterResult": "Result"
+    "filterResult": "Result",
+    "filterResource": "Resource type"
   },
   "value": {
     "administrator": "Administrator",

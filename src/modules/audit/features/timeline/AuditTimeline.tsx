@@ -43,6 +43,8 @@ export type AuditTimelineSource =
 export function AuditTimeline({ source }: { source: AuditTimelineSource }) {
   const { t } = useTranslation('audit');
   const fmt = useFormat();
+  // Giá trị mã (role, status) dịch theo ngôn ngữ như bảng nhật ký; giá trị dữ liệu giữ nguyên.
+  const val = (v: string) => t(`value.${v}`, { defaultValue: v });
   const q = useQuery({
     queryKey: ['audit', 'timeline', source],
     queryFn: async ({ signal }): Promise<AuditEvent[]> =>
@@ -80,16 +82,19 @@ export function AuditTimeline({ source }: { source: AuditTimelineSource }) {
                 .replace(date, '')
                 .replace(/^[,\s]+/, ''),
               icon: a.icon,
-              tone: e.result === 'success' ? a.tone : 'danger',
+              tone: e.result === 'success' ? a.tone : e.result === 'denied' ? 'warning' : 'danger',
               content: (
                 <span className="break-words">
                   {e.actor} · {t(`action.${e.action}`, { defaultValue: e.action })}
                   {e.resourceRef &&
                     ` · ${t(`resource.${e.resourceType}`, { defaultValue: e.resourceType })} ${e.resourceRef}`}
                   {e.change &&
-                    ` · ${t(`field.${e.change.field}`, { defaultValue: e.change.field })}: ${e.change.from} → ${e.change.to}`}
+                    ` · ${t(`field.${e.change.field}`, { defaultValue: e.change.field })}: ${val(e.change.from)} → ${val(e.change.to)}`}
                   {e.result !== 'success' && (
-                    <span className="text-warning-fg"> · {t(`result.${e.result}`)}</span>
+                    <span className={e.result === 'failed' ? 'text-danger-fg' : 'text-warning-fg'}>
+                      {' '}
+                      · {t(`result.${e.result}`)}
+                    </span>
                   )}
                 </span>
               ),

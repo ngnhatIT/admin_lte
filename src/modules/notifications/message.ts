@@ -16,7 +16,8 @@ export function targetOf(n: AppNotification): string {
     case 'own-role-changed':
       return '/account';
     case 'created':
-      return n.resourceType === 'users' ? `/users?q=${ref}` : '/roles';
+      if (n.resourceType === 'users') return `/users?q=${ref}`;
+      return n.resourceId ? `/roles/${encodeURIComponent(n.resourceId)}` : '/roles';
     default:
       return n.resourceRef ? `/audit?q=${ref}` : '/audit';
   }

@@ -16,13 +16,19 @@
       "create": "作成",
       "update": "編集",
       "delete": "削除",
-      "lock": "ロック"
+      "lock": "ロック",
+      "submit": "承認依頼",
+      "approve": "承認",
+      "reject": "却下",
+      "cancel": "取消"
     },
     "resource": {
       "users": "ユーザー",
       "products": "製品",
       "settings": "設定",
-      "session": "セッション"
+      "session": "セッション",
+      "roles": "ロール",
+      "purchaseOrders": "発注書"
     },
     "result": {
       "denied": "拒否",
@@ -43,7 +49,9 @@
   },
   "chart": {
     "usersByMonth": "月別の新規ユーザー",
-    "productsByCategory": "カテゴリ別の製品"
+    "productsByCategory": "カテゴリ別の製品",
+    "report": "レポートを見る",
+    "empty": "この期間のデータはまだありません。"
   },
   "newest": {
     "title": "新規ユーザー"

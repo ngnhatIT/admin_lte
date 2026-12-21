@@ -104,6 +104,10 @@ export default function NotificationsPage() {
                     <div className="flex min-w-0 flex-1 flex-col">
                       <Link
                         to={targetOf(n)}
+                        // RA-03: mở thông báo là đã đọc, giống chuông ở header.
+                        onClick={() => {
+                          if (!n.read) markRead.mutate({ ids: [n.id] });
+                        }}
                         className={`text-primary-text break-words hover:underline ${n.read ? '' : 'font-semibold'}`}
                       >
                         {!n.read && <span className="sr-only">{t('unread')}: </span>}

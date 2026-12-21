@@ -1,11 +1,18 @@
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
-import { render, screen, within } from '@testing-library/react';
+import { cleanup, render, screen, within } from '@testing-library/react';
 import { MemoryRouter } from 'react-router';
 import { beforeAll, describe, expect, it, vi } from 'vitest';
 import { addModuleResources, i18n, initI18n } from '@/foundation/platform/i18n';
 import { overviewService, type OverviewData } from './api';
 import OverviewPage from './OverviewPage';
 import { overviewManifest } from './manifest';
+
+// Trang đọc quyền từ phiên (link tới Nhật ký/Báo cáo chỉ hiện khi có quyền); test thay bằng danh sách quyền giả.
+const perms = vi.hoisted(() => ({ list: ['audit.read', 'reports.read'] }));
+vi.mock('@/foundation/platform/auth', async (importOriginal) => ({
+  ...(await importOriginal<typeof import('@/foundation/platform/auth')>()),
+  useAuthorization: () => ({ can: (p: string) => perms.list.includes(p) }),
+}));
 
 beforeAll(() => {
   if (!i18n.isInitialized) initI18n();
@@ -113,6 +120,48 @@ describe('Overview', () => {
     const recent = await screen.findByRole('region', { name: 'Hoạt động gần đây' });
     expect(within(recent).getByText(/21\/12\/2026/)).toBeInTheDocument();
     expect(within(recent).queryByText(/20\/12\/2026/)).not.toBeInTheDocument();
+  });
+  it('hoạt động gần đây: hành động và đối tượng được dịch, mã là link tới nhật ký, "thất bại" tô danger', async () => {
+    show({
+      recent: [
+        {
+          id: 'e3',
+          at: '2026-12-19T08:23:00+07:00',
+          actor: 'Trần Quản Lý',
+          action: 'approve',
+          resourceType: 'purchaseOrders',
+          resourceRef: 'PO-0001',
+          result: 'failed',
+        },
+      ],
+    });
+    const recent = await screen.findByRole('region', { name: 'Hoạt động gần đây' });
+    expect(within(recent).getByText(/Duyệt · đơn mua hàng/)).toBeInTheDocument();
+    expect(within(recent).getByRole('link', { name: 'PO-0001' })).toHaveAttribute(
+      'href',
+      '/audit?q=PO-0001',
+    );
+    expect(within(recent).getByText(/thất bại/)).toHaveClass('text-danger-fg');
+  });
+  it('biểu đồ: có reports.read thì có link "Xem báo cáo"; không có quyền thì không', async () => {
+    const data: OverviewData = {
+      products: { total: 1, active: 1, byCategory: [{ category: 'hardware', count: 1 }] },
+    };
+    show(data);
+    const card = await screen.findByRole('region', { name: 'Sản phẩm theo danh mục' });
+    expect(within(card).getByRole('link', { name: 'Xem báo cáo' })).toHaveAttribute(
+      'href',
+      '/reports',
+    );
+    cleanup();
+    perms.list = [];
+    try {
+      show(data);
+      const again = await screen.findByRole('region', { name: 'Sản phẩm theo danh mục' });
+      expect(within(again).queryByRole('link', { name: 'Xem báo cáo' })).not.toBeInTheDocument();
+    } finally {
+      perms.list = ['audit.read', 'reports.read'];
+    }
   });
   it('R5: route "/" và menu khai báo quyền overview.read', () => {
     expect(overviewManifest.routes[0]?.permission).toBe('overview.read');
