@@ -50,7 +50,7 @@ export function PurchaseOrderForm({ mode, initial, order }: Props) {
   const { t, i18n } = useTranslation('purchaseOrders');
   const navigate = useNavigate();
   const qc = useQueryClient();
-  const schema = useMemo(() => makePoSchema(t), [t]);
+  const schema = useMemo(() => makePoSchema((k, o) => t(k, o ?? {})), [t]);
   const [baseline, setBaseline] = useState(initial);
   const version = useRef(order?.version ?? '');
   const savedOk = useRef(false);

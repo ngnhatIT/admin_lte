@@ -89,10 +89,10 @@ export const productsHandlers = [
     const now = new Date().toISOString();
     const id = `p${Math.max(0, ...productsDb.map((p) => Number(p.id.slice(1)))) + 1}`;
     const product: Product = {
-      status: 'active',
-      description: null,
-      stock: null,
       ...input,
+      status: input.status ?? 'active',
+      description: input.description ?? null,
+      stock: input.stock ?? null,
       id,
       createdAt: now,
       updatedAt: now,
